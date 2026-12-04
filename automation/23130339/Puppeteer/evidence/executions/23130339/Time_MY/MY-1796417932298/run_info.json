@@ -1,0 +1,179 @@
+{
+  "runId": "MY-1796417932298",
+  "originalRunId": null,
+  "commit": "d24f700",
+  "startedAt": "2026-12-04T20:58:52.449Z",
+  "finishedAt": "2026-12-04T21:05:06.307Z",
+  "fixtures": {
+    "setup": {
+      "username": "tram_my_7953275",
+      "empNumber": 195,
+      "projectA": "ACME Ltd",
+      "projectB": "ASF - Phase 1"
+    },
+    "TIME_MY_AddRow_01": {
+      "timesheetId": 321,
+      "startDate": "2026-11-16",
+      "rows": 0,
+      "actions": [],
+      "url": "https://opensource-demo.orangehrmlive.com/web/index.php/time/viewMyTimesheet?startDate=2026-11-16"
+    },
+    "TIME_MY_AddRow_02": {
+      "timesheetId": 323,
+      "startDate": "2026-11-09",
+      "rows": 1,
+      "actions": [],
+      "url": "https://opensource-demo.orangehrmlive.com/web/index.php/time/viewMyTimesheet?startDate=2026-11-09"
+    },
+    "TIME_MY_DelRow_01": {
+      "timesheetId": 324,
+      "startDate": "2026-11-02",
+      "rows": 2,
+      "actions": [],
+      "url": "https://opensource-demo.orangehrmlive.com/web/index.php/time/viewMyTimesheet?startDate=2026-11-02"
+    },
+    "TIME_MY_Input_01": {
+      "timesheetId": 325,
+      "startDate": "2026-10-26",
+      "rows": 1,
+      "actions": [],
+      "url": "https://opensource-demo.orangehrmlive.com/web/index.php/time/viewMyTimesheet?startDate=2026-10-26"
+    },
+    "TIME_MY_Input_02": {
+      "timesheetId": 326,
+      "startDate": "2026-10-19",
+      "rows": 1,
+      "actions": [],
+      "url": "https://opensource-demo.orangehrmlive.com/web/index.php/time/viewMyTimesheet?startDate=2026-10-19"
+    },
+    "TIME_MY_Limit_01": {
+      "timesheetId": 327,
+      "startDate": "2026-10-12",
+      "rows": 1,
+      "actions": [],
+      "url": "https://opensource-demo.orangehrmlive.com/web/index.php/time/viewMyTimesheet?startDate=2026-10-12"
+    },
+    "TIME_MY_Limit_02": {
+      "timesheetId": 328,
+      "startDate": "2026-10-05",
+      "rows": 2,
+      "actions": [],
+      "url": "https://opensource-demo.orangehrmlive.com/web/index.php/time/viewMyTimesheet?startDate=2026-10-05"
+    },
+    "TIME_MY_Format_01": {
+      "timesheetId": 329,
+      "startDate": "2026-09-28",
+      "rows": 1,
+      "actions": [],
+      "url": "https://opensource-demo.orangehrmlive.com/web/index.php/time/viewMyTimesheet?startDate=2026-09-28"
+    },
+    "TIME_MY_Format_02": {
+      "timesheetId": 330,
+      "startDate": "2026-09-21",
+      "rows": 1,
+      "actions": [],
+      "url": "https://opensource-demo.orangehrmlive.com/web/index.php/time/viewMyTimesheet?startDate=2026-09-21"
+    },
+    "TIME_MY_Calc_01": {
+      "timesheetId": 331,
+      "startDate": "2026-09-14",
+      "rows": 1,
+      "actions": [],
+      "url": "https://opensource-demo.orangehrmlive.com/web/index.php/time/viewMyTimesheet?startDate=2026-09-14"
+    },
+    "TIME_MY_Calc_02": {
+      "timesheetId": 332,
+      "startDate": "2026-09-07",
+      "rows": 2,
+      "actions": [],
+      "url": "https://opensource-demo.orangehrmlive.com/web/index.php/time/viewMyTimesheet?startDate=2026-09-07"
+    },
+    "TIME_MY_Nav_01": {
+      "timesheetId": 333,
+      "startDate": "2026-08-31",
+      "rows": 1,
+      "actions": [],
+      "url": "https://opensource-demo.orangehrmlive.com/web/index.php/time/viewMyTimesheet?startDate=2026-08-31"
+    },
+    "TIME_MY_Nav_02": {
+      "timesheetId": 335,
+      "startDate": "2026-08-17",
+      "rows": 1,
+      "actions": [],
+      "url": "https://opensource-demo.orangehrmlive.com/web/index.php/time/viewMyTimesheet?startDate=2026-08-17"
+    },
+    "TIME_MY_Save_01": {
+      "timesheetId": 336,
+      "startDate": "2026-08-10",
+      "rows": 1,
+      "actions": [],
+      "url": "https://opensource-demo.orangehrmlive.com/web/index.php/time/viewMyTimesheet?startDate=2026-08-10"
+    },
+    "TIME_MY_Reset_01": {
+      "timesheetId": 337,
+      "startDate": "2026-08-03",
+      "rows": 1,
+      "actions": [],
+      "url": "https://opensource-demo.orangehrmlive.com/web/index.php/time/viewMyTimesheet?startDate=2026-08-03"
+    },
+    "TIME_MY_Submit_01": {
+      "timesheetId": 338,
+      "startDate": "2026-07-27",
+      "rows": 0,
+      "actions": [],
+      "url": "https://opensource-demo.orangehrmlive.com/web/index.php/time/viewMyTimesheet?startDate=2026-07-27"
+    },
+    "TIME_MY_Submit_02": {
+      "timesheetId": 339,
+      "startDate": "2026-07-20",
+      "rows": 1,
+      "actions": [],
+      "url": "https://opensource-demo.orangehrmlive.com/web/index.php/time/viewMyTimesheet?startDate=2026-07-20"
+    },
+    "TIME_MY_State_01": {
+      "timesheetId": 340,
+      "startDate": "2026-07-13",
+      "rows": 1,
+      "actions": [
+        "SUBMIT"
+      ],
+      "url": "https://opensource-demo.orangehrmlive.com/web/index.php/time/viewMyTimesheet?startDate=2026-07-13"
+    },
+    "TIME_MY_State_02": {
+      "timesheetId": 341,
+      "startDate": "2026-07-06",
+      "rows": 1,
+      "actions": [
+        "SUBMIT",
+        "REJECT"
+      ],
+      "url": "https://opensource-demo.orangehrmlive.com/web/index.php/time/viewMyTimesheet?startDate=2026-07-06"
+    },
+    "TIME_MY_State_03": {
+      "timesheetId": 342,
+      "startDate": "2026-06-29",
+      "rows": 1,
+      "actions": [
+        "SUBMIT",
+        "APPROVE"
+      ],
+      "url": "https://opensource-demo.orangehrmlive.com/web/index.php/time/viewMyTimesheet?startDate=2026-06-29"
+    },
+    "TIME_MY_Comment_01": {
+      "timesheetId": 343,
+      "startDate": "2026-06-22",
+      "rows": 1,
+      "actions": [
+        "SUBMIT",
+        "REJECT"
+      ],
+      "url": "https://opensource-demo.orangehrmlive.com/web/index.php/time/viewMyTimesheet?startDate=2026-06-22"
+    }
+  },
+  "summary": {
+    "total": 21,
+    "passed": 19,
+    "failed": 2,
+    "blocked": 0
+  }
+}

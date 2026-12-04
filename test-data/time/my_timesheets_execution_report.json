@@ -1,149 +1,233 @@
 [
   {
+    "runId": "MY-1796417932298",
+    "originalRunId": null,
+    "commit": "d24f700",
     "caseId": "TIME_MY_AddRow_01",
-    "description": "Kiểm tra thêm dòng công việc mới thành công",
+    "description": "Thêm dòng công việc mới",
     "status": "PASSED",
-    "screenshot": "C:\\Users\\LENOVO\\Desktop\\DAI HOC\\Nam4_HK1\\Testing_CoNga\\DoAnCK\\automation\\23130339\\KatalonRecorder\\screenshots_my_timesheets\\TIME_MY_AddRow_01_result.png",
-    "note": ""
+    "note": "Dòng ACME Ltd còn sau reload",
+    "screenshot": "evidence/executions/23130339/Time_MY/MY-1796417932298/TIME_MY_AddRow_01.png",
+    "time": "2026-12-04T20:59:35.450Z"
   },
   {
+    "runId": "MY-1796417932298",
+    "originalRunId": null,
+    "commit": "d24f700",
     "caseId": "TIME_MY_AddRow_02",
-    "description": "Kiểm tra báo lỗi khi thêm dòng trùng Project và Activity",
-    "status": "FAILED",
-    "screenshot": "C:\\Users\\LENOVO\\Desktop\\DAI HOC\\Nam4_HK1\\Testing_CoNga\\DoAnCK\\automation\\23130339\\KatalonRecorder\\screenshots_my_timesheets\\TIME_MY_AddRow_02_result.png",
-    "note": "Protocol error (Input.dispatchKeyEvent): Session closed. Most likely the page has been closed."
+    "description": "Báo lỗi khi thêm dòng trùng",
+    "status": "PASSED",
+    "note": "Báo Duplicate Record, vẫn còn 1 dòng",
+    "screenshot": "evidence/executions/23130339/Time_MY/MY-1796417932298/TIME_MY_AddRow_02.png",
+    "time": "2026-12-04T20:59:58.438Z"
   },
   {
+    "runId": "MY-1796417932298",
+    "originalRunId": null,
+    "commit": "d24f700",
     "caseId": "TIME_MY_DelRow_01",
-    "description": "Kiểm tra xóa dòng công việc khỏi bảng giờ",
-    "status": "FAILED",
-    "screenshot": "C:\\Users\\LENOVO\\Desktop\\DAI HOC\\Nam4_HK1\\Testing_CoNga\\DoAnCK\\automation\\23130339\\KatalonRecorder\\screenshots_my_timesheets\\TIME_MY_DelRow_01_result.png",
-    "note": "Attempted to use detached Frame 'AD2C154529A88AA22C2BE1490A6929B4'."
+    "description": "Xóa dòng công việc",
+    "status": "PASSED",
+    "note": "Còn 1 dòng, Total giảm từ 02:00 xuống 01:00",
+    "screenshot": "evidence/executions/23130339/Time_MY/MY-1796417932298/TIME_MY_DelRow_01.png",
+    "time": "2026-12-04T21:00:18.946Z"
   },
   {
+    "runId": "MY-1796417932298",
+    "originalRunId": null,
+    "commit": "d24f700",
     "caseId": "TIME_MY_Input_01",
-    "description": "Kiểm tra nhập số giờ hợp lệ trong ngày",
-    "status": "FAILED",
-    "screenshot": "C:\\Users\\LENOVO\\Desktop\\DAI HOC\\Nam4_HK1\\Testing_CoNga\\DoAnCK\\automation\\23130339\\KatalonRecorder\\screenshots_my_timesheets\\TIME_MY_Input_01_result.png",
-    "note": "Attempted to use detached Frame 'AD2C154529A88AA22C2BE1490A6929B4'."
+    "description": "Nhập 8 và 4.5 giờ",
+    "status": "PASSED",
+    "note": "Lưu được, Row Total 12:30 (tương đương 12.50 giờ)",
+    "screenshot": "evidence/executions/23130339/Time_MY/MY-1796417932298/TIME_MY_Input_01.png",
+    "time": "2026-12-04T21:00:40.485Z"
   },
   {
+    "runId": "MY-1796417932298",
+    "originalRunId": null,
+    "commit": "d24f700",
     "caseId": "TIME_MY_Input_02",
-    "description": "Kiểm tra nhập 0 giờ cho ngày làm việc",
-    "status": "FAILED",
-    "screenshot": "C:\\Users\\LENOVO\\Desktop\\DAI HOC\\Nam4_HK1\\Testing_CoNga\\DoAnCK\\automation\\23130339\\KatalonRecorder\\screenshots_my_timesheets\\TIME_MY_Input_02_result.png",
-    "note": "Attempted to use detached Frame 'AD2C154529A88AA22C2BE1490A6929B4'."
+    "description": "Nhập 0 giờ",
+    "status": "PASSED",
+    "note": "Lưu được, sau reload ô là \"\"",
+    "screenshot": "evidence/executions/23130339/Time_MY/MY-1796417932298/TIME_MY_Input_02.png",
+    "time": "2026-12-04T21:00:59.459Z"
   },
   {
+    "runId": "MY-1796417932298",
+    "originalRunId": null,
+    "commit": "d24f700",
     "caseId": "TIME_MY_Limit_01",
-    "description": "Kiểm tra báo lỗi khi nhập tổng giờ trong 1 ngày vượt quá 24h",
-    "status": "FAILED",
-    "screenshot": "C:\\Users\\LENOVO\\Desktop\\DAI HOC\\Nam4_HK1\\Testing_CoNga\\DoAnCK\\automation\\23130339\\KatalonRecorder\\screenshots_my_timesheets\\TIME_MY_Limit_01_result.png",
-    "note": "Attempted to use detached Frame 'AD2C154529A88AA22C2BE1490A6929B4'."
+    "description": "Chặn quá 24 giờ trong ngày",
+    "status": "PASSED",
+    "note": "Nhập 25; ô trước Save: 25; lỗi: Should Be Less Than 24 and in HH:MM or Decimal Format; sau reload: 01:00",
+    "screenshot": "evidence/executions/23130339/Time_MY/MY-1796417932298/TIME_MY_Limit_01.png",
+    "time": "2026-12-04T21:01:25.990Z"
   },
   {
+    "runId": "MY-1796417932298",
+    "originalRunId": null,
+    "commit": "d24f700",
     "caseId": "TIME_MY_Limit_02",
-    "description": "Kiểm tra báo lỗi khi tổng giờ nhiều Project trong 1 ngày vượt 24h",
-    "status": "FAILED",
-    "screenshot": "C:\\Users\\LENOVO\\Desktop\\DAI HOC\\Nam4_HK1\\Testing_CoNga\\DoAnCK\\automation\\23130339\\KatalonRecorder\\screenshots_my_timesheets\\TIME_MY_Limit_02_result.png",
-    "note": "Attempted to use detached Frame 'AD2C154529A88AA22C2BE1490A6929B4'."
+    "description": "Chặn tổng nhiều project quá 24 giờ",
+    "status": "PASSED",
+    "note": "Nhập 15, 10; ô trước Save: 15, 10; lỗi: Total Should Be Less Than 24 Hours; sau reload: 01:00, 01:00",
+    "screenshot": "evidence/executions/23130339/Time_MY/MY-1796417932298/TIME_MY_Limit_02.png",
+    "time": "2026-12-04T21:01:44.316Z"
   },
   {
+    "runId": "MY-1796417932298",
+    "originalRunId": null,
+    "commit": "d24f700",
     "caseId": "TIME_MY_Format_01",
-    "description": "Kiểm tra báo lỗi khi nhập số âm vào ô giờ",
-    "status": "FAILED",
-    "screenshot": "C:\\Users\\LENOVO\\Desktop\\DAI HOC\\Nam4_HK1\\Testing_CoNga\\DoAnCK\\automation\\23130339\\KatalonRecorder\\screenshots_my_timesheets\\TIME_MY_Format_01_result.png",
-    "note": "Attempted to use detached Frame 'AD2C154529A88AA22C2BE1490A6929B4'."
+    "description": "Chặn số âm",
+    "status": "PASSED",
+    "note": "Nhập -5; ô trước Save: -5; lỗi: Should Be Less Than 24 and in HH:MM or Decimal Format; sau reload: 01:00",
+    "screenshot": "evidence/executions/23130339/Time_MY/MY-1796417932298/TIME_MY_Format_01.png",
+    "time": "2026-12-04T21:02:05.427Z"
   },
   {
+    "runId": "MY-1796417932298",
+    "originalRunId": null,
+    "commit": "d24f700",
     "caseId": "TIME_MY_Format_02",
-    "description": "Kiểm tra báo lỗi khi nhập chữ cái/ký tự đặc biệt vào ô giờ",
-    "status": "FAILED",
-    "screenshot": "C:\\Users\\LENOVO\\Desktop\\DAI HOC\\Nam4_HK1\\Testing_CoNga\\DoAnCK\\automation\\23130339\\KatalonRecorder\\screenshots_my_timesheets\\TIME_MY_Format_02_result.png",
-    "note": "Attempted to use detached Frame 'AD2C154529A88AA22C2BE1490A6929B4'."
+    "description": "Chặn chữ cái",
+    "status": "PASSED",
+    "note": "Nhập abc; ô trước Save: abc; lỗi: Should Be Less Than 24 and in HH:MM or Decimal Format; sau reload: 01:00",
+    "screenshot": "evidence/executions/23130339/Time_MY/MY-1796417932298/TIME_MY_Format_02.png",
+    "time": "2026-12-04T21:02:24.225Z"
   },
   {
+    "runId": "MY-1796417932298",
+    "originalRunId": null,
+    "commit": "d24f700",
     "caseId": "TIME_MY_Calc_01",
-    "description": "Kiểm tra tự động tính ô Total theo hàng ngang (Row Total)",
-    "status": "FAILED",
-    "screenshot": "C:\\Users\\LENOVO\\Desktop\\DAI HOC\\Nam4_HK1\\Testing_CoNga\\DoAnCK\\automation\\23130339\\KatalonRecorder\\screenshots_my_timesheets\\TIME_MY_Calc_01_result.png",
-    "note": "Attempted to use detached Frame 'AD2C154529A88AA22C2BE1490A6929B4'."
+    "description": "Row Total",
+    "status": "PASSED",
+    "note": "Row Total sau Save là 40:00",
+    "screenshot": "evidence/executions/23130339/Time_MY/MY-1796417932298/TIME_MY_Calc_01.png",
+    "time": "2026-12-04T21:02:43.069Z"
   },
   {
+    "runId": "MY-1796417932298",
+    "originalRunId": null,
+    "commit": "d24f700",
     "caseId": "TIME_MY_Calc_02",
-    "description": "Kiểm tra tự động tính ô Total theo hàng dọc (Column Total)",
-    "status": "FAILED",
-    "screenshot": "C:\\Users\\LENOVO\\Desktop\\DAI HOC\\Nam4_HK1\\Testing_CoNga\\DoAnCK\\automation\\23130339\\KatalonRecorder\\screenshots_my_timesheets\\TIME_MY_Calc_02_result.png",
-    "note": "Attempted to use detached Frame 'AD2C154529A88AA22C2BE1490A6929B4'."
+    "description": "Column Total",
+    "status": "PASSED",
+    "note": "Column Total ngày đầu tuần là 08:00",
+    "screenshot": "evidence/executions/23130339/Time_MY/MY-1796417932298/TIME_MY_Calc_02.png",
+    "time": "2026-12-04T21:03:03.106Z"
   },
   {
+    "runId": "MY-1796417932298",
+    "originalRunId": null,
+    "commit": "d24f700",
     "caseId": "TIME_MY_Nav_01",
-    "description": "Kiểm tra chuyển sang tuần kế tiếp (Next Week)",
-    "status": "FAILED",
-    "screenshot": "C:\\Users\\LENOVO\\Desktop\\DAI HOC\\Nam4_HK1\\Testing_CoNga\\DoAnCK\\automation\\23130339\\KatalonRecorder\\screenshots_my_timesheets\\TIME_MY_Nav_01_result.png",
-    "note": "Attempted to use detached Frame 'AD2C154529A88AA22C2BE1490A6929B4'."
+    "description": "Chuyển tuần kế tiếp",
+    "status": "PASSED",
+    "note": "Trước: Project | Activity | 31 Mon | 1 Tue | 2 Wed | 3 Thu | 4 Fri | 5 Sat | 6 Sun | Total. Sau: Project | Activity | 7 Mon | 8 Tue | 9 Wed | 10 Thu | 11 Fri | 12 Sat | 13 Sun | Total",
+    "screenshot": "evidence/executions/23130339/Time_MY/MY-1796417932298/TIME_MY_Nav_01.png",
+    "time": "2026-12-04T21:03:24.517Z"
   },
   {
+    "runId": "MY-1796417932298",
+    "originalRunId": null,
+    "commit": "d24f700",
     "caseId": "TIME_MY_Nav_02",
-    "description": "Kiểm tra chuyển về tuần trước đó (Previous Week)",
-    "status": "FAILED",
-    "screenshot": "C:\\Users\\LENOVO\\Desktop\\DAI HOC\\Nam4_HK1\\Testing_CoNga\\DoAnCK\\automation\\23130339\\KatalonRecorder\\screenshots_my_timesheets\\TIME_MY_Nav_02_result.png",
-    "note": "Attempted to use detached Frame 'AD2C154529A88AA22C2BE1490A6929B4'."
+    "description": "Chuyển tuần trước",
+    "status": "PASSED",
+    "note": "Trước: Project | Activity | 24 Mon | 25 Tue | 26 Wed | 27 Thu | 28 Fri | 29 Sat | 30 Sun | Total. Sau: Project | Activity | 17 Mon | 18 Tue | 19 Wed | 20 Thu | 21 Fri | 22 Sat | 23 Sun | Total",
+    "screenshot": "evidence/executions/23130339/Time_MY/MY-1796417932298/TIME_MY_Nav_02.png",
+    "time": "2026-12-04T21:03:34.417Z"
   },
   {
+    "runId": "MY-1796417932298",
+    "originalRunId": null,
+    "commit": "d24f700",
     "caseId": "TIME_MY_Save_01",
-    "description": "Kiểm tra tính năng Save Draft (Lưu nháp)",
-    "status": "FAILED",
-    "screenshot": "C:\\Users\\LENOVO\\Desktop\\DAI HOC\\Nam4_HK1\\Testing_CoNga\\DoAnCK\\automation\\23130339\\KatalonRecorder\\screenshots_my_timesheets\\TIME_MY_Save_01_result.png",
-    "note": "Attempted to use detached Frame 'AD2C154529A88AA22C2BE1490A6929B4'."
+    "description": "Save Draft",
+    "status": "PASSED",
+    "note": "Sau F5 còn 07:00, Status: Not Submitted",
+    "screenshot": "evidence/executions/23130339/Time_MY/MY-1796417932298/TIME_MY_Save_01.png",
+    "time": "2026-12-04T21:03:44.067Z"
   },
   {
+    "runId": "MY-1796417932298",
+    "originalRunId": null,
+    "commit": "d24f700",
     "caseId": "TIME_MY_Reset_01",
-    "description": "Kiểm tra tính năng Reset/Cancel khi chưa lưu",
-    "status": "FAILED",
-    "screenshot": "C:\\Users\\LENOVO\\Desktop\\DAI HOC\\Nam4_HK1\\Testing_CoNga\\DoAnCK\\automation\\23130339\\KatalonRecorder\\screenshots_my_timesheets\\TIME_MY_Reset_01_result.png",
-    "note": "Attempted to use detached Frame 'AD2C154529A88AA22C2BE1490A6929B4'."
+    "description": "Cancel khi chưa lưu",
+    "status": "PASSED",
+    "note": "Giá trị giữ nguyên 01:00",
+    "screenshot": "evidence/executions/23130339/Time_MY/MY-1796417932298/TIME_MY_Reset_01.png",
+    "time": "2026-12-04T21:04:07.122Z"
   },
   {
+    "runId": "MY-1796417932298",
+    "originalRunId": null,
+    "commit": "d24f700",
     "caseId": "TIME_MY_Submit_01",
-    "description": "Kiểm tra Submit Timesheet trống (không có giờ làm)",
+    "description": "Submit timesheet trống",
     "status": "FAILED",
-    "screenshot": "C:\\Users\\LENOVO\\Desktop\\DAI HOC\\Nam4_HK1\\Testing_CoNga\\DoAnCK\\automation\\23130339\\KatalonRecorder\\screenshots_my_timesheets\\TIME_MY_Submit_01_result.png",
-    "note": "Attempted to use detached Frame 'AD2C154529A88AA22C2BE1490A6929B4'."
+    "note": "Hệ thống cho Submit timesheet trống, Status: Submitted",
+    "screenshot": "evidence/executions/23130339/Time_MY/MY-1796417932298/TIME_MY_Submit_01.png",
+    "time": "2026-12-04T21:04:21.672Z"
   },
   {
+    "runId": "MY-1796417932298",
+    "originalRunId": null,
+    "commit": "d24f700",
     "caseId": "TIME_MY_Submit_02",
-    "description": "Kiểm tra Submit Timesheet hợp lệ thành công",
-    "status": "FAILED",
-    "screenshot": "C:\\Users\\LENOVO\\Desktop\\DAI HOC\\Nam4_HK1\\Testing_CoNga\\DoAnCK\\automation\\23130339\\KatalonRecorder\\screenshots_my_timesheets\\TIME_MY_Submit_02_result.png",
-    "note": "Attempted to use detached Frame 'AD2C154529A88AA22C2BE1490A6929B4'."
+    "description": "Submit hợp lệ",
+    "status": "PASSED",
+    "note": "Status: Submitted",
+    "screenshot": "evidence/executions/23130339/Time_MY/MY-1796417932298/TIME_MY_Submit_02.png",
+    "time": "2026-12-04T21:04:32.375Z"
   },
   {
+    "runId": "MY-1796417932298",
+    "originalRunId": null,
+    "commit": "d24f700",
     "caseId": "TIME_MY_State_01",
-    "description": "Kiểm tra khóa giao diện (Read-only) sau khi Submit",
+    "description": "Read-only sau Submit",
     "status": "FAILED",
-    "screenshot": "C:\\Users\\LENOVO\\Desktop\\DAI HOC\\Nam4_HK1\\Testing_CoNga\\DoAnCK\\automation\\23130339\\KatalonRecorder\\screenshots_my_timesheets\\TIME_MY_State_01_result.png",
-    "note": "Attempted to use detached Frame 'AD2C154529A88AA22C2BE1490A6929B4'."
+    "note": "Vẫn còn nút Edit khi Status: Submitted",
+    "screenshot": "evidence/executions/23130339/Time_MY/MY-1796417932298/TIME_MY_State_01.png",
+    "time": "2026-12-04T21:04:38.088Z"
   },
   {
+    "runId": "MY-1796417932298",
+    "originalRunId": null,
+    "commit": "d24f700",
     "caseId": "TIME_MY_State_02",
-    "description": "Kiểm tra trạng thái Timesheet bị từ chối (Rejected)",
-    "status": "FAILED",
-    "screenshot": "C:\\Users\\LENOVO\\Desktop\\DAI HOC\\Nam4_HK1\\Testing_CoNga\\DoAnCK\\automation\\23130339\\KatalonRecorder\\screenshots_my_timesheets\\TIME_MY_State_02_result.png",
-    "note": "Attempted to use detached Frame 'AD2C154529A88AA22C2BE1490A6929B4'."
+    "description": "Timesheet bị Reject",
+    "status": "PASSED",
+    "note": "Status: Rejected, có nút Edit",
+    "screenshot": "evidence/executions/23130339/Time_MY/MY-1796417932298/TIME_MY_State_02.png",
+    "time": "2026-12-04T21:04:44.402Z"
   },
   {
+    "runId": "MY-1796417932298",
+    "originalRunId": null,
+    "commit": "d24f700",
     "caseId": "TIME_MY_State_03",
-    "description": "Kiểm tra trạng thái Timesheet đã được duyệt (Approved)",
-    "status": "FAILED",
-    "screenshot": "C:\\Users\\LENOVO\\Desktop\\DAI HOC\\Nam4_HK1\\Testing_CoNga\\DoAnCK\\automation\\23130339\\KatalonRecorder\\screenshots_my_timesheets\\TIME_MY_State_03_result.png",
-    "note": "Attempted to use detached Frame 'AD2C154529A88AA22C2BE1490A6929B4'."
+    "description": "Timesheet đã Approve",
+    "status": "PASSED",
+    "note": "Status: Approved; không có Edit, Submit, bảng chỉ đọc",
+    "screenshot": "evidence/executions/23130339/Time_MY/MY-1796417932298/TIME_MY_State_03.png",
+    "time": "2026-12-04T21:04:51.665Z"
   },
   {
+    "runId": "MY-1796417932298",
+    "originalRunId": null,
+    "commit": "d24f700",
     "caseId": "TIME_MY_Comment_01",
-    "description": "Kiểm tra xem lịch sử Comment/Action Log của bảng giờ",
-    "status": "FAILED",
-    "screenshot": "C:\\Users\\LENOVO\\Desktop\\DAI HOC\\Nam4_HK1\\Testing_CoNga\\DoAnCK\\automation\\23130339\\KatalonRecorder\\screenshots_my_timesheets\\TIME_MY_Comment_01_result.png",
-    "note": "Attempted to use detached Frame 'AD2C154529A88AA22C2BE1490A6929B4'."
+    "description": "Lịch sử comment",
+    "status": "PASSED",
+    "note": "Có Actions Performed và comment \"Ly do test 1796418299227\"",
+    "screenshot": "evidence/executions/23130339/Time_MY/MY-1796417932298/TIME_MY_Comment_01.png",
+    "time": "2026-12-04T21:04:59.225Z"
   }
 ]
