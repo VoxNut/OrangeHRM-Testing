@@ -4,7 +4,7 @@
 
 | Phạm vi | Tác giả | Đầu vào để chốt |
 | --- | --- | --- |
-| PIM | Nhựt | Xác nhận 3 quy tắc về ngày và chọn minh chứng demo. |
+| PIM | Nhựt | Chọn minh chứng demo và xác nhận tiêu chí đánh giá cho 3 quy tắc ngày đã ghi trong Defect List. |
 | Leave | Thành | Xác nhận bộ 75 case, fixture và cleanup, bổ sung minh chứng các defect Leave. |
 | Time | Trâm | Chốt 3 lệnh chạy, dependency, fixture riêng và báo cáo theo Case ID. |
 | Admin | Linh | Đối chiếu test case Job/User từ workbook Drive, kiểm tra fixture, xử lý Blocked và xác nhận cleanup trước khi chạy nhóm. |
@@ -41,6 +41,8 @@ Các kết quả cá nhân dưới đây thuộc các lượt khác nhau. Full S
 ## Đối chiếu defect
 
 Bảng ghi 50 mục, mỗi người 10. Có 5 mục chờ làm rõ yêu cầu. Các mục khác gồm 35 New và 10 Confirmed theo trạng thái tác giả. Tổng defect hợp lệ chờ đối chiếu ảnh, tái hiện và trùng nguyên nhân.
+
+Ba tiêu chí nghiệp vụ đề xuất cho PIM là Date of Birth ≤ ngày kiểm thử, License Expiry Date ≥ Date of Birth và Joined Date ≥ Date of Birth. Nếu vi phạm, kỳ vọng Save báo lỗi và giữ dữ liệu đã lưu. Các hành vi đã quan sát có ảnh và log trong [Group01_Defects](https://docs.google.com/spreadsheets/d/1xRFrdtFKcLQT26syQnYhBbfWEGG9LjVtM1unTna5i9w/edit#gid=779530907). Tài liệu OrangeHRM mô tả [Personal Details](https://help.orangehrm.com/hc/en-us/articles/41367734125977-How-to-access-the-Employee-Management) và cách sử dụng [Joined Date](https://help.orangehrm.com/hc/en-us/articles/5183067544345-How-to-view-employee-profile-information). Ba mục giữ `Needs clarification` trong khi chờ xác nhận áp dụng các tiêu chí này cho Demo 5.9.
 
 Mức độ do người báo cáo ghi gồm 1 Critical, 12 High, 25 Medium và 12 Low. Phân loại theo chức năng và nhóm lỗi nằm trong tab Rà soát ASM10 của Google Sheets. Mục timeout runner đang được xem như sự cố thực thi và cần có tiêu chí hiệu năng cùng bằng chứng độc lập để đánh giá lại.
 

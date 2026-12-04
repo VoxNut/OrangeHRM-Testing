@@ -16,13 +16,13 @@ Ví dụ trên nhánh `nhut`:
 git fetch origin
 git switch nhut
 git pull --ff-only origin nhut
-git merge origin/dev
+git merge origin/main
 git add -- <duong-dan-file>
 git commit -m "docs: update test cases"
 git push origin nhut
 ```
 
-Tạo PR vào `dev`; nhóm trưởng review và merge. Chỉ chỉnh phần được giao; conflict workbook cần phối hợp với tác giả. Không force-push nhánh chung.
+Tạo PR vào `main` cho các cập nhật sau bàn giao ASM10. Nhóm trưởng review và merge. Chỉ chỉnh phần được giao. Xử lý conflict workbook cùng tác giả.
 
 Trước khi merge: kiểm tra tên file, ID, input/expected, dependency, công thức report và hướng dẫn chạy.
 

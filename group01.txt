@@ -1,5 +1,5 @@
 https://github.com/VoxNut/OrangeHRM-Testing
-Nhánh tích hợp: https://github.com/VoxNut/OrangeHRM-Testing/tree/dev
+Nhánh bàn giao: https://github.com/VoxNut/OrangeHRM-Testing/tree/main
 
 Google Sheets – Test Cases: https://docs.google.com/spreadsheets/d/1EoeV0Pma09HqQg4znGyLsuH_vyKQ3CM0qMKJEVVxadQ/edit
 Google Sheets – Task Assignment & Progress: https://docs.google.com/spreadsheets/d/1dtMFAApkWN_JlA8RWzdaV2Fzy4l6CCLdlzhrWIWtx80/edit
