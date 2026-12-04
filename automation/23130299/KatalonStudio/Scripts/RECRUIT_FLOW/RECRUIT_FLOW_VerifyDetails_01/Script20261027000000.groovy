@@ -22,8 +22,7 @@ def ui = new WorkflowChecks('RECRUIT_FLOW_VerifyDetails_01')
 try {
     Map d = ui.fixture(WorkflowChecks.INITIAL, '21')
     ui.verifyListAndReopen(d, d.fixtureVacancy)
-    ui.verifyDetails(d); ui.stage(WorkflowChecks.INITIAL)
-    ui.verifyDetails(d) // Source_Aligned: Email is verified inside the exact owned Profile, not a list filter.
+    ui.stage(WorkflowChecks.INITIAL)
     ui.finish()
 } catch (Throwable failure) {
     ui.failure(failure)

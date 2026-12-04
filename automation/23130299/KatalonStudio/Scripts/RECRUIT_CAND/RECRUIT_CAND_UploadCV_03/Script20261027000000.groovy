@@ -21,6 +21,7 @@ def ui = new CandidateChecks('RECRUIT_CAND_UploadCV_03')
 try {
     ui.preflightResume('exe', false)
     Map vac = ui.vacancy(); Map d = ui.draft(vac, 'EXE')
+    ui.emptyVacancy(vac)
     ui.openAdd(d)
     def assets = new ResumeFiles(ui); File invalid = assets.invalidExtension()
     assets.checkSmall(invalid, false)

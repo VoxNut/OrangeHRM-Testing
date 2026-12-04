@@ -16,7 +16,7 @@ import java.time.format.DateTimeFormatter
 import java.time.format.ResolverStyle
 
 /** ASM7 only. Candidates list selectors checked against the 20261029_215823 local Time Capsule.
- * No automatic login, API writes, shared-record edits, deletion or success fallback.
+ * No automatic login, API writes, shared-record edits or deletion.
  */
 class RecruitmentUi {
     static final String BASE = 'https://opensource-demo.orangehrmlive.com'
@@ -891,8 +891,8 @@ class RecruitmentUi {
     void error(String groupOrField, String regex) {
         String errors = groupOrField + "/ancestor-or-self::div[${cls('oxd-input-group')}][1]//*[${cls('oxd-input-field-error-message')}]"
         String actual = one(errors).text.trim()
-        assert actual ==~ regex : 'Wrong validation message: [' + actual + '], expected /' + regex + '/'
-        capture('VALIDATION_AFTER_ACTION')
+        assert actual && actual ==~ regex : 'Wrong validation message: [' + actual + '], expected /' + regex + '/'
+        EvidenceCapture.capture('VALIDATION_AFTER_ACTION', false, [fieldLocator:groupOrField, validation:actual])
     }
     void noErrors() {
         assert visible("//*[${cls('oxd-input-field-error-message')}]").empty : 'Unexpected form validation'
@@ -995,19 +995,25 @@ class RecruitmentUi {
                 caseId + '; validation=' + last.validation + '; errors=' + last.errorToasts)
             if (last.successToast) waitFor().until { !saveDiagnostics(message, context).successToast }
             assert context.saveAttempted != true : 'Save already attempted; reconcile the exact owned record before retrying'
-            WebElement save = waitFor().until(EC.elementToBeClickable(By.xpath(button('Save'))))
+            WebElement save = waitFor().until {
+                List<WebElement> buttons = visible(button('Save'))
+                assert buttons.size() <= 1 : 'Ambiguous Save buttons'
+                return buttons && buttons[0].enabled ? buttons[0] : null
+            }
             assert save.getAttribute('aria-disabled') != 'true' : 'Save is disabled'
             capture(navigationPhase + '_BEFORE_SUBMIT')
             // Journal before dispatch: if click throws, its server outcome is uncertain. Never click again here.
-            context.saveAttempted = true
             if (context.beforeSubmit) context.beforeSubmit.call()
+            context.saveAttempted = true
             save.click()
             context.submitted = true // Native click returned; this does NOT assert HTTP success.
             if (context.afterSubmit) context.afterSubmit.call()
             navigationLog('SAVE_CLICK_RETURNED', [url:safeUrl(driver().currentUrl), fixtureName:context.fixtureName ?: '', submitted:true])
             String previous = ''
             String evidence = ''
-            waitFor().until {
+            boolean pendingPoll = false
+            Closure poll = {
+                pendingPoll = false
                 last = saveDiagnostics(message, context)
                 // A toast left over from an earlier operation cannot acknowledge this Save.
                 last.successToastPresent = last.successToast == true
@@ -1024,7 +1030,25 @@ class RecruitmentUi {
                 evidence = saveEvidence(last, proved)
                 String signature = last.toString()
                 if (signature != previous) { navigationLog('SAVE_OBSERVED', last); previous = signature }
+                pendingPoll = evidence == 'pending'
                 return evidence in ['toast', 'record']
+            }
+            try {
+                waitFor().until { poll.call() }
+            } catch (TimeoutException expired) {
+                // Only a completed pending poll can lead to readback. A timeout inside a probe still propagates.
+                if (!pendingPoll || !context.readbackAfterPollTimeout) throw expired
+                last = saveDiagnostics(message, context)
+                if (saveEvidence(last) == 'rejected') throw new IllegalStateException('[SAVE REJECTED] ' + caseId +
+                    '; validation=' + last.validation + '; errors=' + last.errorToasts)
+                String observedUrl = last.url
+                if (context.readbackAfterPollTimeout.call(last) != true) throw expired
+                context.recordObserved = true
+                last = saveDiagnostics(message, context)
+                evidence = saveEvidence(last, true)
+                if (evidence == 'rejected') throw new IllegalStateException('[SAVE REJECTED] ' + caseId +
+                    '; validation=' + last.validation + '; errors=' + last.errorToasts)
+                if (last.url != observedUrl || evidence != 'record') throw expired
             }
             ready(); noErrors()
             capture(navigationPhase + '_AFTER_ACTION')

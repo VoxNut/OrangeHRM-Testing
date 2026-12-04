@@ -10,6 +10,7 @@ import org.openqa.selenium.By
 import org.openqa.selenium.WebDriver
 import org.openqa.selenium.WebElement
 import org.openqa.selenium.JavascriptExecutor
+import org.openqa.selenium.NotFoundException
 import org.openqa.selenium.StaleElementReferenceException
 import org.openqa.selenium.TimeoutException
 import org.openqa.selenium.support.ui.WebDriverWait
@@ -129,13 +130,105 @@ class RecorderBridge {
         if (loginVisible()) {
             SessionGuard.requireInitialLogin()
             println('[SETUP] Vui long DANG NHAP tai Chrome Katalon mo trong 120 giay. Khong luu password vao project.')
-            try { measure('LOGIN_WAIT') { waitFor(120).until { !loginVisible() && !driver().findElements(By.xpath('//aside//nav')).empty } } }
-            catch (TimeoutException timeout) { SessionGuard.failedLogin(); throw timeout }
+            waitForManualLogin()
             SessionGuard.requireAllowance()
             WebUI.navigateToUrl(resolved)
             waitFor().until { if(loginVisible()) SessionGuard.lost('Navigation returned to Login'); vacancyNavigationReady(resolved) }
         }
         if (!driver().findElements(By.xpath('//aside//nav')).empty) SessionGuard.authenticated()
+    }
+
+    protected void waitForManualLogin() {
+        Map trace = [started:System.nanoTime(), changes:0, last:[:], lastIgnoredExceptionType:null]
+        logLoginWait('START', trace, driver())
+        try {
+            measure('LOGIN_WAIT') { waitFor(120).until { WebDriver browser -> pollManualLogin(trace, browser) } }
+        } catch (TimeoutException timeout) {
+            SessionGuard.failedLogin()
+            Map dom = logLoginWait('TIMEOUT', trace)
+            String state = dom.dashboardRoute && dom.dashboardHeadingVisible && dom.topLevel && dom.loginInputVisible == false ?
+                'AUTHENTICATION_READINESS_FAILURE' : 'AUTHENTICATION_TIMEOUT'
+            EvidenceCapture.capture('LOGIN_WAIT_TIMEOUT', true)
+            throw new PimEmployeeFixtures.Fault(state, 'Initial LOGIN_WAIT expired. See LOGIN_WAIT diagnostics for the predicate and browser context.')
+        }
+        logLoginWait('OK', trace, driver())
+    }
+
+    protected boolean pollManualLogin(Map trace, WebDriver browser) {
+        Map current
+        try {
+            String url = browser.currentUrl
+            boolean authUrl = url.contains('/auth/')
+            Boolean usernamePresent = authUrl ? null : !browser.findElements(By.xpath(RecruitmentUi.LOGIN)).empty
+            Boolean sidebarPresent = authUrl || usernamePresent ? null : !browser.findElements(By.xpath(RecruitmentUi.SIDEBAR)).empty
+            // Preserve the existing short-circuit and presence-based predicate while collecting evidence.
+            List missing = authUrl ? ['AUTH_URL_PRESENT'] : usernamePresent ? ['USERNAME_INPUT_PRESENT'] :
+                sidebarPresent ? [] : ['SIDEBAR_NAV_ABSENT']
+            current = [url:loginDiagnosticUrl(url), authUrl:authUrl, usernameInputPresent:usernamePresent,
+                sidebarNavPresent:sidebarPresent, predicate:missing.empty, missingConditions:missing]
+        } catch (NotFoundException | StaleElementReferenceException ignored) {
+            trace.lastIgnoredExceptionType = ignored.class.simpleName
+            recordLoginPoll(trace, browser, [predicate:null, missingConditions:['POLL_INCOMPLETE'],
+                pollExceptionType:trace.lastIgnoredExceptionType])
+            throw ignored // WebDriverWait keeps its existing ignored-exception policy.
+        }
+        recordLoginPoll(trace, browser, current)
+        return current.predicate
+    }
+
+    private void recordLoginPoll(Map trace, WebDriver browser, Map current) {
+        boolean changed = trace.last != current
+        trace.last = current
+        if (changed && trace.changes < 8) {
+            trace.changes++
+            logLoginWait('STATE_CHANGED', trace, browser)
+        }
+    }
+
+    private static String loginDiagnosticUrl(String url) {
+        if (url == 'about:blank' || url.startsWith('chrome-error://')) return url == 'about:blank' ? url : '[Chrome error document]'
+        for (String known : [RecruitmentUi.DASHBOARD, BASE_URL + '/web/index.php/auth/login',
+            RecruitmentUi.ROOT + 'viewRecruitmentModule', RecruitmentUi.ROOT + 'viewCandidates', RecruitmentUi.ROOT + 'viewJobVacancy']) {
+            if (RecruitmentUi.sameRoute(url, known)) return known
+        }
+        return '[other route omitted]'
+    }
+
+    private Map logLoginWait(String event, Map trace, WebDriver browser = null) {
+        Map dom = [:]
+        try {
+            browser = browser ?: driver()
+            dom = ((Map)((JavascriptExecutor)browser).executeScript('''
+                const visible = (xp) => {
+                    const nodes = document.evaluate(xp, document, null, XPathResult.ORDERED_NODE_SNAPSHOT_TYPE, null);
+                    for (let i=0; i<nodes.snapshotLength; i++) {
+                        const el = nodes.snapshotItem(i);
+                        if (el.checkVisibility({checkOpacity:true, checkVisibilityCSS:true}) && el.getClientRects().length) return true;
+                    }
+                    return false;
+                };
+                return {
+                    dashboardRoute: location.origin === arguments[0] && location.pathname.replace(/\\/+$/, '') === '/web/index.php/dashboard/index',
+                    pageTitle: document.title === 'OrangeHRM' ? 'OrangeHRM' : document.title ? '[other title omitted]' : '',
+                    readyState: document.readyState, topLevel: window === window.top,
+                    loginInputVisible: visible(arguments[1]), sidebarNavVisible: visible(arguments[2]),
+                    dashboardHeadingVisible: visible("//header//h6[normalize-space()='Dashboard']"),
+                    recruitmentMenuVisible: visible(arguments[3]), loadingVisible: visible(arguments[4])
+                };
+            ''', BASE_URL, RecruitmentUi.LOGIN, RecruitmentUi.SIDEBAR, RecruitmentUi.RECRUITMENT_MENU, RecruitmentUi.LOADER)) ?: [:]
+            String window = browser.windowHandle
+            if (event == 'START') trace.initialWindow = window
+            dom.windowChanged = trace.initialWindow == null ? null : window != trace.initialWindow
+            dom.windowCount = browser.windowHandles.size()
+        } catch (Exception unavailable) { dom.diagnosticExceptionType = unavailable.class.simpleName }
+        Map entry = [executionId:executionContext.executionId, caseId:caseId, caseRunId:executionContext.caseRunId,
+            phase:'LOGIN_WAIT', event:event, elapsedMs:(System.nanoTime()-trace.started).intdiv(1000000L),
+            lastIgnoredExceptionType:trace.lastIgnoredExceptionType, lastPoll:trace.last, dom:dom]
+        String json = new com.google.gson.GsonBuilder().serializeNulls().create().toJson(entry)
+        println('[LOGIN_WAIT] ' + json)
+        try { new File(output, 'navigation.jsonl').append(json+'\n', 'UTF-8') }
+        catch (IOException unavailable) { println('[NAVIGATION LOG UNAVAILABLE] '+unavailable.class.simpleName) }
+        return dom
     }
     String screenshotDirectory() {
         String raw = ''
@@ -155,7 +248,9 @@ class RecorderBridge {
         AtomicFiles.json(new File(output,'fixtures.json'),ledger)
     }
     boolean selected(String loc) {
-        return driver().findElement(By.xpath(xp(loc))).isSelected()
+        List<WebElement> switches = driver().findElements(By.xpath(xp(loc)))
+        assert switches.size() == 1 : 'Expected one exact Vacancy switch'
+        return switches[0].isSelected()
     }
     void desiredState(String loc, boolean wanted) {
         boolean now = selected(loc)
@@ -191,7 +286,7 @@ class RecorderBridge {
                 if (driver().findElements(By.xpath(VacancyChecks.LOADING+" | //div[contains(@class,'oxd-form-loader')]")).any { it.displayed }) return false
                 if (driver().currentUrl != beforeUrl) return vacancyNavigationReady(driver().currentUrl)
                 if (action != 'Save') return false
-                return !driver().findElements(By.xpath("//form//*[contains(@class,'oxd-input-field-error-message')] | //div[contains(@class,'oxd-toast')]")).findAll { it.displayed }.empty
+                return !driver().findElements(By.xpath("//form//*[contains(@class,'oxd-input-field-error-message')] | //div[contains(concat(' ',normalize-space(@class),' '),' oxd-toast--error ')]")).findAll { it.displayed }.empty
             }
         }
     }
@@ -217,6 +312,8 @@ class RecorderBridge {
         }
         throw new IllegalArgumentException('Unsupported evaluation: ' + e)
     }
+    private boolean publicationCase() { caseId in ['RECRUIT_VAC_Create_02','RECRUIT_VAC_Create_14'] }
+
     void step(String operation, String rawTarget='', String rawValue='') {
         if (operation=='if') { condition=evalCondition(rawTarget); insideIf=true; isElse=false; return }
         if (operation=='else') { isElse=true; return }
@@ -260,16 +357,35 @@ class RecorderBridge {
                     waitValue(VacancyChecks.select(selectOwner),expected,true)
                     break
                 }
+                if (target.contains('Save') && target.contains('button') &&
+                    beforeClickUrl == BASE_URL + '/web/index.php/recruitment/addJobVacancy') {
+                    if (publicationCase()) {
+                        if (executionContext.suiteExecution || System.getenv('ASM10_ALLOW_VACANCY_PUBLICATION') != caseId)
+                            throw new IllegalStateException('[BLOCKED_PREREQUISITE / PUBLICATION] Run this case individually with approved publication for this exact case ID.')
+                        assert selected(VacancyChecks.PUBLISH) : 'Publication scenario requires Publish On before Save'
+                    } else {
+                        desiredState(VacancyChecks.PUBLISH, false)
+                    }
+                }
                 if (target.contains('Save') || target.contains('Search') || target.contains('Reset') || target.contains('Cancel')) screenshot(caseId+'_BEFORE_ACTION.png')
                 if (target.contains('Save') && target.contains('button')) {
+                    String route = new URI(beforeClickUrl).path
+                    assert route == '/web/index.php/recruitment/addJobVacancy' : 'Recorder Save requires the Add Vacancy form'
+                    List<WebElement> buttons = driver().findElements(By.xpath(xp(rawTarget))).findAll { it.displayed && it.enabled }
+                    assert buttons.size()==1 && buttons[0].getAttribute('aria-disabled')!='true' : 'Expected one enabled Vacancy Save'
+                    WebElement saveButton = buttons[0]
                     Map attempt=[attemptId:UUID.randomUUID().toString(),name:vars['vacancyName'],url:RecruitmentUi.safeUrl(driver().currentUrl),
                         state:'submitted',submitted:false,observed:false,verified:false,uncertain:false]
                     journal(new LinkedHashMap(attempt))
                     try {
-                        driver().findElement(By.xpath(xp(rawTarget))).click() // exactly one native submit; no keyword fallback/retry
+                        VacancyTable.click(driver(), saveButton, seconds)
                         attempt.submitted=true;journal(new LinkedHashMap(attempt))
+                        waitForNavigationOutcome(beforeClickUrl, 'Save')
                     } catch(Throwable error) {
-                        attempt.state='uncertain';attempt.uncertain=true;journal(new LinkedHashMap(attempt));throw error
+                        attempt.state='uncertain';attempt.uncertain=true
+                        try { journal(new LinkedHashMap(attempt)) } catch (Exception ledgerFailure) { error.addSuppressed(ledgerFailure) }
+                        SessionGuard.recordUncertainMutation(caseId, 'Vacancy create')
+                        throw error
                     }
                 } else if (target.contains('button') && (target.contains('Search') || target.contains('Reset'))) {
                     WebElement action = waitFor().until(org.openqa.selenium.support.ui.ExpectedConditions.elementToBeClickable(By.xpath(xp(rawTarget))))
@@ -281,7 +397,7 @@ class RecorderBridge {
                     WebUI.click(obj(rawTarget))
                 }
                 if (target.contains('Save') || target.contains('Search') || target.contains('Reset') || target.contains('Cancel')) {
-                    if (!(target.contains('Search') || target.contains('Reset'))) waitForNavigationOutcome(beforeClickUrl,target.contains('Save') ? 'Save' : 'Cancel')
+                    if (target.contains('Cancel')) waitForNavigationOutcome(beforeClickUrl, 'Cancel')
                     screenshot(caseId+'_'+String.format('%03d',++shotCounter)+'_AFTER_ACTION.png')
                 }
                 break
@@ -298,6 +414,10 @@ class RecorderBridge {
             case 'storeValue': vars[value]=WebUI.getAttribute(obj(rawTarget),'value') ?: '';break
             case 'storeLocation':
                 vars[target]=driver().getCurrentUrl()
+                if (target == 'savedVacancyUrl') {
+                    assert CandidateChecks.vacancyRecordUrl(vars[target]) : 'Save must identify an exact numeric Vacancy URL'
+                    assert VacancyChecks.ownedFixtureName(vars['vacancyName'], namespaceToken) : 'Save must identify a case-owned fixture'
+                }
                 def identity=(vars[target] =~ /\/addJobVacancy\/([1-9]\d*)$/)
                 if (identity.find()) {
                     journal([name:vars['vacancyName'],numericId:identity.group(1),url:RecruitmentUi.safeUrl(vars[target]),
@@ -329,6 +449,8 @@ class RecorderBridge {
         println('[ASSERTIONS COMPLETED] '+caseId+'; inspect actual Katalon result')
     }
     void failed(Throwable t) {
+        if (ledger.any { it.attemptId && (it.submitted == true || it.uncertain == true) })
+            SessionGuard.recordUncertainMutation(caseId, 'Vacancy create or follow-up verification')
         EvidenceCapture.failure(t, "RECORDER")
         try { screenshot(caseId+'_FAILED.png') } catch(Throwable ignored) {}
         println('[TEST FAILED] '+caseId+' -> '+t.toString())

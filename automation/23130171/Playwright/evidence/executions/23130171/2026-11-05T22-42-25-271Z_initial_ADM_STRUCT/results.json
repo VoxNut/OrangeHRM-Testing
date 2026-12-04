@@ -1,0 +1,38 @@
+{
+  "runId": "2026-11-05T22-42-25-271Z_initial_ADM_STRUCT",
+  "startedAt": "2026-11-05T22:42:25.759Z",
+  "baseUrl": "https://opensource-demo.orangehrmlive.com/web/index.php",
+  "tool": "Playwright Core",
+  "browser": "156.0.8078.4",
+  "results": [],
+  "created": [],
+  "cleanup": [],
+  "setupErrors": [
+    {
+      "time": "2026-11-05T22:43:11.441Z",
+      "name": "TimeoutError",
+      "message": "page.goto: Timeout 45000ms exceeded.\nCall log:\n\u001b[2m  - navigating to \"https://opensource-demo.orangehrmlive.com/web/index.php/auth/login\", waiting until \"domcontentloaded\"\u001b[22m\n"
+    }
+  ],
+  "fatal": {
+    "name": "TimeoutError",
+    "message": "page.goto: Timeout 45000ms exceeded.\nCall log:\n\u001b[2m  - navigating to \"https://opensource-demo.orangehrmlive.com/web/index.php/auth/login\", waiting until \"domcontentloaded\"\u001b[22m\n",
+    "stack": "page.goto: Timeout 45000ms exceeded.\nCall log:\n\u001b[2m  - navigating to \"https://opensource-demo.orangehrmlive.com/web/index.php/auth/login\", waiting until \"domcontentloaded\"\u001b[22m\n\n    at login (/Users/tl/Downloads/OrangeHRM-Testing/automation/23130171/Playwright/adm_struct.mjs:180:31)\n    at /Users/tl/Downloads/OrangeHRM-Testing/automation/23130171/Playwright/adm_struct.mjs:661:9"
+  },
+  "finishedAt": "2026-11-05T22:43:11.442Z",
+  "durationMs": 45683,
+  "summary": {
+    "Passed": 0,
+    "Failed": 0,
+    "Blocked": 0,
+    "Skipped": 0,
+    "Untested": 0
+  },
+  "cleanupSummary": {
+    "Passed": 0,
+    "Failed": 0,
+    "AlreadyAbsent": 0,
+    "NotAttempted": 0
+  },
+  "updatedAt": "2026-11-05T22:43:11.442Z"
+}

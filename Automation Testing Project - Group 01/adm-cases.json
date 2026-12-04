@@ -1,0 +1,527 @@
+[
+  {
+    "id": "ADM_STRUCT_Login_01",
+    "module": "ADM_STRUCT",
+    "title": "Admin đăng nhập và mở Structure",
+    "input": "Tiền điều kiện: Admin đã đăng nhập OrangeHRM Demo và mở Admin > Organization > Structure. Dùng dữ liệu kiểm thử có tiền tố AUTO_ riêng cho từng lần chạy; không sửa/xóa node có sẵn.\nInput: Đăng nhập bằng tài khoản Admin, điều hướng đến Organization > Structure và quan sát vùng cây.\nCác bước: thực hiện thao tác theo tiêu đề Test Case; ghi nhận kết quả thực tế và screenshot.\nCleanup: chỉ xóa node AUTO_ do chính case tạo sau khi lưu bằng chứng; xóa node con trước node cha. Với case validation/cancel/view, không cần xóa dữ liệu có sẵn.",
+    "expected": "Trang Organization Structure tải thành công, tiêu đề và cây tổ chức hiển thị; không có lỗi điều hướng."
+  },
+  {
+    "id": "ADM_STRUCT_View_01",
+    "module": "ADM_STRUCT",
+    "title": "hiển thị cây tổ chức",
+    "input": "Tiền điều kiện: Admin đã đăng nhập OrangeHRM Demo và mở Admin > Organization > Structure. Dùng dữ liệu kiểm thử có tiền tố AUTO_ riêng cho từng lần chạy; không sửa/xóa node có sẵn.\nInput: Đăng nhập bằng tài khoản Admin, điều hướng đến Organization > Structure và quan sát vùng cây.\nCác bước: thực hiện thao tác theo tiêu đề Test Case; ghi nhận kết quả thực tế và screenshot.\nCleanup: chỉ xóa node AUTO_ do chính case tạo sau khi lưu bằng chứng; xóa node con trước node cha. Với case validation/cancel/view, không cần xóa dữ liệu có sẵn.",
+    "expected": "Trang Organization Structure tải thành công, tiêu đề và cây tổ chức hiển thị; không có lỗi điều hướng."
+  },
+  {
+    "id": "ADM_STRUCT_View_02",
+    "module": "ADM_STRUCT",
+    "title": "hiển thị vùng cây tổ chức",
+    "input": "Tiền điều kiện: Admin đã đăng nhập OrangeHRM Demo và mở Admin > Organization > Structure. Dùng dữ liệu kiểm thử có tiền tố AUTO_ riêng cho từng lần chạy; không sửa/xóa node có sẵn.\nInput: Đăng nhập bằng tài khoản Admin, điều hướng đến Organization > Structure và quan sát vùng cây.\nCác bước: thực hiện thao tác theo tiêu đề Test Case; ghi nhận kết quả thực tế và screenshot.\nCleanup: chỉ xóa node AUTO_ do chính case tạo sau khi lưu bằng chứng; xóa node con trước node cha. Với case validation/cancel/view, không cần xóa dữ liệu có sẵn.",
+    "expected": "Trang Organization Structure tải thành công, tiêu đề và cây tổ chức hiển thị; không có lỗi điều hướng."
+  },
+  {
+    "id": "ADM_STRUCT_Expand_01",
+    "module": "ADM_STRUCT",
+    "title": "mở rộng node",
+    "input": "Tiền điều kiện: Admin đã đăng nhập OrangeHRM Demo và mở Admin > Organization > Structure. Dùng dữ liệu kiểm thử có tiền tố AUTO_ riêng cho từng lần chạy; không sửa/xóa node có sẵn.\nInput: Chọn node cha có node con hiển thị được, ví dụ Engineering; thao tác mũi tên mở rộng/thu gọn ở cạnh node.\nCác bước: thực hiện thao tác theo tiêu đề Test Case; ghi nhận kết quả thực tế và screenshot.\nCleanup: chỉ xóa node AUTO_ do chính case tạo sau khi lưu bằng chứng; xóa node con trước node cha. Với case validation/cancel/view, không cần xóa dữ liệu có sẵn.",
+    "expected": "Node con lần lượt xuất hiện/ẩn theo trạng thái; tên node cha vẫn hiển thị và cây không phát sinh node mới."
+  },
+  {
+    "id": "ADM_STRUCT_Collapse_01",
+    "module": "ADM_STRUCT",
+    "title": "thu gọn node",
+    "input": "Tiền điều kiện: Admin đã đăng nhập OrangeHRM Demo và mở Admin > Organization > Structure. Dùng dữ liệu kiểm thử có tiền tố AUTO_ riêng cho từng lần chạy; không sửa/xóa node có sẵn.\nInput: Chọn node cha có node con hiển thị được, ví dụ Engineering; thao tác mũi tên mở rộng/thu gọn ở cạnh node.\nCác bước: thực hiện thao tác theo tiêu đề Test Case; ghi nhận kết quả thực tế và screenshot.\nCleanup: chỉ xóa node AUTO_ do chính case tạo sau khi lưu bằng chứng; xóa node con trước node cha. Với case validation/cancel/view, không cần xóa dữ liệu có sẵn.",
+    "expected": "Node con lần lượt xuất hiện/ẩn theo trạng thái; tên node cha vẫn hiển thị và cây không phát sinh node mới."
+  },
+  {
+    "id": "ADM_STRUCT_EditMode_01",
+    "module": "ADM_STRUCT",
+    "title": "bật Edit mode",
+    "input": "Tiền điều kiện: Admin đã đăng nhập OrangeHRM Demo và mở Admin > Organization > Structure. Dùng dữ liệu kiểm thử có tiền tố AUTO_ riêng cho từng lần chạy; không sửa/xóa node có sẵn.\nInput: Mở Organization Structure và quan sát công tắc Edit ở góc trên bên phải; thao tác bật/tắt theo tiêu đề case.\nCác bước: thực hiện thao tác theo tiêu đề Test Case; ghi nhận kết quả thực tế và screenshot.\nCleanup: chỉ xóa node AUTO_ do chính case tạo sau khi lưu bằng chứng; xóa node con trước node cha. Với case validation/cancel/view, không cần xóa dữ liệu có sẵn.",
+    "expected": "Edit mode thay đổi đúng trạng thái; khi bật, các action Delete/Edit/Add child xuất hiện trên từng node; khi tắt, các action này ẩn."
+  },
+  {
+    "id": "ADM_STRUCT_EditMode_02",
+    "module": "ADM_STRUCT",
+    "title": "tắt Edit mode",
+    "input": "Tiền điều kiện: Admin đã đăng nhập OrangeHRM Demo và mở Admin > Organization > Structure. Dùng dữ liệu kiểm thử có tiền tố AUTO_ riêng cho từng lần chạy; không sửa/xóa node có sẵn.\nInput: Mở Organization Structure và quan sát công tắc Edit ở góc trên bên phải; thao tác bật/tắt theo tiêu đề case.\nCác bước: thực hiện thao tác theo tiêu đề Test Case; ghi nhận kết quả thực tế và screenshot.\nCleanup: chỉ xóa node AUTO_ do chính case tạo sau khi lưu bằng chứng; xóa node con trước node cha. Với case validation/cancel/view, không cần xóa dữ liệu có sẵn.",
+    "expected": "Edit mode thay đổi đúng trạng thái; khi bật, các action Delete/Edit/Add child xuất hiện trên từng node; khi tắt, các action này ẩn."
+  },
+  {
+    "id": "ADM_STRUCT_EditMode_03",
+    "module": "ADM_STRUCT",
+    "title": "chuyển đổi xem/chỉnh sửa",
+    "input": "Tiền điều kiện: Admin đã đăng nhập OrangeHRM Demo và mở Admin > Organization > Structure. Dùng dữ liệu kiểm thử có tiền tố AUTO_ riêng cho từng lần chạy; không sửa/xóa node có sẵn.\nInput: Mở Organization Structure và quan sát công tắc Edit ở góc trên bên phải; thao tác bật/tắt theo tiêu đề case.\nCác bước: thực hiện thao tác theo tiêu đề Test Case; ghi nhận kết quả thực tế và screenshot.\nCleanup: chỉ xóa node AUTO_ do chính case tạo sau khi lưu bằng chứng; xóa node con trước node cha. Với case validation/cancel/view, không cần xóa dữ liệu có sẵn.",
+    "expected": "Edit mode thay đổi đúng trạng thái; khi bật, các action Delete/Edit/Add child xuất hiện trên từng node; khi tắt, các action này ẩn."
+  },
+  {
+    "id": "ADM_STRUCT_Create_01",
+    "module": "ADM_STRUCT",
+    "title": "thêm đơn vị cấp đầu",
+    "input": "Tiền điều kiện: Admin đã đăng nhập OrangeHRM Demo và mở Admin > Organization > Structure. Dùng dữ liệu kiểm thử có tiền tố AUTO_ riêng cho từng lần chạy; không sửa/xóa node có sẵn.\nInput: Dữ liệu đơn vị mới: Unit Id=`AUTO_<RUN>_<CASE>`; Name=`AUTO <RUN> <CASE>`; Description=`Created by ADM_STRUCT test`. Với case validation, thay đúng trường đang kiểm tra bằng dữ liệu rỗng/trùng/ký tự/độ dài được nêu trong tiêu đề.\nCác bước: thực hiện thao tác theo tiêu đề Test Case; ghi nhận kết quả thực tế và screenshot.\nCleanup: chỉ xóa node AUTO_ do chính case tạo sau khi lưu bằng chứng; xóa node con trước node cha. Với case validation/cancel/view, không cần xóa dữ liệu có sẵn.",
+    "expected": "Dữ liệu hợp lệ được lưu và xuất hiện đúng một lần trong cây; dữ liệu không hợp lệ hiển thị validation tương ứng và không tạo node."
+  },
+  {
+    "id": "ADM_STRUCT_Create_02",
+    "module": "ADM_STRUCT",
+    "title": "thêm đơn vị con",
+    "input": "Tiền điều kiện: Admin đã đăng nhập OrangeHRM Demo và mở Admin > Organization > Structure. Dùng dữ liệu kiểm thử có tiền tố AUTO_ riêng cho từng lần chạy; không sửa/xóa node có sẵn.\nInput: Dữ liệu đơn vị mới: Unit Id=`AUTO_<RUN>_<CASE>`; Name=`AUTO <RUN> <CASE>`; Description=`Created by ADM_STRUCT test`. Với case validation, thay đúng trường đang kiểm tra bằng dữ liệu rỗng/trùng/ký tự/độ dài được nêu trong tiêu đề.\nCác bước: thực hiện thao tác theo tiêu đề Test Case; ghi nhận kết quả thực tế và screenshot.\nCleanup: chỉ xóa node AUTO_ do chính case tạo sau khi lưu bằng chứng; xóa node con trước node cha. Với case validation/cancel/view, không cần xóa dữ liệu có sẵn.",
+    "expected": "Dữ liệu hợp lệ được lưu và xuất hiện đúng một lần trong cây; dữ liệu không hợp lệ hiển thị validation tương ứng và không tạo node."
+  },
+  {
+    "id": "ADM_STRUCT_Validation_01",
+    "module": "ADM_STRUCT",
+    "title": "trường bắt buộc",
+    "input": "Tiền điều kiện: Admin đã đăng nhập OrangeHRM Demo và mở Admin > Organization > Structure. Dùng dữ liệu kiểm thử có tiền tố AUTO_ riêng cho từng lần chạy; không sửa/xóa node có sẵn.\nInput: Dữ liệu đơn vị mới: Unit Id=`AUTO_<RUN>_<CASE>`; Name=`AUTO <RUN> <CASE>`; Description=`Created by ADM_STRUCT test`. Với case validation, thay đúng trường đang kiểm tra bằng dữ liệu rỗng/trùng/ký tự/độ dài được nêu trong tiêu đề.\nCác bước: thực hiện thao tác theo tiêu đề Test Case; ghi nhận kết quả thực tế và screenshot.\nCleanup: chỉ xóa node AUTO_ do chính case tạo sau khi lưu bằng chứng; xóa node con trước node cha. Với case validation/cancel/view, không cần xóa dữ liệu có sẵn.",
+    "expected": "Dữ liệu hợp lệ được lưu và xuất hiện đúng một lần trong cây; dữ liệu không hợp lệ hiển thị validation tương ứng và không tạo node."
+  },
+  {
+    "id": "ADM_STRUCT_Create_03",
+    "module": "ADM_STRUCT",
+    "title": "ID bị trùng",
+    "input": "Tiền điều kiện: Admin đã đăng nhập OrangeHRM Demo và mở Admin > Organization > Structure. Dùng dữ liệu kiểm thử có tiền tố AUTO_ riêng cho từng lần chạy; không sửa/xóa node có sẵn.\nInput: Dữ liệu đơn vị mới: Unit Id=`AUTO_<RUN>_<CASE>`; Name=`AUTO <RUN> <CASE>`; Description=`Created by ADM_STRUCT test`. Với case validation, thay đúng trường đang kiểm tra bằng dữ liệu rỗng/trùng/ký tự/độ dài được nêu trong tiêu đề.\nCác bước: thực hiện thao tác theo tiêu đề Test Case; ghi nhận kết quả thực tế và screenshot.\nCleanup: chỉ xóa node AUTO_ do chính case tạo sau khi lưu bằng chứng; xóa node con trước node cha. Với case validation/cancel/view, không cần xóa dữ liệu có sẵn.",
+    "expected": "Dữ liệu hợp lệ được lưu và xuất hiện đúng một lần trong cây; dữ liệu không hợp lệ hiển thị validation tương ứng và không tạo node."
+  },
+  {
+    "id": "ADM_STRUCT_Validation_02",
+    "module": "ADM_STRUCT",
+    "title": "ID chứa ký tự đặc biệt",
+    "input": "Tiền điều kiện: Admin đã đăng nhập OrangeHRM Demo và mở Admin > Organization > Structure. Dùng dữ liệu kiểm thử có tiền tố AUTO_ riêng cho từng lần chạy; không sửa/xóa node có sẵn.\nInput: Dữ liệu đơn vị mới: Unit Id=`AUTO_<RUN>_<CASE>`; Name=`AUTO <RUN> <CASE>`; Description=`Created by ADM_STRUCT test`. Với case validation, thay đúng trường đang kiểm tra bằng dữ liệu rỗng/trùng/ký tự/độ dài được nêu trong tiêu đề.\nCác bước: thực hiện thao tác theo tiêu đề Test Case; ghi nhận kết quả thực tế và screenshot.\nCleanup: chỉ xóa node AUTO_ do chính case tạo sau khi lưu bằng chứng; xóa node con trước node cha. Với case validation/cancel/view, không cần xóa dữ liệu có sẵn.",
+    "expected": "Dữ liệu hợp lệ được lưu và xuất hiện đúng một lần trong cây; dữ liệu không hợp lệ hiển thị validation tương ứng và không tạo node."
+  },
+  {
+    "id": "ADM_STRUCT_Validation_03",
+    "module": "ADM_STRUCT",
+    "title": "khoảng trắng đầu/cuối tên đơn vị",
+    "input": "Tiền điều kiện: Admin đã đăng nhập OrangeHRM Demo và mở Admin > Organization > Structure. Dùng dữ liệu kiểm thử có tiền tố AUTO_ riêng cho từng lần chạy; không sửa/xóa node có sẵn.\nInput: Dữ liệu đơn vị mới: Unit Id=`AUTO_<RUN>_<CASE>`; Name=`AUTO <RUN> <CASE>`; Description=`Created by ADM_STRUCT test`. Với case validation, thay đúng trường đang kiểm tra bằng dữ liệu rỗng/trùng/ký tự/độ dài được nêu trong tiêu đề.\nCác bước: thực hiện thao tác theo tiêu đề Test Case; ghi nhận kết quả thực tế và screenshot.\nCleanup: chỉ xóa node AUTO_ do chính case tạo sau khi lưu bằng chứng; xóa node con trước node cha. Với case validation/cancel/view, không cần xóa dữ liệu có sẵn.",
+    "expected": "Dữ liệu hợp lệ được lưu và xuất hiện đúng một lần trong cây; dữ liệu không hợp lệ hiển thị validation tương ứng và không tạo node."
+  },
+  {
+    "id": "ADM_STRUCT_Validation_04",
+    "module": "ADM_STRUCT",
+    "title": "mô tả vượt độ dài",
+    "input": "Tiền điều kiện: Admin đã đăng nhập OrangeHRM Demo và mở Admin > Organization > Structure. Dùng dữ liệu kiểm thử có tiền tố AUTO_ riêng cho từng lần chạy; không sửa/xóa node có sẵn.\nInput: Dữ liệu đơn vị mới: Unit Id=`AUTO_<RUN>_<CASE>`; Name=`AUTO <RUN> <CASE>`; Description=`Created by ADM_STRUCT test`. Với case validation, thay đúng trường đang kiểm tra bằng dữ liệu rỗng/trùng/ký tự/độ dài được nêu trong tiêu đề.\nCác bước: thực hiện thao tác theo tiêu đề Test Case; ghi nhận kết quả thực tế và screenshot.\nCleanup: chỉ xóa node AUTO_ do chính case tạo sau khi lưu bằng chứng; xóa node con trước node cha. Với case validation/cancel/view, không cần xóa dữ liệu có sẵn.",
+    "expected": "Dữ liệu hợp lệ được lưu và xuất hiện đúng một lần trong cây; dữ liệu không hợp lệ hiển thị validation tương ứng và không tạo node."
+  },
+  {
+    "id": "ADM_STRUCT_Create_04",
+    "module": "ADM_STRUCT",
+    "title": "hủy thêm đơn vị",
+    "input": "Tiền điều kiện: Admin đã đăng nhập OrangeHRM Demo và mở Admin > Organization > Structure. Dùng dữ liệu kiểm thử có tiền tố AUTO_ riêng cho từng lần chạy; không sửa/xóa node có sẵn.\nInput: Dữ liệu đơn vị mới: Unit Id=`AUTO_<RUN>_<CASE>`; Name=`AUTO <RUN> <CASE>`; Description=`Created by ADM_STRUCT test`. Với case validation, thay đúng trường đang kiểm tra bằng dữ liệu rỗng/trùng/ký tự/độ dài được nêu trong tiêu đề.\nCác bước: thực hiện thao tác theo tiêu đề Test Case; ghi nhận kết quả thực tế và screenshot.\nCleanup: chỉ xóa node AUTO_ do chính case tạo sau khi lưu bằng chứng; xóa node con trước node cha. Với case validation/cancel/view, không cần xóa dữ liệu có sẵn.",
+    "expected": "Dữ liệu hợp lệ được lưu và xuất hiện đúng một lần trong cây; dữ liệu không hợp lệ hiển thị validation tương ứng và không tạo node."
+  },
+  {
+    "id": "ADM_STRUCT_Update_01",
+    "module": "ADM_STRUCT",
+    "title": "sửa tên đơn vị do test tạo",
+    "input": "Tiền điều kiện: Admin đã đăng nhập OrangeHRM Demo và mở Admin > Organization > Structure. Dùng dữ liệu kiểm thử có tiền tố AUTO_ riêng cho từng lần chạy; không sửa/xóa node có sẵn.\nInput: Tạo trước một node riêng cho case với Unit Id=`AUTO_<RUN>_<CASE>`; lưu tên/mô tả ban đầu. Chỉnh đúng node này, không chọn nút action toàn trang.\nCác bước: thực hiện thao tác theo tiêu đề Test Case; ghi nhận kết quả thực tế và screenshot.\nCleanup: chỉ xóa node AUTO_ do chính case tạo sau khi lưu bằng chứng; xóa node con trước node cha. Với case validation/cancel/view, không cần xóa dữ liệu có sẵn.",
+    "expected": "Chỉ node do case tạo được cập nhật; giá trị mới còn nguyên sau reload. Nếu hủy hoặc vi phạm ràng buộc, dữ liệu cũ không đổi."
+  },
+  {
+    "id": "ADM_STRUCT_Update_02",
+    "module": "ADM_STRUCT",
+    "title": "sửa mô tả đơn vị do test tạo",
+    "input": "Tiền điều kiện: Admin đã đăng nhập OrangeHRM Demo và mở Admin > Organization > Structure. Dùng dữ liệu kiểm thử có tiền tố AUTO_ riêng cho từng lần chạy; không sửa/xóa node có sẵn.\nInput: Tạo trước một node riêng cho case với Unit Id=`AUTO_<RUN>_<CASE>`; lưu tên/mô tả ban đầu. Chỉnh đúng node này, không chọn nút action toàn trang.\nCác bước: thực hiện thao tác theo tiêu đề Test Case; ghi nhận kết quả thực tế và screenshot.\nCleanup: chỉ xóa node AUTO_ do chính case tạo sau khi lưu bằng chứng; xóa node con trước node cha. Với case validation/cancel/view, không cần xóa dữ liệu có sẵn.",
+    "expected": "Chỉ node do case tạo được cập nhật; giá trị mới còn nguyên sau reload. Nếu hủy hoặc vi phạm ràng buộc, dữ liệu cũ không đổi."
+  },
+  {
+    "id": "ADM_STRUCT_Update_03",
+    "module": "ADM_STRUCT",
+    "title": "ID không thể thay đổi nếu read-only",
+    "input": "Tiền điều kiện: Admin đã đăng nhập OrangeHRM Demo và mở Admin > Organization > Structure. Dùng dữ liệu kiểm thử có tiền tố AUTO_ riêng cho từng lần chạy; không sửa/xóa node có sẵn.\nInput: Tạo trước một node riêng cho case với Unit Id=`AUTO_<RUN>_<CASE>`; lưu tên/mô tả ban đầu. Chỉnh đúng node này, không chọn nút action toàn trang.\nCác bước: thực hiện thao tác theo tiêu đề Test Case; ghi nhận kết quả thực tế và screenshot.\nCleanup: chỉ xóa node AUTO_ do chính case tạo sau khi lưu bằng chứng; xóa node con trước node cha. Với case validation/cancel/view, không cần xóa dữ liệu có sẵn.",
+    "expected": "Chỉ node do case tạo được cập nhật; giá trị mới còn nguyên sau reload. Nếu hủy hoặc vi phạm ràng buộc, dữ liệu cũ không đổi."
+  },
+  {
+    "id": "ADM_STRUCT_Update_04",
+    "module": "ADM_STRUCT",
+    "title": "từ chối ID đã tồn tại",
+    "input": "Tiền điều kiện: Admin đã đăng nhập OrangeHRM Demo và mở Admin > Organization > Structure. Dùng dữ liệu kiểm thử có tiền tố AUTO_ riêng cho từng lần chạy; không sửa/xóa node có sẵn.\nInput: Tạo trước một node riêng cho case với Unit Id=`AUTO_<RUN>_<CASE>`; lưu tên/mô tả ban đầu. Chỉnh đúng node này, không chọn nút action toàn trang.\nCác bước: thực hiện thao tác theo tiêu đề Test Case; ghi nhận kết quả thực tế và screenshot.\nCleanup: chỉ xóa node AUTO_ do chính case tạo sau khi lưu bằng chứng; xóa node con trước node cha. Với case validation/cancel/view, không cần xóa dữ liệu có sẵn.",
+    "expected": "Chỉ node do case tạo được cập nhật; giá trị mới còn nguyên sau reload. Nếu hủy hoặc vi phạm ràng buộc, dữ liệu cũ không đổi."
+  },
+  {
+    "id": "ADM_STRUCT_Update_05",
+    "module": "ADM_STRUCT",
+    "title": "hủy sửa đơn vị",
+    "input": "Tiền điều kiện: Admin đã đăng nhập OrangeHRM Demo và mở Admin > Organization > Structure. Dùng dữ liệu kiểm thử có tiền tố AUTO_ riêng cho từng lần chạy; không sửa/xóa node có sẵn.\nInput: Tạo trước một node riêng cho case với Unit Id=`AUTO_<RUN>_<CASE>`; lưu tên/mô tả ban đầu. Chỉnh đúng node này, không chọn nút action toàn trang.\nCác bước: thực hiện thao tác theo tiêu đề Test Case; ghi nhận kết quả thực tế và screenshot.\nCleanup: chỉ xóa node AUTO_ do chính case tạo sau khi lưu bằng chứng; xóa node con trước node cha. Với case validation/cancel/view, không cần xóa dữ liệu có sẵn.",
+    "expected": "Chỉ node do case tạo được cập nhật; giá trị mới còn nguyên sau reload. Nếu hủy hoặc vi phạm ràng buộc, dữ liệu cũ không đổi."
+  },
+  {
+    "id": "ADM_STRUCT_Delete_01",
+    "module": "ADM_STRUCT",
+    "title": "xóa đơn vị lá do test tạo",
+    "input": "Tiền điều kiện: Admin đã đăng nhập OrangeHRM Demo và mở Admin > Organization > Structure. Dùng dữ liệu kiểm thử có tiền tố AUTO_ riêng cho từng lần chạy; không sửa/xóa node có sẵn.\nInput: Tạo node riêng `AUTO_<RUN>_<CASE>`; ghi nhận node cha/con trước thao tác. Chọn Delete bên trong đúng thẻ node.\nCác bước: thực hiện thao tác theo tiêu đề Test Case; ghi nhận kết quả thực tế và screenshot.\nCleanup: chỉ xóa node AUTO_ do chính case tạo sau khi lưu bằng chứng; xóa node con trước node cha. Với case validation/cancel/view, không cần xóa dữ liệu có sẵn.",
+    "expected": "Sau xác nhận, đúng node mục tiêu biến mất; sau Cancel node vẫn còn. Node khác không bị thay đổi; reload vẫn phản ánh kết quả."
+  },
+  {
+    "id": "ADM_STRUCT_Delete_02",
+    "module": "ADM_STRUCT",
+    "title": "hủy xác nhận xóa",
+    "input": "Tiền điều kiện: Admin đã đăng nhập OrangeHRM Demo và mở Admin > Organization > Structure. Dùng dữ liệu kiểm thử có tiền tố AUTO_ riêng cho từng lần chạy; không sửa/xóa node có sẵn.\nInput: Tạo node riêng `AUTO_<RUN>_<CASE>`; ghi nhận node cha/con trước thao tác. Chọn Delete bên trong đúng thẻ node.\nCác bước: thực hiện thao tác theo tiêu đề Test Case; ghi nhận kết quả thực tế và screenshot.\nCleanup: chỉ xóa node AUTO_ do chính case tạo sau khi lưu bằng chứng; xóa node con trước node cha. Với case validation/cancel/view, không cần xóa dữ liệu có sẵn.",
+    "expected": "Sau xác nhận, đúng node mục tiêu biến mất; sau Cancel node vẫn còn. Node khác không bị thay đổi; reload vẫn phản ánh kết quả."
+  },
+  {
+    "id": "ADM_STRUCT_Delete_03",
+    "module": "ADM_STRUCT",
+    "title": "kiểm tra quy tắc xóa node cha có con",
+    "input": "Tiền điều kiện: Admin đã đăng nhập OrangeHRM Demo và mở Admin > Organization > Structure. Dùng dữ liệu kiểm thử có tiền tố AUTO_ riêng cho từng lần chạy; không sửa/xóa node có sẵn.\nInput: Tạo node riêng `AUTO_<RUN>_<CASE>`; ghi nhận node cha/con trước thao tác. Chọn Delete bên trong đúng thẻ node.\nCác bước: thực hiện thao tác theo tiêu đề Test Case; ghi nhận kết quả thực tế và screenshot.\nCleanup: chỉ xóa node AUTO_ do chính case tạo sau khi lưu bằng chứng; xóa node con trước node cha. Với case validation/cancel/view, không cần xóa dữ liệu có sẵn.",
+    "expected": "Sau xác nhận, đúng node mục tiêu biến mất; sau Cancel node vẫn còn. Node khác không bị thay đổi; reload vẫn phản ánh kết quả."
+  },
+  {
+    "id": "ADM_STRUCT_Delete_04",
+    "module": "ADM_STRUCT",
+    "title": "dữ liệu sau xóa và tải lại trang",
+    "input": "Tiền điều kiện: Admin đã đăng nhập OrangeHRM Demo và mở Admin > Organization > Structure. Dùng dữ liệu kiểm thử có tiền tố AUTO_ riêng cho từng lần chạy; không sửa/xóa node có sẵn.\nInput: Tạo node riêng `AUTO_<RUN>_<CASE>`; ghi nhận node cha/con trước thao tác. Chọn Delete bên trong đúng thẻ node.\nCác bước: thực hiện thao tác theo tiêu đề Test Case; ghi nhận kết quả thực tế và screenshot.\nCleanup: chỉ xóa node AUTO_ do chính case tạo sau khi lưu bằng chứng; xóa node con trước node cha. Với case validation/cancel/view, không cần xóa dữ liệu có sẵn.",
+    "expected": "Sau xác nhận, đúng node mục tiêu biến mất; sau Cancel node vẫn còn. Node khác không bị thay đổi; reload vẫn phản ánh kết quả."
+  },
+  {
+    "id": "ADM_JOB_Create_01",
+    "module": "ADM_JOB",
+    "title": "tạo Job Title hợp lệ",
+    "input": "Tiền điều kiện: Admin đã đăng nhập OrangeHRM Demo; mở Admin > Job > Job Titles. Dùng Job Title có tiền tố AUTO_ duy nhất.\nInput: Job Title=`AUTO_<RUN>_<CASE>`; Job Description=`Created by ADM_JOB`; Job Specification dùng tệp fixture nếu case yêu cầu. Với case validation, thay dữ liệu theo tiêu đề (rỗng/trùng/khoảng trắng/ký tự/độ dài).\nCác bước: thực hiện thao tác theo tiêu đề Test Case; ghi nhận kết quả thực tế và screenshot.\nCleanup: xóa Job Title AUTO_ do case tạo sau khi lưu bằng chứng; nếu đang được tham chiếu thì bỏ qua cleanup và ghi rõ fixture cần khôi phục. Không xóa Job Title mặc định.",
+    "expected": "Job Title hợp lệ được tạo đúng một bản ghi và hiển thị trong danh sách; dữ liệu không hợp lệ bị từ chối với validation phù hợp; Cancel không tạo bản ghi."
+  },
+  {
+    "id": "ADM_JOB_Create_02",
+    "module": "ADM_JOB",
+    "title": "bỏ trống Job Title",
+    "input": "Tiền điều kiện: Admin đã đăng nhập OrangeHRM Demo; mở Admin > Job > Job Titles. Dùng Job Title có tiền tố AUTO_ duy nhất.\nInput: Job Title=`AUTO_<RUN>_<CASE>`; Job Description=`Created by ADM_JOB`; Job Specification dùng tệp fixture nếu case yêu cầu. Với case validation, thay dữ liệu theo tiêu đề (rỗng/trùng/khoảng trắng/ký tự/độ dài).\nCác bước: thực hiện thao tác theo tiêu đề Test Case; ghi nhận kết quả thực tế và screenshot.\nCleanup: xóa Job Title AUTO_ do case tạo sau khi lưu bằng chứng; nếu đang được tham chiếu thì bỏ qua cleanup và ghi rõ fixture cần khôi phục. Không xóa Job Title mặc định.",
+    "expected": "Job Title hợp lệ được tạo đúng một bản ghi và hiển thị trong danh sách; dữ liệu không hợp lệ bị từ chối với validation phù hợp; Cancel không tạo bản ghi."
+  },
+  {
+    "id": "ADM_JOB_Create_03",
+    "module": "ADM_JOB",
+    "title": "Job Title trùng",
+    "input": "Tiền điều kiện: Admin đã đăng nhập OrangeHRM Demo; mở Admin > Job > Job Titles. Dùng Job Title có tiền tố AUTO_ duy nhất.\nInput: Job Title=`AUTO_<RUN>_<CASE>`; Job Description=`Created by ADM_JOB`; Job Specification dùng tệp fixture nếu case yêu cầu. Với case validation, thay dữ liệu theo tiêu đề (rỗng/trùng/khoảng trắng/ký tự/độ dài).\nCác bước: thực hiện thao tác theo tiêu đề Test Case; ghi nhận kết quả thực tế và screenshot.\nCleanup: xóa Job Title AUTO_ do case tạo sau khi lưu bằng chứng; nếu đang được tham chiếu thì bỏ qua cleanup và ghi rõ fixture cần khôi phục. Không xóa Job Title mặc định.",
+    "expected": "Job Title hợp lệ được tạo đúng một bản ghi và hiển thị trong danh sách; dữ liệu không hợp lệ bị từ chối với validation phù hợp; Cancel không tạo bản ghi."
+  },
+  {
+    "id": "ADM_JOB_Create_04",
+    "module": "ADM_JOB",
+    "title": "tạo Job Title kèm mô tả",
+    "input": "Tiền điều kiện: Admin đã đăng nhập OrangeHRM Demo; mở Admin > Job > Job Titles. Dùng Job Title có tiền tố AUTO_ duy nhất.\nInput: Job Title=`AUTO_<RUN>_<CASE>`; Job Description=`Created by ADM_JOB`; Job Specification dùng tệp fixture nếu case yêu cầu. Với case validation, thay dữ liệu theo tiêu đề (rỗng/trùng/khoảng trắng/ký tự/độ dài).\nCác bước: thực hiện thao tác theo tiêu đề Test Case; ghi nhận kết quả thực tế và screenshot.\nCleanup: xóa Job Title AUTO_ do case tạo sau khi lưu bằng chứng; nếu đang được tham chiếu thì bỏ qua cleanup và ghi rõ fixture cần khôi phục. Không xóa Job Title mặc định.",
+    "expected": "Job Title hợp lệ được tạo đúng một bản ghi và hiển thị trong danh sách; dữ liệu không hợp lệ bị từ chối với validation phù hợp; Cancel không tạo bản ghi."
+  },
+  {
+    "id": "ADM_JOB_Create_05",
+    "module": "ADM_JOB",
+    "title": "hủy tạo Job Title",
+    "input": "Tiền điều kiện: Admin đã đăng nhập OrangeHRM Demo; mở Admin > Job > Job Titles. Dùng Job Title có tiền tố AUTO_ duy nhất.\nInput: Job Title=`AUTO_<RUN>_<CASE>`; Job Description=`Created by ADM_JOB`; Job Specification dùng tệp fixture nếu case yêu cầu. Với case validation, thay dữ liệu theo tiêu đề (rỗng/trùng/khoảng trắng/ký tự/độ dài).\nCác bước: thực hiện thao tác theo tiêu đề Test Case; ghi nhận kết quả thực tế và screenshot.\nCleanup: xóa Job Title AUTO_ do case tạo sau khi lưu bằng chứng; nếu đang được tham chiếu thì bỏ qua cleanup và ghi rõ fixture cần khôi phục. Không xóa Job Title mặc định.",
+    "expected": "Job Title hợp lệ được tạo đúng một bản ghi và hiển thị trong danh sách; dữ liệu không hợp lệ bị từ chối với validation phù hợp; Cancel không tạo bản ghi."
+  },
+  {
+    "id": "ADM_JOB_Validation_01",
+    "module": "ADM_JOB",
+    "title": "Job Title chỉ có khoảng trắng",
+    "input": "Tiền điều kiện: Admin đã đăng nhập OrangeHRM Demo; mở Admin > Job > Job Titles. Dùng Job Title có tiền tố AUTO_ duy nhất.\nInput: Tại Add Job Title, nhập Job Title theo biến thể của case: chỉ khoảng trắng, khoảng trắng đầu/cuối, ký tự đặc biệt, chữ-số hoặc chuỗi dài; giữ các trường khác theo UI.\nCác bước: thực hiện thao tác theo tiêu đề Test Case; ghi nhận kết quả thực tế và screenshot.\nCleanup: xóa Job Title AUTO_ do case tạo sau khi lưu bằng chứng; nếu đang được tham chiếu thì bỏ qua cleanup và ghi rõ fixture cần khôi phục. Không xóa Job Title mặc định.",
+    "expected": "Hệ thống xử lý input theo quy tắc validation thực tế; không tạo bản ghi sai. Nếu UI tự trim/giới hạn độ dài, ghi nhận giá trị thực tế được nhập."
+  },
+  {
+    "id": "ADM_JOB_Validation_02",
+    "module": "ADM_JOB",
+    "title": "khoảng trắng đầu cuối",
+    "input": "Tiền điều kiện: Admin đã đăng nhập OrangeHRM Demo; mở Admin > Job > Job Titles. Dùng Job Title có tiền tố AUTO_ duy nhất.\nInput: Tại Add Job Title, nhập Job Title theo biến thể của case: chỉ khoảng trắng, khoảng trắng đầu/cuối, ký tự đặc biệt, chữ-số hoặc chuỗi dài; giữ các trường khác theo UI.\nCác bước: thực hiện thao tác theo tiêu đề Test Case; ghi nhận kết quả thực tế và screenshot.\nCleanup: xóa Job Title AUTO_ do case tạo sau khi lưu bằng chứng; nếu đang được tham chiếu thì bỏ qua cleanup và ghi rõ fixture cần khôi phục. Không xóa Job Title mặc định.",
+    "expected": "Hệ thống xử lý input theo quy tắc validation thực tế; không tạo bản ghi sai. Nếu UI tự trim/giới hạn độ dài, ghi nhận giá trị thực tế được nhập."
+  },
+  {
+    "id": "ADM_JOB_Validation_03",
+    "module": "ADM_JOB",
+    "title": "ký tự đặc biệt",
+    "input": "Tiền điều kiện: Admin đã đăng nhập OrangeHRM Demo; mở Admin > Job > Job Titles. Dùng Job Title có tiền tố AUTO_ duy nhất.\nInput: Tại Add Job Title, nhập Job Title theo biến thể của case: chỉ khoảng trắng, khoảng trắng đầu/cuối, ký tự đặc biệt, chữ-số hoặc chuỗi dài; giữ các trường khác theo UI.\nCác bước: thực hiện thao tác theo tiêu đề Test Case; ghi nhận kết quả thực tế và screenshot.\nCleanup: xóa Job Title AUTO_ do case tạo sau khi lưu bằng chứng; nếu đang được tham chiếu thì bỏ qua cleanup và ghi rõ fixture cần khôi phục. Không xóa Job Title mặc định.",
+    "expected": "Hệ thống xử lý input theo quy tắc validation thực tế; không tạo bản ghi sai. Nếu UI tự trim/giới hạn độ dài, ghi nhận giá trị thực tế được nhập."
+  },
+  {
+    "id": "ADM_JOB_Validation_04",
+    "module": "ADM_JOB",
+    "title": "chữ và số",
+    "input": "Tiền điều kiện: Admin đã đăng nhập OrangeHRM Demo; mở Admin > Job > Job Titles. Dùng Job Title có tiền tố AUTO_ duy nhất.\nInput: Tại Add Job Title, nhập Job Title theo biến thể của case: chỉ khoảng trắng, khoảng trắng đầu/cuối, ký tự đặc biệt, chữ-số hoặc chuỗi dài; giữ các trường khác theo UI.\nCác bước: thực hiện thao tác theo tiêu đề Test Case; ghi nhận kết quả thực tế và screenshot.\nCleanup: xóa Job Title AUTO_ do case tạo sau khi lưu bằng chứng; nếu đang được tham chiếu thì bỏ qua cleanup và ghi rõ fixture cần khôi phục. Không xóa Job Title mặc định.",
+    "expected": "Hệ thống xử lý input theo quy tắc validation thực tế; không tạo bản ghi sai. Nếu UI tự trim/giới hạn độ dài, ghi nhận giá trị thực tế được nhập."
+  },
+  {
+    "id": "ADM_JOB_Validation_05",
+    "module": "ADM_JOB",
+    "title": "Job Title dài",
+    "input": "Tiền điều kiện: Admin đã đăng nhập OrangeHRM Demo; mở Admin > Job > Job Titles. Dùng Job Title có tiền tố AUTO_ duy nhất.\nInput: Tại Add Job Title, nhập Job Title theo biến thể của case: chỉ khoảng trắng, khoảng trắng đầu/cuối, ký tự đặc biệt, chữ-số hoặc chuỗi dài; giữ các trường khác theo UI.\nCác bước: thực hiện thao tác theo tiêu đề Test Case; ghi nhận kết quả thực tế và screenshot.\nCleanup: xóa Job Title AUTO_ do case tạo sau khi lưu bằng chứng; nếu đang được tham chiếu thì bỏ qua cleanup và ghi rõ fixture cần khôi phục. Không xóa Job Title mặc định.",
+    "expected": "Hệ thống xử lý input theo quy tắc validation thực tế; không tạo bản ghi sai. Nếu UI tự trim/giới hạn độ dài, ghi nhận giá trị thực tế được nhập."
+  },
+  {
+    "id": "ADM_JOB_Specification_01",
+    "module": "ADM_JOB",
+    "title": "upload tệp hợp lệ",
+    "input": "Tiền điều kiện: Admin đã đăng nhập OrangeHRM Demo; mở Admin > Job > Job Titles. Dùng Job Title có tiền tố AUTO_ duy nhất.\nInput: Dùng Job Title fixture riêng `AUTO_<RUN>_<CASE>` và tệp tương ứng: PDF hợp lệ, định dạng không hỗ trợ, không chọn file, tên file có khoảng trắng/ký tự đặc biệt hoặc file lớn. Kiểm tra link xem/tải nếu case yêu cầu.\nCác bước: thực hiện thao tác theo tiêu đề Test Case; ghi nhận kết quả thực tế và screenshot.\nCleanup: xóa Job Title AUTO_ do case tạo sau khi lưu bằng chứng; nếu đang được tham chiếu thì bỏ qua cleanup và ghi rõ fixture cần khôi phục. Không xóa Job Title mặc định.",
+    "expected": "Tệp hợp lệ được gắn với đúng Job Title và có thể xem/tải; file không hợp lệ bị từ chối; không có tệp mới nếu bỏ trống/hủy."
+  },
+  {
+    "id": "ADM_JOB_Specification_02",
+    "module": "ADM_JOB",
+    "title": "upload tệp không hỗ trợ",
+    "input": "Tiền điều kiện: Admin đã đăng nhập OrangeHRM Demo; mở Admin > Job > Job Titles. Dùng Job Title có tiền tố AUTO_ duy nhất.\nInput: Dùng Job Title fixture riêng `AUTO_<RUN>_<CASE>` và tệp tương ứng: PDF hợp lệ, định dạng không hỗ trợ, không chọn file, tên file có khoảng trắng/ký tự đặc biệt hoặc file lớn. Kiểm tra link xem/tải nếu case yêu cầu.\nCác bước: thực hiện thao tác theo tiêu đề Test Case; ghi nhận kết quả thực tế và screenshot.\nCleanup: xóa Job Title AUTO_ do case tạo sau khi lưu bằng chứng; nếu đang được tham chiếu thì bỏ qua cleanup và ghi rõ fixture cần khôi phục. Không xóa Job Title mặc định.",
+    "expected": "Tệp hợp lệ được gắn với đúng Job Title và có thể xem/tải; file không hợp lệ bị từ chối; không có tệp mới nếu bỏ trống/hủy."
+  },
+  {
+    "id": "ADM_JOB_Specification_03",
+    "module": "ADM_JOB",
+    "title": "không đính kèm tệp",
+    "input": "Tiền điều kiện: Admin đã đăng nhập OrangeHRM Demo; mở Admin > Job > Job Titles. Dùng Job Title có tiền tố AUTO_ duy nhất.\nInput: Dùng Job Title fixture riêng `AUTO_<RUN>_<CASE>` và tệp tương ứng: PDF hợp lệ, định dạng không hỗ trợ, không chọn file, tên file có khoảng trắng/ký tự đặc biệt hoặc file lớn. Kiểm tra link xem/tải nếu case yêu cầu.\nCác bước: thực hiện thao tác theo tiêu đề Test Case; ghi nhận kết quả thực tế và screenshot.\nCleanup: xóa Job Title AUTO_ do case tạo sau khi lưu bằng chứng; nếu đang được tham chiếu thì bỏ qua cleanup và ghi rõ fixture cần khôi phục. Không xóa Job Title mặc định.",
+    "expected": "Tệp hợp lệ được gắn với đúng Job Title và có thể xem/tải; file không hợp lệ bị từ chối; không có tệp mới nếu bỏ trống/hủy."
+  },
+  {
+    "id": "ADM_JOB_Specification_04",
+    "module": "ADM_JOB",
+    "title": "tên tệp có khoảng trắng/ký tự đặc biệt",
+    "input": "Tiền điều kiện: Admin đã đăng nhập OrangeHRM Demo; mở Admin > Job > Job Titles. Dùng Job Title có tiền tố AUTO_ duy nhất.\nInput: Dùng Job Title fixture riêng `AUTO_<RUN>_<CASE>` và tệp tương ứng: PDF hợp lệ, định dạng không hỗ trợ, không chọn file, tên file có khoảng trắng/ký tự đặc biệt hoặc file lớn. Kiểm tra link xem/tải nếu case yêu cầu.\nCác bước: thực hiện thao tác theo tiêu đề Test Case; ghi nhận kết quả thực tế và screenshot.\nCleanup: xóa Job Title AUTO_ do case tạo sau khi lưu bằng chứng; nếu đang được tham chiếu thì bỏ qua cleanup và ghi rõ fixture cần khôi phục. Không xóa Job Title mặc định.",
+    "expected": "Tệp hợp lệ được gắn với đúng Job Title và có thể xem/tải; file không hợp lệ bị từ chối; không có tệp mới nếu bỏ trống/hủy."
+  },
+  {
+    "id": "ADM_JOB_Specification_05",
+    "module": "ADM_JOB",
+    "title": "tệp dung lượng lớn",
+    "input": "Tiền điều kiện: Admin đã đăng nhập OrangeHRM Demo; mở Admin > Job > Job Titles. Dùng Job Title có tiền tố AUTO_ duy nhất.\nInput: Dùng Job Title fixture riêng `AUTO_<RUN>_<CASE>` và tệp tương ứng: PDF hợp lệ, định dạng không hỗ trợ, không chọn file, tên file có khoảng trắng/ký tự đặc biệt hoặc file lớn. Kiểm tra link xem/tải nếu case yêu cầu.\nCác bước: thực hiện thao tác theo tiêu đề Test Case; ghi nhận kết quả thực tế và screenshot.\nCleanup: xóa Job Title AUTO_ do case tạo sau khi lưu bằng chứng; nếu đang được tham chiếu thì bỏ qua cleanup và ghi rõ fixture cần khôi phục. Không xóa Job Title mặc định.",
+    "expected": "Tệp hợp lệ được gắn với đúng Job Title và có thể xem/tải; file không hợp lệ bị từ chối; không có tệp mới nếu bỏ trống/hủy."
+  },
+  {
+    "id": "ADM_JOB_Specification_06",
+    "module": "ADM_JOB",
+    "title": "xem/tải Job Specification",
+    "input": "Tiền điều kiện: Admin đã đăng nhập OrangeHRM Demo; mở Admin > Job > Job Titles. Dùng Job Title có tiền tố AUTO_ duy nhất.\nInput: Dùng Job Title fixture riêng `AUTO_<RUN>_<CASE>` và tệp tương ứng: PDF hợp lệ, định dạng không hỗ trợ, không chọn file, tên file có khoảng trắng/ký tự đặc biệt hoặc file lớn. Kiểm tra link xem/tải nếu case yêu cầu.\nCác bước: thực hiện thao tác theo tiêu đề Test Case; ghi nhận kết quả thực tế và screenshot.\nCleanup: xóa Job Title AUTO_ do case tạo sau khi lưu bằng chứng; nếu đang được tham chiếu thì bỏ qua cleanup và ghi rõ fixture cần khôi phục. Không xóa Job Title mặc định.",
+    "expected": "Tệp hợp lệ được gắn với đúng Job Title và có thể xem/tải; file không hợp lệ bị từ chối; không có tệp mới nếu bỏ trống/hủy."
+  },
+  {
+    "id": "ADM_JOB_Update_01",
+    "module": "ADM_JOB",
+    "title": "cập nhật tên Job Title",
+    "input": "Tiền điều kiện: Admin đã đăng nhập OrangeHRM Demo; mở Admin > Job > Job Titles. Dùng Job Title có tiền tố AUTO_ duy nhất.\nInput: Tạo trước Job Title riêng `AUTO_<RUN>_<CASE>`; mở Edit đúng dòng. Thay tên/mô tả/specification theo case hoặc Cancel.\nCác bước: thực hiện thao tác theo tiêu đề Test Case; ghi nhận kết quả thực tế và screenshot.\nCleanup: xóa Job Title AUTO_ do case tạo sau khi lưu bằng chứng; nếu đang được tham chiếu thì bỏ qua cleanup và ghi rõ fixture cần khôi phục. Không xóa Job Title mặc định.",
+    "expected": "Sau Save, dữ liệu mới được hiển thị và còn nguyên sau reload; Cancel giữ nguyên dữ liệu cũ."
+  },
+  {
+    "id": "ADM_JOB_Update_02",
+    "module": "ADM_JOB",
+    "title": "cập nhật mô tả",
+    "input": "Tiền điều kiện: Admin đã đăng nhập OrangeHRM Demo; mở Admin > Job > Job Titles. Dùng Job Title có tiền tố AUTO_ duy nhất.\nInput: Tạo trước Job Title riêng `AUTO_<RUN>_<CASE>`; mở Edit đúng dòng. Thay tên/mô tả/specification theo case hoặc Cancel.\nCác bước: thực hiện thao tác theo tiêu đề Test Case; ghi nhận kết quả thực tế và screenshot.\nCleanup: xóa Job Title AUTO_ do case tạo sau khi lưu bằng chứng; nếu đang được tham chiếu thì bỏ qua cleanup và ghi rõ fixture cần khôi phục. Không xóa Job Title mặc định.",
+    "expected": "Sau Save, dữ liệu mới được hiển thị và còn nguyên sau reload; Cancel giữ nguyên dữ liệu cũ."
+  },
+  {
+    "id": "ADM_JOB_Update_03",
+    "module": "ADM_JOB",
+    "title": "cập nhật Job Specification",
+    "input": "Tiền điều kiện: Admin đã đăng nhập OrangeHRM Demo; mở Admin > Job > Job Titles. Dùng Job Title có tiền tố AUTO_ duy nhất.\nInput: Tạo trước Job Title riêng `AUTO_<RUN>_<CASE>`; mở Edit đúng dòng. Thay tên/mô tả/specification theo case hoặc Cancel.\nCác bước: thực hiện thao tác theo tiêu đề Test Case; ghi nhận kết quả thực tế và screenshot.\nCleanup: xóa Job Title AUTO_ do case tạo sau khi lưu bằng chứng; nếu đang được tham chiếu thì bỏ qua cleanup và ghi rõ fixture cần khôi phục. Không xóa Job Title mặc định.",
+    "expected": "Sau Save, dữ liệu mới được hiển thị và còn nguyên sau reload; Cancel giữ nguyên dữ liệu cũ."
+  },
+  {
+    "id": "ADM_JOB_Update_04",
+    "module": "ADM_JOB",
+    "title": "hủy chỉnh sửa",
+    "input": "Tiền điều kiện: Admin đã đăng nhập OrangeHRM Demo; mở Admin > Job > Job Titles. Dùng Job Title có tiền tố AUTO_ duy nhất.\nInput: Tạo trước Job Title riêng `AUTO_<RUN>_<CASE>`; mở Edit đúng dòng. Thay tên/mô tả/specification theo case hoặc Cancel.\nCác bước: thực hiện thao tác theo tiêu đề Test Case; ghi nhận kết quả thực tế và screenshot.\nCleanup: xóa Job Title AUTO_ do case tạo sau khi lưu bằng chứng; nếu đang được tham chiếu thì bỏ qua cleanup và ghi rõ fixture cần khôi phục. Không xóa Job Title mặc định.",
+    "expected": "Sau Save, dữ liệu mới được hiển thị và còn nguyên sau reload; Cancel giữ nguyên dữ liệu cũ."
+  },
+  {
+    "id": "ADM_JOB_Delete_01",
+    "module": "ADM_JOB",
+    "title": "xóa Job Title kiểm thử",
+    "input": "Tiền điều kiện: Admin đã đăng nhập OrangeHRM Demo; mở Admin > Job > Job Titles. Dùng Job Title có tiền tố AUTO_ duy nhất.\nInput: Tạo Job Title riêng `AUTO_<RUN>_<CASE>`; thực hiện Delete/Cancel hoặc kiểm tra ràng buộc đang được sử dụng theo tiêu đề. Không tác động Job Title mặc định.\nCác bước: thực hiện thao tác theo tiêu đề Test Case; ghi nhận kết quả thực tế và screenshot.\nCleanup: xóa Job Title AUTO_ do case tạo sau khi lưu bằng chứng; nếu đang được tham chiếu thì bỏ qua cleanup và ghi rõ fixture cần khôi phục. Không xóa Job Title mặc định.",
+    "expected": "Delete xóa đúng bản ghi sau xác nhận; Cancel giữ nguyên; bản ghi đang được sử dụng được xử lý theo ràng buộc UI. Reload xác nhận kết quả."
+  },
+  {
+    "id": "ADM_JOB_Delete_02",
+    "module": "ADM_JOB",
+    "title": "hủy xóa Job Title",
+    "input": "Tiền điều kiện: Admin đã đăng nhập OrangeHRM Demo; mở Admin > Job > Job Titles. Dùng Job Title có tiền tố AUTO_ duy nhất.\nInput: Tạo Job Title riêng `AUTO_<RUN>_<CASE>`; thực hiện Delete/Cancel hoặc kiểm tra ràng buộc đang được sử dụng theo tiêu đề. Không tác động Job Title mặc định.\nCác bước: thực hiện thao tác theo tiêu đề Test Case; ghi nhận kết quả thực tế và screenshot.\nCleanup: xóa Job Title AUTO_ do case tạo sau khi lưu bằng chứng; nếu đang được tham chiếu thì bỏ qua cleanup và ghi rõ fixture cần khôi phục. Không xóa Job Title mặc định.",
+    "expected": "Delete xóa đúng bản ghi sau xác nhận; Cancel giữ nguyên; bản ghi đang được sử dụng được xử lý theo ràng buộc UI. Reload xác nhận kết quả."
+  },
+  {
+    "id": "ADM_JOB_Delete_03",
+    "module": "ADM_JOB",
+    "title": "xóa nhiều Job Titles",
+    "input": "Tiền điều kiện: Admin đã đăng nhập OrangeHRM Demo; mở Admin > Job > Job Titles. Dùng Job Title có tiền tố AUTO_ duy nhất.\nInput: Tạo Job Title riêng `AUTO_<RUN>_<CASE>`; thực hiện Delete/Cancel hoặc kiểm tra ràng buộc đang được sử dụng theo tiêu đề. Không tác động Job Title mặc định.\nCác bước: thực hiện thao tác theo tiêu đề Test Case; ghi nhận kết quả thực tế và screenshot.\nCleanup: xóa Job Title AUTO_ do case tạo sau khi lưu bằng chứng; nếu đang được tham chiếu thì bỏ qua cleanup và ghi rõ fixture cần khôi phục. Không xóa Job Title mặc định.",
+    "expected": "Delete xóa đúng bản ghi sau xác nhận; Cancel giữ nguyên; bản ghi đang được sử dụng được xử lý theo ràng buộc UI. Reload xác nhận kết quả."
+  },
+  {
+    "id": "ADM_JOB_Delete_04",
+    "module": "ADM_JOB",
+    "title": "xóa Job Title đang được sử dụng",
+    "input": "Tiền điều kiện: Admin đã đăng nhập OrangeHRM Demo; mở Admin > Job > Job Titles. Dùng Job Title có tiền tố AUTO_ duy nhất.\nInput: Tạo Job Title riêng `AUTO_<RUN>_<CASE>`; thực hiện Delete/Cancel hoặc kiểm tra ràng buộc đang được sử dụng theo tiêu đề. Không tác động Job Title mặc định.\nCác bước: thực hiện thao tác theo tiêu đề Test Case; ghi nhận kết quả thực tế và screenshot.\nCleanup: xóa Job Title AUTO_ do case tạo sau khi lưu bằng chứng; nếu đang được tham chiếu thì bỏ qua cleanup và ghi rõ fixture cần khôi phục. Không xóa Job Title mặc định.",
+    "expected": "Delete xóa đúng bản ghi sau xác nhận; Cancel giữ nguyên; bản ghi đang được sử dụng được xử lý theo ràng buộc UI. Reload xác nhận kết quả."
+  },
+  {
+    "id": "ADM_JOB_Delete_05",
+    "module": "ADM_JOB",
+    "title": "kiểm tra sau xóa và reload",
+    "input": "Tiền điều kiện: Admin đã đăng nhập OrangeHRM Demo; mở Admin > Job > Job Titles. Dùng Job Title có tiền tố AUTO_ duy nhất.\nInput: Tạo Job Title riêng `AUTO_<RUN>_<CASE>`; thực hiện Delete/Cancel hoặc kiểm tra ràng buộc đang được sử dụng theo tiêu đề. Không tác động Job Title mặc định.\nCác bước: thực hiện thao tác theo tiêu đề Test Case; ghi nhận kết quả thực tế và screenshot.\nCleanup: xóa Job Title AUTO_ do case tạo sau khi lưu bằng chứng; nếu đang được tham chiếu thì bỏ qua cleanup và ghi rõ fixture cần khôi phục. Không xóa Job Title mặc định.",
+    "expected": "Delete xóa đúng bản ghi sau xác nhận; Cancel giữ nguyên; bản ghi đang được sử dụng được xử lý theo ràng buộc UI. Reload xác nhận kết quả."
+  },
+  {
+    "id": "ADM_USER_Filter_01",
+    "module": "ADM_USER",
+    "title": "lọc theo Username",
+    "input": "Tiền điều kiện: Admin đã đăng nhập OrangeHRM Demo; mở Admin > User Management > Users. Chuẩn bị Employee fixture và tài khoản test riêng khi case cần; không khóa/xóa tài khoản Admin dùng chung.\nInput: Dùng bộ lọc Username, User Role, Employee Name và Status theo tiêu đề case. Với kết hợp nhiều điều kiện, chọn các giá trị đã biết; với no-result dùng giá trị chắc chắn không tồn tại.\nCác bước: thực hiện thao tác theo tiêu đề Test Case; ghi nhận kết quả thực tế và screenshot.\nCleanup: khôi phục Role/Status ban đầu của tài khoản fixture; xóa chỉ tài khoản AUTO_ do case tạo sau khi lưu bằng chứng. Không xóa/disable tài khoản dùng chung.",
+    "expected": "Danh sách chỉ hiển thị các tài khoản thỏa tất cả điều kiện; no-result hiển thị trạng thái không có bản ghi; các trường lọc không liên quan không bị thay đổi."
+  },
+  {
+    "id": "ADM_USER_Filter_02",
+    "module": "ADM_USER",
+    "title": "lọc theo User Role",
+    "input": "Tiền điều kiện: Admin đã đăng nhập OrangeHRM Demo; mở Admin > User Management > Users. Chuẩn bị Employee fixture và tài khoản test riêng khi case cần; không khóa/xóa tài khoản Admin dùng chung.\nInput: Dùng bộ lọc Username, User Role, Employee Name và Status theo tiêu đề case. Với kết hợp nhiều điều kiện, chọn các giá trị đã biết; với no-result dùng giá trị chắc chắn không tồn tại.\nCác bước: thực hiện thao tác theo tiêu đề Test Case; ghi nhận kết quả thực tế và screenshot.\nCleanup: khôi phục Role/Status ban đầu của tài khoản fixture; xóa chỉ tài khoản AUTO_ do case tạo sau khi lưu bằng chứng. Không xóa/disable tài khoản dùng chung.",
+    "expected": "Danh sách chỉ hiển thị các tài khoản thỏa tất cả điều kiện; no-result hiển thị trạng thái không có bản ghi; các trường lọc không liên quan không bị thay đổi."
+  },
+  {
+    "id": "ADM_USER_Filter_03",
+    "module": "ADM_USER",
+    "title": "lọc theo Employee Name",
+    "input": "Tiền điều kiện: Admin đã đăng nhập OrangeHRM Demo; mở Admin > User Management > Users. Chuẩn bị Employee fixture và tài khoản test riêng khi case cần; không khóa/xóa tài khoản Admin dùng chung.\nInput: Dùng bộ lọc Username, User Role, Employee Name và Status theo tiêu đề case. Với kết hợp nhiều điều kiện, chọn các giá trị đã biết; với no-result dùng giá trị chắc chắn không tồn tại.\nCác bước: thực hiện thao tác theo tiêu đề Test Case; ghi nhận kết quả thực tế và screenshot.\nCleanup: khôi phục Role/Status ban đầu của tài khoản fixture; xóa chỉ tài khoản AUTO_ do case tạo sau khi lưu bằng chứng. Không xóa/disable tài khoản dùng chung.",
+    "expected": "Danh sách chỉ hiển thị các tài khoản thỏa tất cả điều kiện; no-result hiển thị trạng thái không có bản ghi; các trường lọc không liên quan không bị thay đổi."
+  },
+  {
+    "id": "ADM_USER_Filter_04",
+    "module": "ADM_USER",
+    "title": "lọc theo Status",
+    "input": "Tiền điều kiện: Admin đã đăng nhập OrangeHRM Demo; mở Admin > User Management > Users. Chuẩn bị Employee fixture và tài khoản test riêng khi case cần; không khóa/xóa tài khoản Admin dùng chung.\nInput: Dùng bộ lọc Username, User Role, Employee Name và Status theo tiêu đề case. Với kết hợp nhiều điều kiện, chọn các giá trị đã biết; với no-result dùng giá trị chắc chắn không tồn tại.\nCác bước: thực hiện thao tác theo tiêu đề Test Case; ghi nhận kết quả thực tế và screenshot.\nCleanup: khôi phục Role/Status ban đầu của tài khoản fixture; xóa chỉ tài khoản AUTO_ do case tạo sau khi lưu bằng chứng. Không xóa/disable tài khoản dùng chung.",
+    "expected": "Danh sách chỉ hiển thị các tài khoản thỏa tất cả điều kiện; no-result hiển thị trạng thái không có bản ghi; các trường lọc không liên quan không bị thay đổi."
+  },
+  {
+    "id": "ADM_USER_Filter_05",
+    "module": "ADM_USER",
+    "title": "kết hợp nhiều điều kiện",
+    "input": "Tiền điều kiện: Admin đã đăng nhập OrangeHRM Demo; mở Admin > User Management > Users. Chuẩn bị Employee fixture và tài khoản test riêng khi case cần; không khóa/xóa tài khoản Admin dùng chung.\nInput: Dùng bộ lọc Username, User Role, Employee Name và Status theo tiêu đề case. Với kết hợp nhiều điều kiện, chọn các giá trị đã biết; với no-result dùng giá trị chắc chắn không tồn tại.\nCác bước: thực hiện thao tác theo tiêu đề Test Case; ghi nhận kết quả thực tế và screenshot.\nCleanup: khôi phục Role/Status ban đầu của tài khoản fixture; xóa chỉ tài khoản AUTO_ do case tạo sau khi lưu bằng chứng. Không xóa/disable tài khoản dùng chung.",
+    "expected": "Danh sách chỉ hiển thị các tài khoản thỏa tất cả điều kiện; no-result hiển thị trạng thái không có bản ghi; các trường lọc không liên quan không bị thay đổi."
+  },
+  {
+    "id": "ADM_USER_Filter_06",
+    "module": "ADM_USER",
+    "title": "tìm kiếm không có kết quả",
+    "input": "Tiền điều kiện: Admin đã đăng nhập OrangeHRM Demo; mở Admin > User Management > Users. Chuẩn bị Employee fixture và tài khoản test riêng khi case cần; không khóa/xóa tài khoản Admin dùng chung.\nInput: Dùng bộ lọc Username, User Role, Employee Name và Status theo tiêu đề case. Với kết hợp nhiều điều kiện, chọn các giá trị đã biết; với no-result dùng giá trị chắc chắn không tồn tại.\nCác bước: thực hiện thao tác theo tiêu đề Test Case; ghi nhận kết quả thực tế và screenshot.\nCleanup: khôi phục Role/Status ban đầu của tài khoản fixture; xóa chỉ tài khoản AUTO_ do case tạo sau khi lưu bằng chứng. Không xóa/disable tài khoản dùng chung.",
+    "expected": "Danh sách chỉ hiển thị các tài khoản thỏa tất cả điều kiện; no-result hiển thị trạng thái không có bản ghi; các trường lọc không liên quan không bị thay đổi."
+  },
+  {
+    "id": "ADM_USER_Create_01",
+    "module": "ADM_USER",
+    "title": "tạo tài khoản hợp lệ",
+    "input": "Tiền điều kiện: Admin đã đăng nhập OrangeHRM Demo; mở Admin > User Management > Users. Chuẩn bị Employee fixture và tài khoản test riêng khi case cần; không khóa/xóa tài khoản Admin dùng chung.\nInput: Username=`auto_<RUN>_<CASE>`; User Role chọn Admin/ESS theo case; Employee chọn fixture hợp lệ; Status=Enabled; Password và Confirm Password dùng mật khẩu test riêng. Với validation, bỏ trống/trùng/không khớp theo tiêu đề.\nCác bước: thực hiện thao tác theo tiêu đề Test Case; ghi nhận kết quả thực tế và screenshot.\nCleanup: khôi phục Role/Status ban đầu của tài khoản fixture; xóa chỉ tài khoản AUTO_ do case tạo sau khi lưu bằng chứng. Không xóa/disable tài khoản dùng chung.",
+    "expected": "Tài khoản hợp lệ được tạo đúng một lần và hiển thị trong danh sách; input không hợp lệ hiển thị validation; Cancel không tạo tài khoản."
+  },
+  {
+    "id": "ADM_USER_Create_02",
+    "module": "ADM_USER",
+    "title": "bỏ trống trường bắt buộc",
+    "input": "Tiền điều kiện: Admin đã đăng nhập OrangeHRM Demo; mở Admin > User Management > Users. Chuẩn bị Employee fixture và tài khoản test riêng khi case cần; không khóa/xóa tài khoản Admin dùng chung.\nInput: Username=`auto_<RUN>_<CASE>`; User Role chọn Admin/ESS theo case; Employee chọn fixture hợp lệ; Status=Enabled; Password và Confirm Password dùng mật khẩu test riêng. Với validation, bỏ trống/trùng/không khớp theo tiêu đề.\nCác bước: thực hiện thao tác theo tiêu đề Test Case; ghi nhận kết quả thực tế và screenshot.\nCleanup: khôi phục Role/Status ban đầu của tài khoản fixture; xóa chỉ tài khoản AUTO_ do case tạo sau khi lưu bằng chứng. Không xóa/disable tài khoản dùng chung.",
+    "expected": "Tài khoản hợp lệ được tạo đúng một lần và hiển thị trong danh sách; input không hợp lệ hiển thị validation; Cancel không tạo tài khoản."
+  },
+  {
+    "id": "ADM_USER_Create_03",
+    "module": "ADM_USER",
+    "title": "Username đã tồn tại",
+    "input": "Tiền điều kiện: Admin đã đăng nhập OrangeHRM Demo; mở Admin > User Management > Users. Chuẩn bị Employee fixture và tài khoản test riêng khi case cần; không khóa/xóa tài khoản Admin dùng chung.\nInput: Username=`auto_<RUN>_<CASE>`; User Role chọn Admin/ESS theo case; Employee chọn fixture hợp lệ; Status=Enabled; Password và Confirm Password dùng mật khẩu test riêng. Với validation, bỏ trống/trùng/không khớp theo tiêu đề.\nCác bước: thực hiện thao tác theo tiêu đề Test Case; ghi nhận kết quả thực tế và screenshot.\nCleanup: khôi phục Role/Status ban đầu của tài khoản fixture; xóa chỉ tài khoản AUTO_ do case tạo sau khi lưu bằng chứng. Không xóa/disable tài khoản dùng chung.",
+    "expected": "Tài khoản hợp lệ được tạo đúng một lần và hiển thị trong danh sách; input không hợp lệ hiển thị validation; Cancel không tạo tài khoản."
+  },
+  {
+    "id": "ADM_USER_Create_04",
+    "module": "ADM_USER",
+    "title": "Password và Confirm Password không khớp",
+    "input": "Tiền điều kiện: Admin đã đăng nhập OrangeHRM Demo; mở Admin > User Management > Users. Chuẩn bị Employee fixture và tài khoản test riêng khi case cần; không khóa/xóa tài khoản Admin dùng chung.\nInput: Username=`auto_<RUN>_<CASE>`; User Role chọn Admin/ESS theo case; Employee chọn fixture hợp lệ; Status=Enabled; Password và Confirm Password dùng mật khẩu test riêng. Với validation, bỏ trống/trùng/không khớp theo tiêu đề.\nCác bước: thực hiện thao tác theo tiêu đề Test Case; ghi nhận kết quả thực tế và screenshot.\nCleanup: khôi phục Role/Status ban đầu của tài khoản fixture; xóa chỉ tài khoản AUTO_ do case tạo sau khi lưu bằng chứng. Không xóa/disable tài khoản dùng chung.",
+    "expected": "Tài khoản hợp lệ được tạo đúng một lần và hiển thị trong danh sách; input không hợp lệ hiển thị validation; Cancel không tạo tài khoản."
+  },
+  {
+    "id": "ADM_USER_Create_05",
+    "module": "ADM_USER",
+    "title": "hủy tạo tài khoản",
+    "input": "Tiền điều kiện: Admin đã đăng nhập OrangeHRM Demo; mở Admin > User Management > Users. Chuẩn bị Employee fixture và tài khoản test riêng khi case cần; không khóa/xóa tài khoản Admin dùng chung.\nInput: Username=`auto_<RUN>_<CASE>`; User Role chọn Admin/ESS theo case; Employee chọn fixture hợp lệ; Status=Enabled; Password và Confirm Password dùng mật khẩu test riêng. Với validation, bỏ trống/trùng/không khớp theo tiêu đề.\nCác bước: thực hiện thao tác theo tiêu đề Test Case; ghi nhận kết quả thực tế và screenshot.\nCleanup: khôi phục Role/Status ban đầu của tài khoản fixture; xóa chỉ tài khoản AUTO_ do case tạo sau khi lưu bằng chứng. Không xóa/disable tài khoản dùng chung.",
+    "expected": "Tài khoản hợp lệ được tạo đúng một lần và hiển thị trong danh sách; input không hợp lệ hiển thị validation; Cancel không tạo tài khoản."
+  },
+  {
+    "id": "ADM_USER_Update_01",
+    "module": "ADM_USER",
+    "title": "cập nhật User Role",
+    "input": "Tiền điều kiện: Admin đã đăng nhập OrangeHRM Demo; mở Admin > User Management > Users. Chuẩn bị Employee fixture và tài khoản test riêng khi case cần; không khóa/xóa tài khoản Admin dùng chung.\nInput: Dùng tài khoản test riêng `auto_<RUN>_<CASE>` đã tồn tại; mở Edit đúng dòng và đổi User Role hoặc Status theo tiêu đề.\nCác bước: thực hiện thao tác theo tiêu đề Test Case; ghi nhận kết quả thực tế và screenshot.\nCleanup: khôi phục Role/Status ban đầu của tài khoản fixture; xóa chỉ tài khoản AUTO_ do case tạo sau khi lưu bằng chứng. Không xóa/disable tài khoản dùng chung.",
+    "expected": "Giá trị mới được lưu và còn nguyên sau reload; chỉ tài khoản mục tiêu bị thay đổi."
+  },
+  {
+    "id": "ADM_USER_Update_02",
+    "module": "ADM_USER",
+    "title": "cập nhật Status",
+    "input": "Tiền điều kiện: Admin đã đăng nhập OrangeHRM Demo; mở Admin > User Management > Users. Chuẩn bị Employee fixture và tài khoản test riêng khi case cần; không khóa/xóa tài khoản Admin dùng chung.\nInput: Dùng tài khoản test riêng `auto_<RUN>_<CASE>` đã tồn tại; mở Edit đúng dòng và đổi User Role hoặc Status theo tiêu đề.\nCác bước: thực hiện thao tác theo tiêu đề Test Case; ghi nhận kết quả thực tế và screenshot.\nCleanup: khôi phục Role/Status ban đầu của tài khoản fixture; xóa chỉ tài khoản AUTO_ do case tạo sau khi lưu bằng chứng. Không xóa/disable tài khoản dùng chung.",
+    "expected": "Giá trị mới được lưu và còn nguyên sau reload; chỉ tài khoản mục tiêu bị thay đổi."
+  },
+  {
+    "id": "ADM_USER_Username_01",
+    "module": "ADM_USER",
+    "title": "Username phải duy nhất",
+    "input": "Tiền điều kiện: Admin đã đăng nhập OrangeHRM Demo; mở Admin > User Management > Users. Chuẩn bị Employee fixture và tài khoản test riêng khi case cần; không khóa/xóa tài khoản Admin dùng chung.\nInput: Dùng username duy nhất hoặc trùng theo case; Employee fixture hợp lệ và chưa gắn tài khoản nếu cần. Kiểm tra autocomplete/chọn Employee hoặc bỏ trống.\nCác bước: thực hiện thao tác theo tiêu đề Test Case; ghi nhận kết quả thực tế và screenshot.\nCleanup: khôi phục Role/Status ban đầu của tài khoản fixture; xóa chỉ tài khoản AUTO_ do case tạo sau khi lưu bằng chứng. Không xóa/disable tài khoản dùng chung.",
+    "expected": "Username trùng bị từ chối; Employee được chọn đúng; autocomplete hiển thị lựa chọn phù hợp; trường bắt buộc không cho lưu khi thiếu Employee."
+  },
+  {
+    "id": "ADM_USER_Username_02",
+    "module": "ADM_USER",
+    "title": "chọn Employee hợp lệ",
+    "input": "Tiền điều kiện: Admin đã đăng nhập OrangeHRM Demo; mở Admin > User Management > Users. Chuẩn bị Employee fixture và tài khoản test riêng khi case cần; không khóa/xóa tài khoản Admin dùng chung.\nInput: Dùng username duy nhất hoặc trùng theo case; Employee fixture hợp lệ và chưa gắn tài khoản nếu cần. Kiểm tra autocomplete/chọn Employee hoặc bỏ trống.\nCác bước: thực hiện thao tác theo tiêu đề Test Case; ghi nhận kết quả thực tế và screenshot.\nCleanup: khôi phục Role/Status ban đầu của tài khoản fixture; xóa chỉ tài khoản AUTO_ do case tạo sau khi lưu bằng chứng. Không xóa/disable tài khoản dùng chung.",
+    "expected": "Username trùng bị từ chối; Employee được chọn đúng; autocomplete hiển thị lựa chọn phù hợp; trường bắt buộc không cho lưu khi thiếu Employee."
+  },
+  {
+    "id": "ADM_USER_Username_03",
+    "module": "ADM_USER",
+    "title": "autocomplete Employee",
+    "input": "Tiền điều kiện: Admin đã đăng nhập OrangeHRM Demo; mở Admin > User Management > Users. Chuẩn bị Employee fixture và tài khoản test riêng khi case cần; không khóa/xóa tài khoản Admin dùng chung.\nInput: Dùng username duy nhất hoặc trùng theo case; Employee fixture hợp lệ và chưa gắn tài khoản nếu cần. Kiểm tra autocomplete/chọn Employee hoặc bỏ trống.\nCác bước: thực hiện thao tác theo tiêu đề Test Case; ghi nhận kết quả thực tế và screenshot.\nCleanup: khôi phục Role/Status ban đầu của tài khoản fixture; xóa chỉ tài khoản AUTO_ do case tạo sau khi lưu bằng chứng. Không xóa/disable tài khoản dùng chung.",
+    "expected": "Username trùng bị từ chối; Employee được chọn đúng; autocomplete hiển thị lựa chọn phù hợp; trường bắt buộc không cho lưu khi thiếu Employee."
+  },
+  {
+    "id": "ADM_USER_Username_04",
+    "module": "ADM_USER",
+    "title": "không chọn Employee",
+    "input": "Tiền điều kiện: Admin đã đăng nhập OrangeHRM Demo; mở Admin > User Management > Users. Chuẩn bị Employee fixture và tài khoản test riêng khi case cần; không khóa/xóa tài khoản Admin dùng chung.\nInput: Dùng username duy nhất hoặc trùng theo case; Employee fixture hợp lệ và chưa gắn tài khoản nếu cần. Kiểm tra autocomplete/chọn Employee hoặc bỏ trống.\nCác bước: thực hiện thao tác theo tiêu đề Test Case; ghi nhận kết quả thực tế và screenshot.\nCleanup: khôi phục Role/Status ban đầu của tài khoản fixture; xóa chỉ tài khoản AUTO_ do case tạo sau khi lưu bằng chứng. Không xóa/disable tài khoản dùng chung.",
+    "expected": "Username trùng bị từ chối; Employee được chọn đúng; autocomplete hiển thị lựa chọn phù hợp; trường bắt buộc không cho lưu khi thiếu Employee."
+  },
+  {
+    "id": "ADM_USER_Role_01",
+    "module": "ADM_USER",
+    "title": "Admin truy cập quản trị",
+    "input": "Tiền điều kiện: Admin đã đăng nhập OrangeHRM Demo; mở Admin > User Management > Users. Chuẩn bị Employee fixture và tài khoản test riêng khi case cần; không khóa/xóa tài khoản Admin dùng chung.\nInput: Dùng tài khoản thử riêng có role được kiểm tra (Admin hoặc ESS); đăng nhập bằng tài khoản tương ứng và truy cập các trang theo tiêu đề.\nCác bước: thực hiện thao tác theo tiêu đề Test Case; ghi nhận kết quả thực tế và screenshot.\nCleanup: khôi phục Role/Status ban đầu của tài khoản fixture; xóa chỉ tài khoản AUTO_ do case tạo sau khi lưu bằng chứng. Không xóa/disable tài khoản dùng chung.",
+    "expected": "Admin truy cập được chức năng quản trị; ESS chỉ truy cập phạm vi được cấp và không truy cập Admin; đổi role có hiệu lực sau đăng nhập lại."
+  },
+  {
+    "id": "ADM_USER_Role_02",
+    "module": "ADM_USER",
+    "title": "ESS truy cập chức năng ESS",
+    "input": "Tiền điều kiện: Admin đã đăng nhập OrangeHRM Demo; mở Admin > User Management > Users. Chuẩn bị Employee fixture và tài khoản test riêng khi case cần; không khóa/xóa tài khoản Admin dùng chung.\nInput: Dùng tài khoản thử riêng có role được kiểm tra (Admin hoặc ESS); đăng nhập bằng tài khoản tương ứng và truy cập các trang theo tiêu đề.\nCác bước: thực hiện thao tác theo tiêu đề Test Case; ghi nhận kết quả thực tế và screenshot.\nCleanup: khôi phục Role/Status ban đầu của tài khoản fixture; xóa chỉ tài khoản AUTO_ do case tạo sau khi lưu bằng chứng. Không xóa/disable tài khoản dùng chung.",
+    "expected": "Admin truy cập được chức năng quản trị; ESS chỉ truy cập phạm vi được cấp và không truy cập Admin; đổi role có hiệu lực sau đăng nhập lại."
+  },
+  {
+    "id": "ADM_USER_Role_03",
+    "module": "ADM_USER",
+    "title": "ESS không vào Admin",
+    "input": "Tiền điều kiện: Admin đã đăng nhập OrangeHRM Demo; mở Admin > User Management > Users. Chuẩn bị Employee fixture và tài khoản test riêng khi case cần; không khóa/xóa tài khoản Admin dùng chung.\nInput: Dùng tài khoản thử riêng có role được kiểm tra (Admin hoặc ESS); đăng nhập bằng tài khoản tương ứng và truy cập các trang theo tiêu đề.\nCác bước: thực hiện thao tác theo tiêu đề Test Case; ghi nhận kết quả thực tế và screenshot.\nCleanup: khôi phục Role/Status ban đầu của tài khoản fixture; xóa chỉ tài khoản AUTO_ do case tạo sau khi lưu bằng chứng. Không xóa/disable tài khoản dùng chung.",
+    "expected": "Admin truy cập được chức năng quản trị; ESS chỉ truy cập phạm vi được cấp và không truy cập Admin; đổi role có hiệu lực sau đăng nhập lại."
+  },
+  {
+    "id": "ADM_USER_Role_04",
+    "module": "ADM_USER",
+    "title": "quyền sau khi đổi role",
+    "input": "Tiền điều kiện: Admin đã đăng nhập OrangeHRM Demo; mở Admin > User Management > Users. Chuẩn bị Employee fixture và tài khoản test riêng khi case cần; không khóa/xóa tài khoản Admin dùng chung.\nInput: Dùng tài khoản thử riêng có role được kiểm tra (Admin hoặc ESS); đăng nhập bằng tài khoản tương ứng và truy cập các trang theo tiêu đề.\nCác bước: thực hiện thao tác theo tiêu đề Test Case; ghi nhận kết quả thực tế và screenshot.\nCleanup: khôi phục Role/Status ban đầu của tài khoản fixture; xóa chỉ tài khoản AUTO_ do case tạo sau khi lưu bằng chứng. Không xóa/disable tài khoản dùng chung.",
+    "expected": "Admin truy cập được chức năng quản trị; ESS chỉ truy cập phạm vi được cấp và không truy cập Admin; đổi role có hiệu lực sau đăng nhập lại."
+  },
+  {
+    "id": "ADM_USER_Status_01",
+    "module": "ADM_USER",
+    "title": "tài khoản Enabled đăng nhập được",
+    "input": "Tiền điều kiện: Admin đã đăng nhập OrangeHRM Demo; mở Admin > User Management > Users. Chuẩn bị Employee fixture và tài khoản test riêng khi case cần; không khóa/xóa tài khoản Admin dùng chung.\nInput: Dùng tài khoản thử riêng có trạng thái Enabled/Disabled. Thử đăng nhập, sau đó đổi trạng thái theo tiêu đề; không dùng tài khoản Admin mặc định.\nCác bước: thực hiện thao tác theo tiêu đề Test Case; ghi nhận kết quả thực tế và screenshot.\nCleanup: khôi phục Role/Status ban đầu của tài khoản fixture; xóa chỉ tài khoản AUTO_ do case tạo sau khi lưu bằng chứng. Không xóa/disable tài khoản dùng chung.",
+    "expected": "Enabled đăng nhập được; Disabled không đăng nhập được; chuyển trạng thái được lưu và có hiệu lực sau đăng xuất/đăng nhập lại."
+  },
+  {
+    "id": "ADM_USER_Status_02",
+    "module": "ADM_USER",
+    "title": "tài khoản Disabled không đăng nhập được",
+    "input": "Tiền điều kiện: Admin đã đăng nhập OrangeHRM Demo; mở Admin > User Management > Users. Chuẩn bị Employee fixture và tài khoản test riêng khi case cần; không khóa/xóa tài khoản Admin dùng chung.\nInput: Dùng tài khoản thử riêng có trạng thái Enabled/Disabled. Thử đăng nhập, sau đó đổi trạng thái theo tiêu đề; không dùng tài khoản Admin mặc định.\nCác bước: thực hiện thao tác theo tiêu đề Test Case; ghi nhận kết quả thực tế và screenshot.\nCleanup: khôi phục Role/Status ban đầu của tài khoản fixture; xóa chỉ tài khoản AUTO_ do case tạo sau khi lưu bằng chứng. Không xóa/disable tài khoản dùng chung.",
+    "expected": "Enabled đăng nhập được; Disabled không đăng nhập được; chuyển trạng thái được lưu và có hiệu lực sau đăng xuất/đăng nhập lại."
+  },
+  {
+    "id": "ADM_USER_Status_03",
+    "module": "ADM_USER",
+    "title": "chuyển Enabled sang Disabled",
+    "input": "Tiền điều kiện: Admin đã đăng nhập OrangeHRM Demo; mở Admin > User Management > Users. Chuẩn bị Employee fixture và tài khoản test riêng khi case cần; không khóa/xóa tài khoản Admin dùng chung.\nInput: Dùng tài khoản thử riêng có trạng thái Enabled/Disabled. Thử đăng nhập, sau đó đổi trạng thái theo tiêu đề; không dùng tài khoản Admin mặc định.\nCác bước: thực hiện thao tác theo tiêu đề Test Case; ghi nhận kết quả thực tế và screenshot.\nCleanup: khôi phục Role/Status ban đầu của tài khoản fixture; xóa chỉ tài khoản AUTO_ do case tạo sau khi lưu bằng chứng. Không xóa/disable tài khoản dùng chung.",
+    "expected": "Enabled đăng nhập được; Disabled không đăng nhập được; chuyển trạng thái được lưu và có hiệu lực sau đăng xuất/đăng nhập lại."
+  },
+  {
+    "id": "ADM_USER_Status_04",
+    "module": "ADM_USER",
+    "title": "chuyển Disabled sang Enabled",
+    "input": "Tiền điều kiện: Admin đã đăng nhập OrangeHRM Demo; mở Admin > User Management > Users. Chuẩn bị Employee fixture và tài khoản test riêng khi case cần; không khóa/xóa tài khoản Admin dùng chung.\nInput: Dùng tài khoản thử riêng có trạng thái Enabled/Disabled. Thử đăng nhập, sau đó đổi trạng thái theo tiêu đề; không dùng tài khoản Admin mặc định.\nCác bước: thực hiện thao tác theo tiêu đề Test Case; ghi nhận kết quả thực tế và screenshot.\nCleanup: khôi phục Role/Status ban đầu của tài khoản fixture; xóa chỉ tài khoản AUTO_ do case tạo sau khi lưu bằng chứng. Không xóa/disable tài khoản dùng chung.",
+    "expected": "Enabled đăng nhập được; Disabled không đăng nhập được; chuyển trạng thái được lưu và có hiệu lực sau đăng xuất/đăng nhập lại."
+  }
+]

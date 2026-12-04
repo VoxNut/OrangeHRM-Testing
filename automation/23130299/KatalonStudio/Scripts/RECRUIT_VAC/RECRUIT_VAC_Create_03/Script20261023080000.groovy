@@ -21,7 +21,7 @@ try {
     runner.step('captureEntirePageScreenshot', 'RECRUIT_VAC_Create_03_02_BEFORE_SAVE.png', '')
     runner.step('click', 'xpath=//form[contains(concat(" ",normalize-space(@class)," ")," oxd-form ")]//button[@type="submit" and normalize-space()="Save"]', '')
     runner.step('waitForElementPresent', 'xpath=//label[normalize-space()="Job Title"]/ancestor::div[contains(concat(" ",normalize-space(@class)," ")," oxd-input-group ")][1]//*[contains(concat(" ",normalize-space(@class)," ")," oxd-input-field-error-message ")]', '')
-    runner.step('assertText', 'xpath=//label[normalize-space()="Job Title"]/ancestor::div[contains(concat(" ",normalize-space(@class)," ")," oxd-input-group ")][1]//*[contains(concat(" ",normalize-space(@class)," ")," oxd-input-field-error-message ")]', 'Required')
+    new recruitment.VacancyChecks(runner).validation('Job Title', 'Required')
     runner.step('assertElementPresent', 'xpath=//h6[normalize-space()="Add Vacancy"]', '')
     runner.step('echo', 'ASSERT: Required at Job Title; stayed on Add Vacancy; no successful insert intended.', '')
     runner.step('echo', 'SMOKE STEPS REUSED from user-supplied file.', '')

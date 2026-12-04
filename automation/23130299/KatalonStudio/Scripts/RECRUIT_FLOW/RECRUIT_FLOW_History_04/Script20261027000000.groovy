@@ -20,8 +20,8 @@ import recruitment.ResumeFiles
 
 def ui = new WorkflowChecks('RECRUIT_FLOW_History_04')
 try {
-    ui.interviewData('25') // Preflight before creating fixtures.
-    Map d = ui.fixture(WorkflowChecks.SCHEDULED, '25')
+    Map interview = ui.interviewData('25')
+    Map d = ui.fixture(WorkflowChecks.SCHEDULED, '25', interview)
     ui.historySequence([WorkflowChecks.INITIAL, WorkflowChecks.SHORT, WorkflowChecks.SCHEDULED])
     ui.verifyInterview(d, d.interview)
     ui.finish()

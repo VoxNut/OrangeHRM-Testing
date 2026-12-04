@@ -13,12 +13,12 @@ class WorkflowChecks extends CandidateChecks {
 
     WorkflowChecks(String caseId) { super(caseId) }
 
-    Map fixture(String state = INITIAL, String suffix = 'A') {
-        Map record = (Map) EvidenceCapture.fixture { prepareWorkflowFixture(state, suffix) }
+    Map fixture(String state = INITIAL, String suffix = 'A', Map interview = null) {
+        Map record = (Map) EvidenceCapture.fixture { prepareWorkflowFixture(state, suffix, interview) }
         capture('BEFORE_ACTION_WORKFLOW') // business starting state after setup has released screenshot quota
         return record
     }
-    protected Map prepareWorkflowFixture(String state, String suffix) {
+    protected Map prepareWorkflowFixture(String state, String suffix, Map interview) {
         Map vac = vacancy()
         Map d = create(draft(vac, suffix, [first:'Flow', last:'Nguyen' + token + suffix]))
         d.fixtureVacancy = vac
@@ -26,7 +26,7 @@ class WorkflowChecks extends CandidateChecks {
         if (state in [SHORT, SCHEDULED]) transition(d, 'Shortlist', SHORT, 'Shortlist ' + token)
         if (state == REJECTED) transition(d, 'Reject', REJECTED, 'Reject initial ' + token)
         if (state == SCHEDULED) {
-            Map interview = interviewData('25')
+            assert interview : 'Schedule fixture requires interview data prepared before creating records'
             schedule(d, interview)
             d.interview = interview
         }
@@ -70,7 +70,7 @@ class WorkflowChecks extends CandidateChecks {
     static boolean historyAppended(List<String> before, List<String> after, String target) {
         List<String> added = new ArrayList<String>(after)
         for (String previous : before) { if (!added.remove(previous)) return false }
-        return !added.empty && added.every { historyEvent(it) == target }
+        return added.size() == 1 && historyEvent(added[0]) == target
     }
     void historySequence(List<String> expected) {
         List<String> actual = historyChain(historyEvents())
@@ -187,8 +187,10 @@ class WorkflowChecks extends CandidateChecks {
         } catch (Throwable failure) {
             attempt.state = context.saveAttempted == true ? 'uncertain' : 'prepared'
             track(new LinkedHashMap(attempt))
-            if (attempt.state=='uncertain' && WorkflowRouteRecovery.repairable(caseId))
-                WorkflowRouteRecovery.noteUncertain(this,d,operation)
+            if (attempt.state == 'uncertain') {
+                SessionGuard.recordUncertainMutation(caseId, operation)
+                if (WorkflowRouteRecovery.repairable(caseId)) WorkflowRouteRecovery.noteUncertain(this,d,operation)
+            }
             throw failure
         }
     }
@@ -200,6 +202,8 @@ class WorkflowChecks extends CandidateChecks {
         List<String> before = historyEvents()
         actionForm(d, action)
         boolean hasNotes = shown(area('Notes'))
+        if (caseId == 'RECRUIT_FLOW_History_03' && !hasNotes)
+            blocked('Reject Notes are required for this case. Confirm the native Notes control before Reject Save.')
         if (hasNotes) replace(area('Notes'), note)
         capture('BEFORE_' + action.toUpperCase())
         saveWorkflowAction(d, action, target) {
@@ -207,6 +211,7 @@ class WorkflowChecks extends CandidateChecks {
             assert historyAppended(before, after, target) : 'Previous history lost or new target event absent'
             List<String> chain = previous == SHORT ? [INITIAL, SHORT, target] : [INITIAL, target]
             historySequence(chain)
+            EvidenceCapture.capture('AFTER_WORKFLOW_REOPEN', false, [candidateId:d.candidateId, status:target, history:chain])
         }
         if (hasNotes) d[action.toLowerCase() + 'Note'] = note
         track([kind:'candidate-state', url:d.url, email:d.email, from:previous, to:target, notes:hasNotes ? note : '(optional field not present)'])
@@ -217,19 +222,26 @@ class WorkflowChecks extends CandidateChecks {
         actionForm(d, action)
         if (shown(area('Notes'))) replace(area('Notes'), note)
         buttonClick('Cancel')
+        waitFor().until { driver().currentUrl == d.url }
         noTransition(d, expectedState, before)
+        EvidenceCapture.capture('AFTER_CANCEL_REOPEN', false, [candidateId:d.candidateId, status:expectedState, historyUnchanged:true])
     }
     Map interviewData(String suffix, Map overrides = [:]) {
         String interviewer = config('interviewerA', '').toString().trim()
         if (!overrides.containsKey('interviewers') && !interviewer) blocked('Set interviewerA to an exact, active employee suggestion before scheduling.')
         if (config('timeFormat', '').toString() == '24h') blocked('Configured 24h display contradicts supplied OxdTimeInput (hh:mm a); inspect deployment before proceeding.')
-        LocalDate original = LocalDate.parse(suffix == '12' ? '2026-11-12' : '2026-11-10')
-        LocalDate resolved = original.isAfter(LocalDate.now()) ? original : LocalDate.now().plusDays(14)
-        Map data = [title:'Interview ' + token + suffix, interviewers:[interviewer], date:resolved.toString(),
+        // A fixed survey value remains fixed. Generic valid-date controls use the browser's civil day.
+        Map<String,String> fixedDates = ['06':'2026-11-10', '07':'2026-11-10', '08':'2026-11-10', '12':'2026-11-12']
+        ensureCandidatesStarted()
+        Map clock = (Map)((org.openqa.selenium.JavascriptExecutor)driver()).executeScript(
+            "const d=new Date();return {day:[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-'),zone:Intl.DateTimeFormat().resolvedOptions().timeZone};")
+        String resolved = fixedDates[suffix] ?: LocalDate.parse(clock.day.toString()).plusDays(14).toString()
+        Map data = [title:'Interview ' + token + suffix, interviewers:[interviewer], date:resolved,
             time:suffix == '12' ? '14:00' : '10:30', notes:suffix == '12' ? 'Đánh giá kỹ năng QA' : 'First round']
         data.putAll(overrides)
-        track([kind:'interview-input', workbookDate:original.toString(), resolved:data,
-            dateRule:'Test Data DATE_WINDOW allows a future valid date at execution; invalid dates are never adjusted'])
+        track([kind:'interview-input', designDate:fixedDates[suffix], resolvedDate:data.date, resolved:data,
+            browserDay:clock.day, browserTimezone:clock.zone, localTimezone:java.time.ZoneId.systemDefault().id,
+            dateRule:overrides.containsKey('date') ? 'CASE_OVERRIDE' : fixedDates[suffix] ? 'FIXED_DESIGN_DATE' : 'GENERIC_VALID_DATE_BROWSER_DAY_PLUS_14'])
         return data
     }
     void scheduleForm(Map d) {
@@ -351,6 +363,7 @@ class WorkflowChecks extends CandidateChecks {
         List<String> names = new ArrayList<String>((data.interviewers as List<String>) ?: [])
         assert names.size() <= 5 && names.collect { it.trim().replaceAll(/\s+/, ' ') }.unique(false).size() == names.size() : 'One to five distinct employee identities only'
         Set<String> chosenNormalized = new LinkedHashSet<>()
+        List<String> employeeIds = []
         names.eachWithIndex { String name, int index ->
             if (index > 0) buttonClick('Add Another')
             assert visible("//div[${cls('orangehrm-recruitment-interviewer-input')}]").size() == index + 1 : 'Add another did not create exactly one interviewer field'
@@ -373,6 +386,10 @@ class WorkflowChecks extends CandidateChecks {
                     verified = selectInterviewer(index, candidate)
                     if (!chosenNormalized.contains(VacancyChecks.normalizeManagerName(verified))) {
                         chosenNormalized << VacancyChecks.normalizeManagerName(verified)
+                        String employeeId = executionContext.interviewerDiscovery[settingKey]?.employeeId?.toString()
+                        assert employeeId ==~ /[1-9]\d*/ && !employeeIds.contains(employeeId) :
+                            'Native selections must resolve to distinct active numeric employee IDs'
+                        employeeIds << employeeId
                         names[index] = verified
                         break
                     }
@@ -385,23 +402,25 @@ class WorkflowChecks extends CandidateChecks {
             if (!verified) throw (lastErr ?: new IllegalStateException('[BLOCKED / NO_VERIFIED_INTERVIEWER] Could not verify active interviewer on Schedule Interview'))
         }
         data.interviewers = names
+        data.interviewerIds = employeeIds
         if (data.date) enterDate('Date', data.date.toString())
         else replace(field('Date'), '')
         setTime(data.time.toString())
         if (data.notes) replace(area('Notes'), data.notes.toString())
     }
     void schedule(Map d, Map data) {
+        reopen(d); stage(SHORT)
+        List<String> before = historyEvents()
         scheduleForm(d); fillInterview(data)
-        List<String> before = [INITIAL, SHORT]
         capture('BEFORE_SCHEDULE_SAVE')
         saveWorkflowAction(d, 'Schedule Interview', SCHEDULED) {
-            assert status() != SHORT
-            historySequence(before + [SCHEDULED])
+            assert historyAppended(before, historyEvents(), SCHEDULED) : 'Expected exactly one new Schedule Interview event'
+            historySequence([INITIAL, SHORT, SCHEDULED])
             verifyInterview(d, data)
         }
         track([kind:'candidate-state', url:d.url, email:d.email, from:SHORT, to:SCHEDULED, interview:data])
     }
-    void openEvent(Map d, String description) {
+    boolean openEvent(Map d, String description, boolean optional = false) {
         reopen(d)
         history()
         WebElement t = table('Description')
@@ -414,7 +433,9 @@ class WorkflowChecks extends CandidateChecks {
         }
         assert rows.size() == 1 : 'Event is not unique on own Candidate History: ' + description
         List<WebElement> view = rows[0].findElements(By.xpath(".//button[.//i[${cls('bi-pencil-fill')}]]")).findAll { it.displayed && it.enabled }
-        if (view.size() != 1) blocked('History Edit/details unavailable for ' + description + '; source gates pencil by event.editable. No event assertion is omitted.')
+        assert view.size() <= 1 : 'Ambiguous History detail control'
+        if (!view && optional) return false
+        if (!view) blocked('History Edit/details unavailable for ' + description + '; source gates pencil by event.editable. No event assertion is omitted.')
         view[0].click(); heading('View Action History')
         assert historyCandidateId(driver().currentUrl) == candidateId(d.url.toString()) : 'History details opened a different Candidate'
         assert candidateNameMatches(value(field('Candidate')), fullName(d))
@@ -422,6 +443,7 @@ class WorkflowChecks extends CandidateChecks {
         Map labels = [(SHORT):'Shortlist', (REJECTED):'Reject', (SCHEDULED):'Schedule Interview']
         equalsValue(field('Performed Action'), labels[description].toString())
         assert value(field('Performed By')).trim() && value(field('Performed Date')).trim() : 'History actor/date absent'
+        return true
     }
     static String historyCandidateId(String url) {
         try {
@@ -443,14 +465,25 @@ class WorkflowChecks extends CandidateChecks {
         assert people.size() == expectedPeople.size() && people.every { person -> expectedPeople.count { candidateNameMatches(person, it) } == 1 } &&
             people.collect { it.trim().replaceAll(/\s+/, ' ') }.unique().size() == people.size() :
             'Persisted interviewer identities differ: ' + people
-        // The event came from the exact owned candidate's history; recheck numeric candidate URL and identity afterwards.
-        capture('INTERVIEW_DETAILS_VERIFIED')
+        String historyId = new URI(driver().currentUrl).path.tokenize('/')[-1]
+        Map proof = candidateReadback().scheduledInterview(d, historyId)
+        assert proof.interviewerIds.size() == data.interviewerIds.size() &&
+            proof.interviewerIds.toSet() == data.interviewerIds.toSet() : 'Persisted interview is linked to different employee IDs'
+        EvidenceCapture.capture('INTERVIEW_DETAILS_VERIFIED', false, proof + [candidateId:d.candidateId,
+            resolvedDate:data.date, time:data.time, notes:data.notes, title:data.title])
+        track([kind:'interview-readback', candidateId:d.candidateId] + proof)
         reopen(d); verifyDetails(d); stage(SCHEDULED)
+    }
+    void inspectOptionalHistoryDetails(Map d, String event) {
+        if (openEvent(d, event, true)) {
+            EvidenceCapture.capture('HISTORY_DETAILS_VERIFIED', false, [candidateId:d.candidateId, action:event])
+            reopen(d)
+        }
     }
     void verifyEventNote(Map d, String event, String expected) {
         openEvent(d, event)
         equalsValue(area('Notes'), expected)
-        capture('HISTORY_NOTE_VERIFIED')
+        EvidenceCapture.capture('HISTORY_NOTE_VERIFIED', false, [candidateId:d.candidateId, note:expected, action:event])
         reopen(d)
     }
     void scheduleNegative(Map d, Map data, String problem) {
@@ -461,28 +494,29 @@ class WorkflowChecks extends CandidateChecks {
         String path
         String regex
         switch (problem) {
-            case 'title': path = field('Interview Title'); regex = 'Required'; break
-            case 'interviewer': path = field('Interviewer'); regex = 'Required'; break
-            case 'date': path = field('Date'); regex = 'Required'; break
+            case 'title': path = field('Interview Title'); regex = 'Required'; equalsValue(path, ''); break
+            case 'interviewer': path = interviewerInput(0); regex = 'Required'; equalsValue(path, ''); break
+            case 'date': path = field('Date'); regex = 'Required'; equalsValue(path, ''); break
             case 'invalidDate':
                 path = field('Date'); regex = '(?i).*(valid date|invalid date|invalid format|yyyy|dd.mm).*'
-                String invalid = dateText('2027-02-31', one(path).getAttribute('placeholder'))
+                String invalid = '31/02/2027'
+                track([kind:'invalid-interview-date', attempted:invalid, placeholder:one(path).getAttribute('placeholder')])
                 replace(path, invalid, false)
                 if (value(path) != invalid) {
                     assert value(path) == '' : 'Invalid date was coerced into another nonempty value: ' + value(path)
-                    capture('DATE_INPUT_BLOCKED'); buttonClick('Cancel'); noTransition(d, SHORT, before); return
+                    EvidenceCapture.capture('VALIDATION_DATE_INPUT_BLOCKED', false, [attempted:invalid, actual:'']); buttonClick('Cancel'); noTransition(d, SHORT, before); return
                 }
                 break
             case 'invalidTime':
-                path = field('Time'); regex = '(?i).*(valid (?:date|time)|invalid time|invalid format|hh.mm).*'
+                path = field('Time'); regex = '(?i).*(valid time|invalid time|invalid format|hh.mm).*'
                 setTime('25:99', true)
                 if (value(path) != '25:99') {
                     assert value(path) == '' : 'Invalid time was coerced into another nonempty value: ' + value(path)
-                    capture('TIME_INPUT_BLOCKED'); buttonClick('Cancel'); noTransition(d, SHORT, before); return
+                    EvidenceCapture.capture('VALIDATION_TIME_INPUT_BLOCKED', false, [attempted:'25:99', actual:'']); buttonClick('Cancel'); noTransition(d, SHORT, before); return
                 }
                 break
             case 'unknownInterviewer':
-                path = field('Interviewer'); regex = '(?i)(Required|.*invalid.*|.*valid.*)'
+                path = interviewerInput(0); regex = '(?i)(Required|.*invalid.*|.*valid.*)'
                 String missing = 'DELETED_INTERVIEWER_' + token
                 one(path).sendKeys(missing)
                 waitFor().until {
@@ -503,6 +537,7 @@ class WorkflowChecks extends CandidateChecks {
             noTransition(d, SHORT, before)
             attempt.state = 'verified'; attempt.rejected = true; track(new LinkedHashMap(attempt))
         } catch (Throwable failure) {
+            SessionGuard.recordUncertainMutation(caseId, 'Invalid Schedule Interview Save or readback')
             attempt.state = 'uncertain'; track(new LinkedHashMap(attempt))
             if (WorkflowRouteRecovery.repairable(caseId)) WorkflowRouteRecovery.noteUncertain(this,d,'Schedule Interview')
             throw failure

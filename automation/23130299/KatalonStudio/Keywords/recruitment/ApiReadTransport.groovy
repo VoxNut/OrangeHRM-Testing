@@ -53,7 +53,28 @@ class ApiReadTransport {
             timer=setTimeout(()=>{abort.abort();finish({error:'READ_TIMEOUT',errorType:'AbortError'});},15000);
             const r=await fetch(url,{method:'GET',credentials:'same-origin',cache:'no-store',headers:{Accept:'application/json'},signal:abort.signal});
             if(r.redirected||r.status===401){finish({status:401,error:'SESSION_EXPIRED'});return;}
-            if(!r.ok){finish({status:r.status,error:'HTTP_'+r.status});return;}
+            if(!r.ok){
+              let reason=r.status===422?'HTTP_422_UNCLASSIFIED':null;
+              if(r.status===422){
+                // Classify only explicit field-level evidence. Never return the raw body.
+                let body;
+                try{body=await r.json();}catch(e){}
+                const fields=body?.error?.data;
+                if(fields&&typeof fields==='object'&&!Array.isArray(fields)){
+                  const keys=Object.keys(fields);
+                  const message=typeof fields.empNumber==='string'?fields.empNumber.trim().toLowerCase():'';
+                  if(url.pathname.endsWith('/pim/employees')&&/^[1-9][0-9]*$/.test(String(params.empNumber))&&
+                      keys.length===1&&keys[0]==='empNumber'&&
+                      ['employee not found','employee does not exist','employee is inactive','employee is terminated'].includes(message)){
+                    reason='EMPLOYEE_UNAVAILABLE';
+                  }else if(keys.length&&keys.every(k=>Object.prototype.hasOwnProperty.call(params,k))&&keys.some(k=>
+                      typeof fields[k]==='string'&&['must be an integer','invalid parameter','invalid value'].includes(fields[k].trim().toLowerCase()))){
+                    reason='INVALID_QUERY_PARAMETER';
+                  }
+                }
+              }
+              finish({status:r.status,error:'HTTP_'+r.status,reason});return;
+            }
             let body;
             try{body=await r.json();}catch(e){finish({status:r.status,error:'JSON_PARSE',errorType:e.name});return;}
             if(!body||!Array.isArray(body.data)||(requireTotal&&(!Number.isInteger(body.meta?.total)||body.meta.total<0))){
@@ -69,17 +90,24 @@ class ApiReadTransport {
           }catch(e){finish({error:e.name==='AbortError'?'READ_TIMEOUT':'TRANSPORT',errorType:e.name,detail:e.message});}
         })();
     '''
-    static Map request(WebDriver driver,String endpoint,Map params,boolean requireTotal=true) {
+    static boolean executionSessionFailure(PimEmployeeFixtures.Fault error) {
+        error.state=='SESSION_EXPIRED' ||
+            (error.state=='PIM_API_BASE_URL_MISSING_OR_INVALID' && error.diagnostic.error=='ORIGIN' &&
+             error.diagnostic.documentOrigin=='null' && error.diagnostic.documentPath in ['/','/chromewebdata/'])
+    }
+    static Map request(WebDriver driver,String endpoint,Map params,boolean requireTotal=true,
+                       String operationId=UUID.randomUUID().toString()) {
         ExecutionContext c=ExecutionContext.peek()
         if(c?.pimReadFailure)throw c.pimReadFailure
         try {return requestInternal(driver,endpoint,params,requireTotal)}
         catch(PimEmployeeFixtures.Fault error) {
-            // A denied/failed read never becomes missing identity. Recovery requires a
-            // new operator-started execution, never a speculative retry or employee Save.
-            if(c) {
+            error.diagnostic.operationId=operationId
+            // Keep the established auth/Chrome-document recovery handoffs. A failed
+            // endpoint read is otherwise scoped to the caller and its current case.
+            if(c && executionSessionFailure(error)) {
                 c.pimReadFailure=error
                 c.pimFixtures.readFailure=[state:error.state,errorType:error.class.name,
-                    rootExceptionType:(error.cause ?: error).class.name,detail:error.message]
+                    rootExceptionType:(error.cause ?: error).class.name,operationId:operationId,detail:error.message]
                 c.persist()
             }
             throw error
@@ -105,12 +133,21 @@ class ApiReadTransport {
     static Map validate(Map response,boolean requireTotal=true) {
         try {return validateInternal(response,requireTotal)}
         catch(PimEmployeeFixtures.Fault error){error.diagnostic=[status:response?.status,error:response?.error,errorType:response?.errorType,
+            reason:httpReason(response),
             documentOrigin:response?.documentOrigin,documentPath:response?.documentPath];throw error}
+    }
+    private static String httpReason(Map response) {
+        if(response?.status!=422)return null
+        response.reason in ['EMPLOYEE_UNAVAILABLE','INVALID_QUERY_PARAMETER'] ? response.reason : 'HTTP_422_UNCLASSIFIED'
     }
     private static Map validateInternal(Map response,boolean requireTotal) {
         if(response?.status==401) {SessionGuard.failedLogin();throw new PimEmployeeFixtures.Fault('SESSION_EXPIRED','PIM/Recruitment GET HTTP 401 or authentication redirect')}
         if(response?.status==403)throw new PimEmployeeFixtures.Fault('PIM_PERMISSION_DENIED','PIM/Recruitment GET HTTP 403; no write')
-        if(response?.status && response.status!=200)throw new PimEmployeeFixtures.Fault('PIM_API_HTTP_ERROR','PIM/Recruitment GET HTTP '+response.status+'; no write')
+        if(response?.status && response.status!=200) {
+            String reason=httpReason(response)
+            throw new PimEmployeeFixtures.Fault('PIM_API_HTTP_ERROR','PIM/Recruitment GET HTTP '+response.status+
+                (reason ? ' ('+reason+')' : '')+'; no write')
+        }
         String code=response?.error?.toString()
         if(code || !response || !(response.data instanceof List) || (requireTotal&&(!(response.total instanceof Number)||response.total<0))) {
             String state=code in ['ORIGIN','BASE_URL']?'PIM_API_BASE_URL_MISSING_OR_INVALID':code=='JSON_PARSE'?'PIM_API_JSON_PARSE_ERROR':
