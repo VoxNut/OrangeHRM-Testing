@@ -39,5 +39,4 @@ Cần Node.js 20+ và Edge. Nếu thiếu bộ ghi video: `npx playwright instal
 | ADM_STRUCT_Delete_04     | Kiểm tra tính bền vững của dữ liệu cây tổ chức sau khi tải lại trang (Reload) |
 
 
-Chưa có report JSON/HTML cho lượt chạy ASM8. Script dùng `@playwright/test`; package hiện chưa khai báo `testMatch` cho tên `.mjs`, cần bổ sung khi tác giả hoàn thiện runner.
 

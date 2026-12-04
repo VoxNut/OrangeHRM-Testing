@@ -1,0 +1,495 @@
+{
+  "module": "ADM_JOB",
+  "runId": "ADM_JOB_2026-12-03T23-53-06-771Z",
+  "startTime": "2026-12-03T23:53:06.771Z",
+  "baseUrl": "https://opensource-demo.orangehrmlive.com/web/index.php/auth/login",
+  "results": [
+    {
+      "id": "ADM_JOB_Create_01",
+      "title": "Tạo Job Title hợp lệ",
+      "status": "Passed",
+      "message": "Test case thực hiện thành công.",
+      "durationMs": 17932,
+      "screenshot": "/Users/tl/Downloads/OrangeHRM-Testing/automation/23130171/Playwright/evidence/executions/23130171/ADM_JOB_2026-12-03T23-53-06-771Z/screenshots/01_ADM_JOB_Create_01.png",
+      "errorScreenshot": null
+    },
+    {
+      "id": "ADM_JOB_Create_02",
+      "title": "Bỏ trống Job Title",
+      "status": "Passed",
+      "message": "Test case thực hiện thành công.",
+      "durationMs": 11924,
+      "screenshot": "/Users/tl/Downloads/OrangeHRM-Testing/automation/23130171/Playwright/evidence/executions/23130171/ADM_JOB_2026-12-03T23-53-06-771Z/screenshots/02_ADM_JOB_Create_02.png",
+      "errorScreenshot": null
+    },
+    {
+      "id": "ADM_JOB_Create_03",
+      "title": "Job Title trùng",
+      "status": "Failed",
+      "message": "Hệ thống không phát hiện Job Title bị trùng.",
+      "durationMs": 11865,
+      "screenshot": "/Users/tl/Downloads/OrangeHRM-Testing/automation/23130171/Playwright/evidence/executions/23130171/ADM_JOB_2026-12-03T23-53-06-771Z/screenshots/03_ADM_JOB_Create_03.png",
+      "errorScreenshot": "/Users/tl/Downloads/OrangeHRM-Testing/automation/23130171/Playwright/evidence/executions/23130171/ADM_JOB_2026-12-03T23-53-06-771Z/screenshots/03_ADM_JOB_Create_03_ERROR.png"
+    },
+    {
+      "id": "ADM_JOB_Create_04",
+      "title": "Tạo Job Title kèm mô tả",
+      "status": "Passed",
+      "message": "Test case thực hiện thành công.",
+      "durationMs": 17725,
+      "screenshot": "/Users/tl/Downloads/OrangeHRM-Testing/automation/23130171/Playwright/evidence/executions/23130171/ADM_JOB_2026-12-03T23-53-06-771Z/screenshots/04_ADM_JOB_Create_04.png",
+      "errorScreenshot": null
+    },
+    {
+      "id": "ADM_JOB_Create_05",
+      "title": "Hủy tạo Job Title",
+      "status": "Passed",
+      "message": "Test case thực hiện thành công.",
+      "durationMs": 13033,
+      "screenshot": "/Users/tl/Downloads/OrangeHRM-Testing/automation/23130171/Playwright/evidence/executions/23130171/ADM_JOB_2026-12-03T23-53-06-771Z/screenshots/05_ADM_JOB_Create_05.png",
+      "errorScreenshot": null
+    },
+    {
+      "id": "ADM_JOB_Validation_01",
+      "title": "Job Title chỉ có khoảng trắng",
+      "status": "Passed",
+      "message": "Test case thực hiện thành công.",
+      "durationMs": 12857,
+      "screenshot": "/Users/tl/Downloads/OrangeHRM-Testing/automation/23130171/Playwright/evidence/executions/23130171/ADM_JOB_2026-12-03T23-53-06-771Z/screenshots/06_ADM_JOB_Validation_01.png",
+      "errorScreenshot": null
+    },
+    {
+      "id": "ADM_JOB_Validation_02",
+      "title": "Khoảng trắng đầu cuối",
+      "status": "Failed",
+      "message": "Không tìm thấy Job Title sau khi xử lý khoảng trắng.",
+      "durationMs": 14526,
+      "screenshot": "/Users/tl/Downloads/OrangeHRM-Testing/automation/23130171/Playwright/evidence/executions/23130171/ADM_JOB_2026-12-03T23-53-06-771Z/screenshots/07_ADM_JOB_Validation_02.png",
+      "errorScreenshot": "/Users/tl/Downloads/OrangeHRM-Testing/automation/23130171/Playwright/evidence/executions/23130171/ADM_JOB_2026-12-03T23-53-06-771Z/screenshots/07_ADM_JOB_Validation_02_ERROR.png"
+    },
+    {
+      "id": "ADM_JOB_Validation_03",
+      "title": "Ký tự đặc biệt",
+      "status": "Passed",
+      "message": "Test case thực hiện thành công.",
+      "durationMs": 18624,
+      "screenshot": "/Users/tl/Downloads/OrangeHRM-Testing/automation/23130171/Playwright/evidence/executions/23130171/ADM_JOB_2026-12-03T23-53-06-771Z/screenshots/08_ADM_JOB_Validation_03.png",
+      "errorScreenshot": null
+    },
+    {
+      "id": "ADM_JOB_Validation_04",
+      "title": "Chữ và số",
+      "status": "Passed",
+      "message": "Test case thực hiện thành công.",
+      "durationMs": 19527,
+      "screenshot": "/Users/tl/Downloads/OrangeHRM-Testing/automation/23130171/Playwright/evidence/executions/23130171/ADM_JOB_2026-12-03T23-53-06-771Z/screenshots/09_ADM_JOB_Validation_04.png",
+      "errorScreenshot": null
+    },
+    {
+      "id": "ADM_JOB_Validation_05",
+      "title": "Job Title dài",
+      "status": "Failed",
+      "message": "Không tìm thấy Job Title dài sau khi lưu.",
+      "durationMs": 12608,
+      "screenshot": "/Users/tl/Downloads/OrangeHRM-Testing/automation/23130171/Playwright/evidence/executions/23130171/ADM_JOB_2026-12-03T23-53-06-771Z/screenshots/10_ADM_JOB_Validation_05.png",
+      "errorScreenshot": "/Users/tl/Downloads/OrangeHRM-Testing/automation/23130171/Playwright/evidence/executions/23130171/ADM_JOB_2026-12-03T23-53-06-771Z/screenshots/10_ADM_JOB_Validation_05_ERROR.png"
+    },
+    {
+      "id": "ADM_JOB_Specification_01",
+      "title": "Upload tệp hợp lệ",
+      "status": "Skipped",
+      "message": "Thiếu JOB_SPEC_VALID_FILE.",
+      "durationMs": 9500,
+      "screenshot": "/Users/tl/Downloads/OrangeHRM-Testing/automation/23130171/Playwright/evidence/executions/23130171/ADM_JOB_2026-12-03T23-53-06-771Z/screenshots/11_ADM_JOB_Specification_01.png",
+      "errorScreenshot": null
+    },
+    {
+      "id": "ADM_JOB_Specification_02",
+      "title": "Upload tệp không hỗ trợ",
+      "status": "Skipped",
+      "message": "Thiếu JOB_SPEC_INVALID_FILE.",
+      "durationMs": 10169,
+      "screenshot": "/Users/tl/Downloads/OrangeHRM-Testing/automation/23130171/Playwright/evidence/executions/23130171/ADM_JOB_2026-12-03T23-53-06-771Z/screenshots/12_ADM_JOB_Specification_02.png",
+      "errorScreenshot": null
+    },
+    {
+      "id": "ADM_JOB_Specification_03",
+      "title": "Không đính kèm tệp",
+      "status": "Passed",
+      "message": "Test case thực hiện thành công.",
+      "durationMs": 20296,
+      "screenshot": "/Users/tl/Downloads/OrangeHRM-Testing/automation/23130171/Playwright/evidence/executions/23130171/ADM_JOB_2026-12-03T23-53-06-771Z/screenshots/13_ADM_JOB_Specification_03.png",
+      "errorScreenshot": null
+    },
+    {
+      "id": "ADM_JOB_Specification_04",
+      "title": "Tên tệp có khoảng trắng và ký tự đặc biệt",
+      "status": "Skipped",
+      "message": "Thiếu JOB_SPEC_SPECIAL_FILE.",
+      "durationMs": 12649,
+      "screenshot": "/Users/tl/Downloads/OrangeHRM-Testing/automation/23130171/Playwright/evidence/executions/23130171/ADM_JOB_2026-12-03T23-53-06-771Z/screenshots/14_ADM_JOB_Specification_04.png",
+      "errorScreenshot": null
+    },
+    {
+      "id": "ADM_JOB_Specification_05",
+      "title": "Tệp dung lượng lớn",
+      "status": "Skipped",
+      "message": "Thiếu JOB_SPEC_LARGE_FILE.",
+      "durationMs": 10754,
+      "screenshot": "/Users/tl/Downloads/OrangeHRM-Testing/automation/23130171/Playwright/evidence/executions/23130171/ADM_JOB_2026-12-03T23-53-06-771Z/screenshots/15_ADM_JOB_Specification_05.png",
+      "errorScreenshot": null
+    },
+    {
+      "id": "ADM_JOB_Specification_06",
+      "title": "Xem hoặc tải Job Specification",
+      "status": "Skipped",
+      "message": "Thiếu JOB_TITLE_WITH_SPEC có tệp đính kèm.",
+      "durationMs": 11604,
+      "screenshot": "/Users/tl/Downloads/OrangeHRM-Testing/automation/23130171/Playwright/evidence/executions/23130171/ADM_JOB_2026-12-03T23-53-06-771Z/screenshots/16_ADM_JOB_Specification_06.png",
+      "errorScreenshot": null
+    },
+    {
+      "id": "ADM_JOB_Update_01",
+      "title": "Cập nhật tên Job Title",
+      "status": "Skipped",
+      "message": "Thiếu JOB_TITLE_TO_EDIT.",
+      "durationMs": 11226,
+      "screenshot": "/Users/tl/Downloads/OrangeHRM-Testing/automation/23130171/Playwright/evidence/executions/23130171/ADM_JOB_2026-12-03T23-53-06-771Z/screenshots/17_ADM_JOB_Update_01.png",
+      "errorScreenshot": null
+    },
+    {
+      "id": "ADM_JOB_Update_02",
+      "title": "Cập nhật mô tả",
+      "status": "Skipped",
+      "message": "Thiếu JOB_TITLE_TO_EDIT.",
+      "durationMs": 13266,
+      "screenshot": "/Users/tl/Downloads/OrangeHRM-Testing/automation/23130171/Playwright/evidence/executions/23130171/ADM_JOB_2026-12-03T23-53-06-771Z/screenshots/18_ADM_JOB_Update_02.png",
+      "errorScreenshot": null
+    },
+    {
+      "id": "ADM_JOB_Update_03",
+      "title": "Cập nhật Job Specification",
+      "status": "Skipped",
+      "message": "Cần JOB_TITLE_TO_EDIT, JOB_SPEC_VALID_FILE và JOB_SPEC_ORIGINAL_FILE để có thể khôi phục tệp.",
+      "durationMs": 10153,
+      "screenshot": "/Users/tl/Downloads/OrangeHRM-Testing/automation/23130171/Playwright/evidence/executions/23130171/ADM_JOB_2026-12-03T23-53-06-771Z/screenshots/19_ADM_JOB_Update_03.png",
+      "errorScreenshot": null
+    },
+    {
+      "id": "ADM_JOB_Update_04",
+      "title": "Hủy chỉnh sửa",
+      "status": "Skipped",
+      "message": "Thiếu JOB_TITLE_TO_EDIT.",
+      "durationMs": 11450,
+      "screenshot": "/Users/tl/Downloads/OrangeHRM-Testing/automation/23130171/Playwright/evidence/executions/23130171/ADM_JOB_2026-12-03T23-53-06-771Z/screenshots/20_ADM_JOB_Update_04.png",
+      "errorScreenshot": null
+    },
+    {
+      "id": "ADM_JOB_Delete_01",
+      "title": "Xóa Job Title kiểm thử",
+      "status": "Passed",
+      "message": "Test case thực hiện thành công.",
+      "durationMs": 21752,
+      "screenshot": "/Users/tl/Downloads/OrangeHRM-Testing/automation/23130171/Playwright/evidence/executions/23130171/ADM_JOB_2026-12-03T23-53-06-771Z/screenshots/21_ADM_JOB_Delete_01.png",
+      "errorScreenshot": null
+    },
+    {
+      "id": "ADM_JOB_Delete_02",
+      "title": "Hủy xóa Job Title",
+      "status": "Skipped",
+      "message": "Thiếu JOB_TITLE_TO_DELETE.",
+      "durationMs": 10541,
+      "screenshot": "/Users/tl/Downloads/OrangeHRM-Testing/automation/23130171/Playwright/evidence/executions/23130171/ADM_JOB_2026-12-03T23-53-06-771Z/screenshots/22_ADM_JOB_Delete_02.png",
+      "errorScreenshot": null
+    },
+    {
+      "id": "ADM_JOB_Delete_03",
+      "title": "Xóa nhiều Job Titles",
+      "status": "Skipped",
+      "message": "OrangeHRM Demo mặc định không cung cấp thao tác Delete Selected trong Job Titles.",
+      "durationMs": 9900,
+      "screenshot": "/Users/tl/Downloads/OrangeHRM-Testing/automation/23130171/Playwright/evidence/executions/23130171/ADM_JOB_2026-12-03T23-53-06-771Z/screenshots/23_ADM_JOB_Delete_03.png",
+      "errorScreenshot": null
+    },
+    {
+      "id": "ADM_JOB_Delete_04",
+      "title": "Xóa Job Title đang được sử dụng",
+      "status": "Skipped",
+      "message": "Không xóa dữ liệu dùng chung hoặc Job Title đang được sử dụng trên demo công khai.",
+      "durationMs": 11320,
+      "screenshot": "/Users/tl/Downloads/OrangeHRM-Testing/automation/23130171/Playwright/evidence/executions/23130171/ADM_JOB_2026-12-03T23-53-06-771Z/screenshots/24_ADM_JOB_Delete_04.png",
+      "errorScreenshot": null
+    },
+    {
+      "id": "ADM_JOB_Delete_05",
+      "title": "Kiểm tra sau xóa và reload",
+      "status": "Passed",
+      "message": "Test case thực hiện thành công.",
+      "durationMs": 32989,
+      "screenshot": "/Users/tl/Downloads/OrangeHRM-Testing/automation/23130171/Playwright/evidence/executions/23130171/ADM_JOB_2026-12-03T23-53-06-771Z/screenshots/25_ADM_JOB_Delete_05.png",
+      "errorScreenshot": null
+    }
+  ],
+  "summary": {
+    "total": 25,
+    "passed": 10,
+    "failed": 3,
+    "blocked": 0,
+    "skipped": 12
+  },
+  "createdJobTitles": [
+    "AUTO_JOB_CREATE_1796342005454_8498",
+    "AUTO_JOB_DESC_1796342047920_4882",
+    "AUTO_JOB_#&_1796342107689",
+    "QA2026_1796342125284_8397",
+    "AUTO_JOB_NOFILE_1796342178927_8868",
+    "AUTO_JOB_DELETE_1796342281366_1172",
+    "AUTO_JOB_DELETE_RELOAD_1796342340079_7469"
+  ],
+  "cleanup": [
+    {
+      "title": "AUTO_JOB_NOFILE_1796342178927_8868",
+      "status": "Deleted"
+    },
+    {
+      "title": "QA2026_1796342125284_8397",
+      "status": "Deleted"
+    },
+    {
+      "title": "AUTO_JOB_#&_1796342107689",
+      "status": "Deleted"
+    },
+    {
+      "title": "AUTO_JOB_DESC_1796342047920_4882",
+      "status": "Deleted"
+    },
+    {
+      "title": "AUTO_JOB_CREATE_1796342005454_8498",
+      "status": "Deleted"
+    }
+  ],
+  "apiResponses": [
+    {
+      "caseId": "ADM_JOB_Create_01",
+      "status": 200,
+      "url": "https://opensource-demo.orangehrmlive.com/web/index.php/api/v2/admin/job-titles?limit=50&offset=0&sortField=jt.jobTitleName&sortOrder=ASC"
+    },
+    {
+      "caseId": "ADM_JOB_Create_01",
+      "status": 200,
+      "url": "https://opensource-demo.orangehrmlive.com/web/index.php/api/v2/admin/job-titles"
+    },
+    {
+      "caseId": "ADM_JOB_Create_01",
+      "status": 200,
+      "url": "https://opensource-demo.orangehrmlive.com/web/index.php/api/v2/admin/job-titles?limit=50&offset=0&sortField=jt.jobTitleName&sortOrder=ASC"
+    },
+    {
+      "caseId": "ADM_JOB_Create_02",
+      "status": 200,
+      "url": "https://opensource-demo.orangehrmlive.com/web/index.php/api/v2/admin/job-titles?limit=50&offset=0&sortField=jt.jobTitleName&sortOrder=ASC"
+    },
+    {
+      "caseId": "ADM_JOB_Create_03",
+      "status": 200,
+      "url": "https://opensource-demo.orangehrmlive.com/web/index.php/api/v2/admin/job-titles?limit=50&offset=0&sortField=jt.jobTitleName&sortOrder=ASC"
+    },
+    {
+      "caseId": "ADM_JOB_Create_04",
+      "status": 200,
+      "url": "https://opensource-demo.orangehrmlive.com/web/index.php/api/v2/admin/job-titles?limit=50&offset=0&sortField=jt.jobTitleName&sortOrder=ASC"
+    },
+    {
+      "caseId": "ADM_JOB_Create_04",
+      "status": 200,
+      "url": "https://opensource-demo.orangehrmlive.com/web/index.php/api/v2/admin/job-titles"
+    },
+    {
+      "caseId": "ADM_JOB_Create_04",
+      "status": 200,
+      "url": "https://opensource-demo.orangehrmlive.com/web/index.php/api/v2/admin/job-titles?limit=50&offset=0&sortField=jt.jobTitleName&sortOrder=ASC"
+    },
+    {
+      "caseId": "ADM_JOB_Create_05",
+      "status": 200,
+      "url": "https://opensource-demo.orangehrmlive.com/web/index.php/api/v2/admin/job-titles?limit=50&offset=0&sortField=jt.jobTitleName&sortOrder=ASC"
+    },
+    {
+      "caseId": "ADM_JOB_Create_05",
+      "status": 200,
+      "url": "https://opensource-demo.orangehrmlive.com/web/index.php/api/v2/admin/job-titles?limit=50&offset=0&sortField=jt.jobTitleName&sortOrder=ASC"
+    },
+    {
+      "caseId": "ADM_JOB_Validation_01",
+      "status": 200,
+      "url": "https://opensource-demo.orangehrmlive.com/web/index.php/api/v2/admin/job-titles?limit=50&offset=0&sortField=jt.jobTitleName&sortOrder=ASC"
+    },
+    {
+      "caseId": "ADM_JOB_Validation_02",
+      "status": 200,
+      "url": "https://opensource-demo.orangehrmlive.com/web/index.php/api/v2/admin/job-titles?limit=50&offset=0&sortField=jt.jobTitleName&sortOrder=ASC"
+    },
+    {
+      "caseId": "ADM_JOB_Validation_03",
+      "status": 200,
+      "url": "https://opensource-demo.orangehrmlive.com/web/index.php/api/v2/admin/job-titles?limit=50&offset=0&sortField=jt.jobTitleName&sortOrder=ASC"
+    },
+    {
+      "caseId": "ADM_JOB_Validation_03",
+      "status": 200,
+      "url": "https://opensource-demo.orangehrmlive.com/web/index.php/api/v2/admin/job-titles"
+    },
+    {
+      "caseId": "ADM_JOB_Validation_03",
+      "status": 200,
+      "url": "https://opensource-demo.orangehrmlive.com/web/index.php/api/v2/admin/job-titles?limit=50&offset=0&sortField=jt.jobTitleName&sortOrder=ASC"
+    },
+    {
+      "caseId": "ADM_JOB_Validation_04",
+      "status": 200,
+      "url": "https://opensource-demo.orangehrmlive.com/web/index.php/api/v2/admin/job-titles?limit=50&offset=0&sortField=jt.jobTitleName&sortOrder=ASC"
+    },
+    {
+      "caseId": "ADM_JOB_Validation_04",
+      "status": 200,
+      "url": "https://opensource-demo.orangehrmlive.com/web/index.php/api/v2/admin/job-titles"
+    },
+    {
+      "caseId": "ADM_JOB_Validation_04",
+      "status": 200,
+      "url": "https://opensource-demo.orangehrmlive.com/web/index.php/api/v2/admin/job-titles?limit=50&offset=0&sortField=jt.jobTitleName&sortOrder=ASC"
+    },
+    {
+      "caseId": "ADM_JOB_Validation_05",
+      "status": 200,
+      "url": "https://opensource-demo.orangehrmlive.com/web/index.php/api/v2/admin/job-titles?limit=50&offset=0&sortField=jt.jobTitleName&sortOrder=ASC"
+    },
+    {
+      "caseId": "ADM_JOB_Specification_01",
+      "status": 200,
+      "url": "https://opensource-demo.orangehrmlive.com/web/index.php/api/v2/admin/job-titles?limit=50&offset=0&sortField=jt.jobTitleName&sortOrder=ASC"
+    },
+    {
+      "caseId": "ADM_JOB_Specification_02",
+      "status": 200,
+      "url": "https://opensource-demo.orangehrmlive.com/web/index.php/api/v2/admin/job-titles?limit=50&offset=0&sortField=jt.jobTitleName&sortOrder=ASC"
+    },
+    {
+      "caseId": "ADM_JOB_Specification_03",
+      "status": 200,
+      "url": "https://opensource-demo.orangehrmlive.com/web/index.php/api/v2/admin/job-titles?limit=50&offset=0&sortField=jt.jobTitleName&sortOrder=ASC"
+    },
+    {
+      "caseId": "ADM_JOB_Specification_03",
+      "status": 200,
+      "url": "https://opensource-demo.orangehrmlive.com/web/index.php/api/v2/admin/job-titles"
+    },
+    {
+      "caseId": "ADM_JOB_Specification_03",
+      "status": 200,
+      "url": "https://opensource-demo.orangehrmlive.com/web/index.php/api/v2/admin/job-titles?limit=50&offset=0&sortField=jt.jobTitleName&sortOrder=ASC"
+    },
+    {
+      "caseId": "ADM_JOB_Specification_04",
+      "status": 200,
+      "url": "https://opensource-demo.orangehrmlive.com/web/index.php/api/v2/admin/job-titles?limit=50&offset=0&sortField=jt.jobTitleName&sortOrder=ASC"
+    },
+    {
+      "caseId": "ADM_JOB_Specification_05",
+      "status": 200,
+      "url": "https://opensource-demo.orangehrmlive.com/web/index.php/api/v2/admin/job-titles?limit=50&offset=0&sortField=jt.jobTitleName&sortOrder=ASC"
+    },
+    {
+      "caseId": "ADM_JOB_Specification_06",
+      "status": 200,
+      "url": "https://opensource-demo.orangehrmlive.com/web/index.php/api/v2/admin/job-titles?limit=50&offset=0&sortField=jt.jobTitleName&sortOrder=ASC"
+    },
+    {
+      "caseId": "ADM_JOB_Update_01",
+      "status": 200,
+      "url": "https://opensource-demo.orangehrmlive.com/web/index.php/api/v2/admin/job-titles?limit=50&offset=0&sortField=jt.jobTitleName&sortOrder=ASC"
+    },
+    {
+      "caseId": "ADM_JOB_Update_02",
+      "status": 200,
+      "url": "https://opensource-demo.orangehrmlive.com/web/index.php/api/v2/admin/job-titles?limit=50&offset=0&sortField=jt.jobTitleName&sortOrder=ASC"
+    },
+    {
+      "caseId": "ADM_JOB_Update_03",
+      "status": 200,
+      "url": "https://opensource-demo.orangehrmlive.com/web/index.php/api/v2/admin/job-titles?limit=50&offset=0&sortField=jt.jobTitleName&sortOrder=ASC"
+    },
+    {
+      "caseId": "ADM_JOB_Update_04",
+      "status": 200,
+      "url": "https://opensource-demo.orangehrmlive.com/web/index.php/api/v2/admin/job-titles?limit=50&offset=0&sortField=jt.jobTitleName&sortOrder=ASC"
+    },
+    {
+      "caseId": "ADM_JOB_Delete_01",
+      "status": 200,
+      "url": "https://opensource-demo.orangehrmlive.com/web/index.php/api/v2/admin/job-titles?limit=50&offset=0&sortField=jt.jobTitleName&sortOrder=ASC"
+    },
+    {
+      "caseId": "ADM_JOB_Delete_01",
+      "status": 200,
+      "url": "https://opensource-demo.orangehrmlive.com/web/index.php/api/v2/admin/job-titles"
+    },
+    {
+      "caseId": "ADM_JOB_Delete_01",
+      "status": 200,
+      "url": "https://opensource-demo.orangehrmlive.com/web/index.php/api/v2/admin/job-titles?limit=50&offset=0&sortField=jt.jobTitleName&sortOrder=ASC"
+    },
+    {
+      "caseId": "ADM_JOB_Delete_01",
+      "status": 200,
+      "url": "https://opensource-demo.orangehrmlive.com/web/index.php/api/v2/admin/job-titles"
+    },
+    {
+      "caseId": "ADM_JOB_Delete_01",
+      "status": 200,
+      "url": "https://opensource-demo.orangehrmlive.com/web/index.php/api/v2/admin/job-titles?limit=50&offset=0&sortField=jt.jobTitleName&sortOrder=ASC"
+    },
+    {
+      "caseId": "ADM_JOB_Delete_02",
+      "status": 200,
+      "url": "https://opensource-demo.orangehrmlive.com/web/index.php/api/v2/admin/job-titles?limit=50&offset=0&sortField=jt.jobTitleName&sortOrder=ASC"
+    },
+    {
+      "caseId": "ADM_JOB_Delete_03",
+      "status": 200,
+      "url": "https://opensource-demo.orangehrmlive.com/web/index.php/api/v2/admin/job-titles?limit=50&offset=0&sortField=jt.jobTitleName&sortOrder=ASC"
+    },
+    {
+      "caseId": "ADM_JOB_Delete_04",
+      "status": 200,
+      "url": "https://opensource-demo.orangehrmlive.com/web/index.php/api/v2/admin/job-titles?limit=50&offset=0&sortField=jt.jobTitleName&sortOrder=ASC"
+    },
+    {
+      "caseId": "ADM_JOB_Delete_05",
+      "status": 200,
+      "url": "https://opensource-demo.orangehrmlive.com/web/index.php/api/v2/admin/job-titles?limit=50&offset=0&sortField=jt.jobTitleName&sortOrder=ASC"
+    },
+    {
+      "caseId": "ADM_JOB_Delete_05",
+      "status": 200,
+      "url": "https://opensource-demo.orangehrmlive.com/web/index.php/api/v2/admin/job-titles"
+    },
+    {
+      "caseId": "ADM_JOB_Delete_05",
+      "status": 200,
+      "url": "https://opensource-demo.orangehrmlive.com/web/index.php/api/v2/admin/job-titles?limit=50&offset=0&sortField=jt.jobTitleName&sortOrder=ASC"
+    },
+    {
+      "caseId": "ADM_JOB_Delete_05",
+      "status": 200,
+      "url": "https://opensource-demo.orangehrmlive.com/web/index.php/api/v2/admin/job-titles"
+    },
+    {
+      "caseId": "ADM_JOB_Delete_05",
+      "status": 200,
+      "url": "https://opensource-demo.orangehrmlive.com/web/index.php/api/v2/admin/job-titles?limit=50&offset=0&sortField=jt.jobTitleName&sortOrder=ASC"
+    }
+  ],
+  "notes": [],
+  "endTime": "2026-12-03T23:59:53.014Z"
+}

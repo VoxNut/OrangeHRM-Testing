@@ -1,0 +1,185 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="AutoImportSettings">
+    <option name="autoReloadType" value="SELECTIVE" />
+  </component>
+  <component name="ChangeListManager">
+    <list default="true" id="331352ed-845e-4969-b9d8-bc4e7f50f2e7" name="Changes" comment="">
+      <change beforePath="$PROJECT_DIR$/.idea/misc.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/misc.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/automation/23130171/Playwright/adm_job.mjs" beforeDir="false" afterPath="$PROJECT_DIR$/automation/23130171/Playwright/adm_job.mjs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/automation/23130171/Playwright/adm_struct.mjs" beforeDir="false" afterPath="$PROJECT_DIR$/automation/23130171/Playwright/adm_struct.mjs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/automation/23130171/Playwright/adm_user.mjs" beforeDir="false" afterPath="$PROJECT_DIR$/automation/23130171/Playwright/adm_user.mjs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/automation/23130171/Playwright/admin-runner.mjs" beforeDir="false" afterPath="$PROJECT_DIR$/automation/23130171/Playwright/admin-runner.mjs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/automation/23130171/Playwright/package-lock.json" beforeDir="false" afterPath="$PROJECT_DIR$/automation/23130171/Playwright/package-lock.json" afterDir="false" />
+    </list>
+    <option name="SHOW_DIALOG" value="false" />
+    <option name="HIGHLIGHT_CONFLICTS" value="true" />
+    <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
+    <option name="LAST_RESOLUTION" value="IGNORE" />
+  </component>
+  <component name="Git.Settings">
+    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
+  </component>
+  <component name="GitHubPullRequestSearchHistory">{
+  &quot;lastFilter&quot;: {
+    &quot;state&quot;: &quot;OPEN&quot;,
+    &quot;assignee&quot;: &quot;TL-1279&quot;
+  }
+}</component>
+  <component name="GithubPullRequestsUISettings">{
+  &quot;selectedUrlAndAccountId&quot;: {
+    &quot;url&quot;: &quot;https://github.com/VoxNut/OrangeHRM-Testing.git&quot;,
+    &quot;accountId&quot;: &quot;2f817a4d-1c79-42ab-8756-140e2195c397&quot;
+  }
+}</component>
+  <component name="KubernetesApiPersistence">{}</component>
+  <component name="KubernetesApiProvider">{
+  &quot;isMigrated&quot;: true
+}</component>
+  <component name="ProblemsViewState">
+    <option name="selectedTabId" value="CurrentFile" />
+  </component>
+  <component name="ProjectColorInfo">{
+  &quot;associatedIndex&quot;: 5
+}</component>
+  <component name="ProjectId" id="3LCWGmqdfBTgltjS53sB3yXcW3U" />
+  <component name="ProjectViewState">
+    <option name="hideEmptyMiddlePackages" value="true" />
+    <option name="showLibraryContents" value="true" />
+  </component>
+  <component name="PropertiesComponent">{
+  &quot;keyToString&quot;: {
+    &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,
+    &quot;Node.js.admin-runner.mjs.executor&quot;: &quot;Run&quot;,
+    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;Linh&quot;,
+    &quot;last_opened_file_path&quot;: &quot;/Users/tl/Downloads/OrangeHRM-Testing/evidence/executions/23130171/Ket_qua&quot;,
+    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
+    &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
+    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
+    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
+    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
+    &quot;npm.admin.executor&quot;: &quot;Run&quot;,
+    &quot;npm.admin:initial.executor&quot;: &quot;Run&quot;,
+    &quot;npm.admin:retest.executor&quot;: &quot;Run&quot;,
+    &quot;npm.asm7.executor&quot;: &quot;Run&quot;,
+    &quot;npm.details.executor&quot;: &quot;Run&quot;,
+    &quot;npm.job.executor&quot;: &quot;Run&quot;,
+    &quot;npm.struct.executor&quot;: &quot;Run&quot;,
+    &quot;npm.test (1).executor&quot;: &quot;Run&quot;,
+    &quot;npm.test.executor&quot;: &quot;Run&quot;,
+    &quot;npm.user.executor&quot;: &quot;Run&quot;,
+    &quot;ts.external.directory.path&quot;: &quot;/Applications/IntelliJ IDEA.app/Contents/plugins/javascript-plugin/jsLanguageServicesImpl/external&quot;,
+    &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
+  }
+}</component>
+  <component name="RecentsManager">
+    <key name="CopyFile.RECENT_KEYS">
+      <recent name="$PROJECT_DIR$/evidence/executions/23130171/Ket_qua" />
+      <recent name="$PROJECT_DIR$/automation/23130171/Playwright" />
+      <recent name="$PROJECT_DIR$/automation" />
+    </key>
+    <key name="MoveFile.RECENT_KEYS">
+      <recent name="$PROJECT_DIR$/evidence/executions/23130171/Ket_qua" />
+      <recent name="$PROJECT_DIR$/evidence/executions/23130171/ASM6" />
+    </key>
+  </component>
+  <component name="RunManager" selected="npm.job">
+    <configuration name="admin" type="js.build_tools.npm" temporary="true" nameIsGenerated="true">
+      <package-json value="$PROJECT_DIR$/automation/23130171/Playwright/package.json" />
+      <command value="run" />
+      <scripts>
+        <script value="admin" />
+      </scripts>
+      <node-interpreter value="project" />
+      <envs />
+      <method v="2" />
+    </configuration>
+    <configuration name="job" type="js.build_tools.npm" temporary="true" nameIsGenerated="true">
+      <package-json value="$PROJECT_DIR$/automation/23130171/Playwright/package.json" />
+      <command value="run" />
+      <scripts>
+        <script value="job" />
+      </scripts>
+      <node-interpreter value="project" />
+      <envs />
+      <method v="2" />
+    </configuration>
+    <configuration name="struct" type="js.build_tools.npm" temporary="true" nameIsGenerated="true">
+      <package-json value="$PROJECT_DIR$/automation/23130171/Playwright/package.json" />
+      <command value="run" />
+      <scripts>
+        <script value="struct" />
+      </scripts>
+      <node-interpreter value="project" />
+      <envs />
+      <method v="2" />
+    </configuration>
+    <configuration name="test" type="js.build_tools.npm" temporary="true" nameIsGenerated="true">
+      <package-json value="$PROJECT_DIR$/automation/23130171/Playwright/package.json" />
+      <command value="run" />
+      <scripts>
+        <script value="test" />
+      </scripts>
+      <node-interpreter value="project" />
+      <envs />
+      <method v="2" />
+    </configuration>
+    <configuration name="user" type="js.build_tools.npm" temporary="true" nameIsGenerated="true">
+      <package-json value="$PROJECT_DIR$/automation/23130171/Playwright/package.json" />
+      <command value="run" />
+      <scripts>
+        <script value="user" />
+      </scripts>
+      <node-interpreter value="project" />
+      <envs />
+      <method v="2" />
+    </configuration>
+    <recent_temporary>
+      <list>
+        <item itemvalue="npm.job" />
+        <item itemvalue="npm.struct" />
+        <item itemvalue="npm.user" />
+        <item itemvalue="npm.test" />
+        <item itemvalue="npm.admin" />
+      </list>
+    </recent_temporary>
+  </component>
+  <component name="SharedIndexes">
+    <attachedChunks>
+      <set>
+        <option value="bundled-jdk-9823dce3aa75-fbdcb00ec9e3-intellij.indexing.shared.core-IU-251.27812.49" />
+        <option value="bundled-js-predefined-d6986cc7102b-09060db00ec0-JavaScript-IU-251.27812.49" />
+      </set>
+    </attachedChunks>
+  </component>
+  <component name="TaskManager">
+    <task active="true" id="Default" summary="Default task">
+      <changelist id="331352ed-845e-4969-b9d8-bc4e7f50f2e7" name="Changes" comment="" />
+      <created>1792958436733</created>
+      <option name="number" value="Default" />
+      <option name="presentableId" value="Default" />
+      <updated>1792958436733</updated>
+      <workItem from="1792958438364" duration="4059000" />
+      <workItem from="1793040626006" duration="10885000" />
+      <workItem from="1793215124706" duration="478000" />
+      <workItem from="1793313372101" duration="601000" />
+      <workItem from="1793743495718" duration="19177000" />
+      <workItem from="1793907282643" duration="8589000" />
+      <workItem from="1794671383542" duration="599000" />
+      <workItem from="1794853433566" duration="553000" />
+      <workItem from="1794942120204" duration="562000" />
+      <workItem from="1795465751263" duration="1887000" />
+      <workItem from="1795803263825" duration="1205000" />
+      <workItem from="1796071714983" duration="593000" />
+      <workItem from="1796325242217" duration="13008000" />
+    </task>
+    <servers />
+  </component>
+  <component name="TypeScriptGeneratedFilesManager">
+    <option name="version" value="3" />
+  </component>
+</project>
