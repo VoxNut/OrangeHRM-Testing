@@ -25,7 +25,7 @@ try {
     runner.step('captureEntirePageScreenshot', 'RECRUIT_VAC_Create_09_02_BEFORE_INVALID_SAVE.png', '')
     runner.step('click', 'xpath=//form[contains(concat(\' \',normalize-space(@class),\' \'),\' oxd-form \')]//button[@type=\'submit\' and normalize-space()=\'Save\']', '')
     runner.step('waitForElementPresent', 'xpath=//h6[normalize-space()=\'Add Vacancy\']', '')
-    runner.step('assertElementPresent', 'xpath=//label[normalize-space()=\'Number of Positions\']/ancestor::div[contains(concat(\' \',normalize-space(@class),\' \'),\' oxd-input-group \')][1]//*[contains(@class,\'oxd-input-field-error-message\')]', '')
+    new recruitment.VacancyChecks(runner).validation('Number of Positions', '(?i).*(?:numeric|number|digits|invalid|range|between).*')
     runner.step('echo', 'ASSERTIONS COMPLETED: RECRUIT_VAC_Create_09; inspect screenshot tab and keep own fixture ledger.', '')
     runner.finished()
 } catch (Throwable t) {

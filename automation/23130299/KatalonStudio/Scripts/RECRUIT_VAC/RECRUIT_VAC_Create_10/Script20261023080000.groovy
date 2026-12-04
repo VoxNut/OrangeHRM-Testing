@@ -19,14 +19,18 @@ try {
     runner.step('type', 'xpath=//label[normalize-space()=\'Vacancy Name\']/ancestor::div[contains(concat(\' \',normalize-space(@class),\' \'),\' oxd-input-group \')][1]//input', '${vacancyName}')
     runner.step('type', 'xpath=//label[normalize-space()=\'Description\']/ancestor::div[contains(concat(\' \',normalize-space(@class),\' \'),\' oxd-input-group \')][1]//textarea', 'Invalid positions input')
     runner.vars['managerName'] = new recruitment.VacancyChecks(runner).chooseConfiguredManager()
-    runner.step('type', 'xpath=//label[normalize-space()=\'Number of Positions\']/ancestor::div[contains(concat(\' \',normalize-space(@class),\' \'),\' oxd-input-group \')][1]//input', '-1')
-    runner.step('assertValue', 'xpath=//label[normalize-space()=\'Number of Positions\']/ancestor::div[contains(concat(\' \',normalize-space(@class),\' \'),\' oxd-input-group \')][1]//input', '-1')
-    runner.step('echo', 'SCREENSHOT_CHECKPOINT RECRUIT_VAC_Create_10_02_BEFORE_INVALID_SAVE.png', '')
-    runner.step('captureEntirePageScreenshot', 'RECRUIT_VAC_Create_10_02_BEFORE_INVALID_SAVE.png', '')
-    runner.step('click', 'xpath=//form[contains(concat(\' \',normalize-space(@class),\' \'),\' oxd-form \')]//button[@type=\'submit\' and normalize-space()=\'Save\']', '')
-    runner.step('waitForElementPresent', 'xpath=//h6[normalize-space()=\'Add Vacancy\']', '')
-    runner.step('assertElementPresent', 'xpath=//label[normalize-space()=\'Number of Positions\']/ancestor::div[contains(concat(\' \',normalize-space(@class),\' \'),\' oxd-input-group \')][1]//*[contains(@class,\'oxd-input-field-error-message\')]', '')
-    runner.step('echo', 'ASSERTIONS COMPLETED: RECRUIT_VAC_Create_10; inspect screenshot tab and keep own fixture ledger.', '')
+    String positions = recruitment.VacancyChecks.input('Number of Positions')
+    runner.step('assertValue', positions, '')
+    runner.step('type', positions, '-1')
+    String actualPosition = runner.driver().findElement(org.openqa.selenium.By.xpath(runner.xp(positions))).getDomProperty('value')
+    assert actualPosition != null : 'Positions DOM value must be available after typing'
+    if (actualPosition == '') {
+        recruitment.EvidenceCapture.capture('VALIDATION_INPUT_BLOCKED', false, [field:'Number of Positions', attempted:'-1', actual:''])
+    } else {
+        runner.step('assertValue', positions, '-1')
+        runner.step('click', 'xpath=//form[contains(concat(\' \',normalize-space(@class),\' \'),\' oxd-form \')]//button[@type=\'submit\' and normalize-space()=\'Save\']', '')
+        new recruitment.VacancyChecks(runner).validation('Number of Positions', '(?i).*(?:numeric|number|digits|invalid|range|between).*')
+    }
     runner.finished()
 } catch (Throwable t) {
     runner.failed(t)

@@ -22,6 +22,8 @@ def ui = new WorkflowChecks('RECRUIT_FLOW_Status_01')
 try {
     Map d = ui.fixture(WorkflowChecks.INITIAL, '01')
     ui.reopen(d); ui.stage(WorkflowChecks.INITIAL); ui.historySequence([WorkflowChecks.INITIAL])
+    recruitment.EvidenceCapture.capture('AFTER_INITIAL_REOPEN', false,
+        [candidateId:d.candidateId, stage:WorkflowChecks.INITIAL, history:[WorkflowChecks.INITIAL]])
     ui.finish()
 } catch (Throwable failure) {
     ui.failure(failure)

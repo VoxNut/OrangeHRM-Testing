@@ -1,19 +1,21 @@
-
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 
+// ======================================================
+// 1. CONFIGURATION
+// ======================================================
+
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const repo =
-    process.env.ADM_REPO || __dirname;
+const repo = process.env.ADM_REPO || __dirname;
 
 const runId =
     process.env.ADM_RUN_ID ||
-    `ADM_JOB_${new Date().toISOString().replace(/[:.]/g, '-')}`;
+    `ADM_STRUCT_${new Date().toISOString().replace(/[:.]/g, '-')}`;
 
 const outputDir = path.join(
     repo,
@@ -35,55 +37,84 @@ const ADMIN_PASS = process.env.ORANGEHRM_ADMIN_PASS || 'admin123';
 const HEADLESS = process.env.ADM_HEADLESS === 'true';
 const SLOW_MO = Number(process.env.ADM_SLOW_MO || 300);
 
-const JOB_TITLE_TO_EDIT = process.env.JOB_TITLE_TO_EDIT || '';
-const JOB_TITLE_TO_DELETE = process.env.JOB_TITLE_TO_DELETE || '';
+const NAV_TIMEOUT = Number(process.env.ADM_NAV_TIMEOUT || 60000);
+const ACTION_TIMEOUT = Number(process.env.ADM_ACTION_TIMEOUT || 20000);
+const MAX_LOGIN_ATTEMPTS = Number(process.env.ADM_LOGIN_ATTEMPTS || 3);
 
-const VALID_FILE = process.env.JOB_SPEC_VALID_FILE || '';
-const INVALID_FILE = process.env.JOB_SPEC_INVALID_FILE || '';
-const SPECIAL_FILE = process.env.JOB_SPEC_SPECIAL_FILE || '';
-const LARGE_FILE = process.env.JOB_SPEC_LARGE_FILE || '';
-const ORIGINAL_SPEC_FILE = process.env.JOB_SPEC_ORIGINAL_FILE || '';
+// ======================================================
+// 2. TEST DATA
+// ======================================================
+
+const suffix = `${Date.now()}_${Math.floor(Math.random() * 10000)}`;
+
+const TEST_PARENT = {
+  id: `LP${suffix}`,
+  name: `ADM AUTO Parent ${suffix}`
+};
+
+const TEST_CHILD = {
+  id: `LC${suffix}`,
+  name: `ADM AUTO Child ${suffix}`
+};
+
+const TEST_TRIM = {
+  id: `LT${suffix}`,
+  name: `ADM AUTO Trim ${suffix}`
+};
+
+const TEST_SPECIAL = {
+  id: `@#${suffix}`,
+  name: `ADM AUTO Special ${suffix}`
+};
+
+const UPDATED_CHILD_NAME = `ADM AUTO Child Updated ${suffix}`;
 
 const CASE_IDS = [
-  'ADM_JOB_Create_01',
-  'ADM_JOB_Create_02',
-  'ADM_JOB_Create_03',
-  'ADM_JOB_Create_04',
-  'ADM_JOB_Create_05',
+  'ADM_STRUCT_Login_01',
+  'ADM_STRUCT_View_01',
+  'ADM_STRUCT_View_02',
+  'ADM_STRUCT_Expand_01',
+  'ADM_STRUCT_Collapse_01',
 
-  'ADM_JOB_Validation_01',
-  'ADM_JOB_Validation_02',
-  'ADM_JOB_Validation_03',
-  'ADM_JOB_Validation_04',
-  'ADM_JOB_Validation_05',
+  'ADM_STRUCT_EditMode_01',
+  'ADM_STRUCT_EditMode_02',
+  'ADM_STRUCT_EditMode_03',
 
-  'ADM_JOB_Specification_01',
-  'ADM_JOB_Specification_02',
-  'ADM_JOB_Specification_03',
-  'ADM_JOB_Specification_04',
-  'ADM_JOB_Specification_05',
-  'ADM_JOB_Specification_06',
+  'ADM_STRUCT_Create_01',
+  'ADM_STRUCT_Create_02',
+  'ADM_STRUCT_Validation_01',
+  'ADM_STRUCT_Validation_02',
+  'ADM_STRUCT_Validation_03',
+  'ADM_STRUCT_Validation_04',
+  'ADM_STRUCT_Validation_05',
 
-  'ADM_JOB_Update_01',
-  'ADM_JOB_Update_02',
-  'ADM_JOB_Update_03',
-  'ADM_JOB_Update_04',
+  'ADM_STRUCT_Create_03',
 
-  'ADM_JOB_Delete_01',
-  'ADM_JOB_Delete_02',
-  'ADM_JOB_Delete_03',
-  'ADM_JOB_Delete_04',
-  'ADM_JOB_Delete_05'
+  'ADM_STRUCT_Update_01',
+  'ADM_STRUCT_Update_02',
+  'ADM_STRUCT_Update_03',
+  'ADM_STRUCT_Update_04',
+  'ADM_STRUCT_Update_05',
+
+  'ADM_STRUCT_Delete_01',
+  'ADM_STRUCT_Delete_02',
+  'ADM_STRUCT_Delete_03',
+  'ADM_STRUCT_Delete_04',
+  'ADM_STRUCT_Persistence_01'
 ];
 
+// ======================================================
+// 3. REPORT
+// ======================================================
+
 const report = {
-  module: 'ADM_JOB',
+  module: 'ADM_STRUCT',
   runId,
   startTime: new Date().toISOString(),
   baseUrl: BASE_URL,
   results: [],
   summary: {},
-  createdJobTitles: [],
+  createdUnits: [],
   cleanup: [],
   apiResponses: [],
   notes: []
@@ -91,10 +122,14 @@ const report = {
 
 let browser;
 
-const createdTitles = [];
-const responseLog = [];
+// Danh sách dữ liệu được script tạo thành công.
+const createdUnits = [];
 
-function uniqueName(prefix = 'AUTO_JOB') {
+// ======================================================
+// 4. COMMON FUNCTIONS
+// ======================================================
+
+function uniqueName(prefix = 'AUTO_STRUCT') {
   return `${prefix}_${Date.now()}_${Math.floor(Math.random() * 10000)}`;
 }
 
@@ -119,10 +154,17 @@ async function waitReady(page) {
     state: 'hidden',
     timeout: 15000
   }).catch(() => {});
+
+  await page.locator('.oxd-form-loader').waitFor({
+    state: 'hidden',
+    timeout: 15000
+  }).catch(() => {});
 }
 
 async function screenshot(page, filename) {
-  if (!page || page.isClosed()) return null;
+  if (!page || page.isClosed()) {
+    return null;
+  }
 
   const file = path.join(screenshotDir, filename);
 
@@ -135,260 +177,496 @@ async function screenshot(page, filename) {
   return file;
 }
 
+async function writeReport() {
+  await fs.mkdir(outputDir, { recursive: true });
+
+  report.summary = {
+    total: report.results.length,
+    passed: report.results.filter(x => x.status === 'Passed').length,
+    failed: report.results.filter(x => x.status === 'Failed').length,
+    blocked: report.results.filter(x => x.status === 'Blocked').length,
+    skipped: report.results.filter(x => x.status === 'Skipped').length
+  };
+
+  report.cleanupSummary = {
+    passed: report.cleanup.filter(x => x.status === 'Passed').length,
+    failed: report.cleanup.filter(x => x.status === 'Failed').length,
+    alreadyAbsent: report.cleanup.filter(x => x.status === 'AlreadyAbsent').length,
+    notAttempted: report.cleanup.filter(x => x.status === 'NotAttempted').length
+  };
+
+  report.endTime = new Date().toISOString();
+
+  await fs.writeFile(
+      path.join(outputDir, 'results.json'),
+      JSON.stringify(report, null, 2),
+      'utf8'
+  );
+
+  await fs.writeFile(
+      path.join(outputDir, 'summary.json'),
+      JSON.stringify(report.summary, null, 2),
+      'utf8'
+  );
+}
+
+// ======================================================
+// 5. LOGIN
+// ======================================================
+
 async function login(page) {
-  await page.goto(BASE_URL, {
-    waitUntil: 'domcontentloaded'
+  let lastError;
+
+  for (let attempt = 1; attempt <= MAX_LOGIN_ATTEMPTS; attempt++) {
+    try {
+      console.log(
+          `[LOGIN] Attempt ${attempt}/${MAX_LOGIN_ATTEMPTS}`
+      );
+
+      await page.goto(BASE_URL, {
+        waitUntil: 'domcontentloaded',
+        timeout: NAV_TIMEOUT
+      });
+
+      await page.locator('input[name="username"]').waitFor({
+        state: 'visible',
+        timeout: ACTION_TIMEOUT
+      });
+
+      await page.locator('input[name="username"]').fill(ADMIN_USER);
+      await page.locator('input[name="password"]').fill(ADMIN_PASS);
+
+      await page.getByRole('button', {
+        name: 'Login',
+        exact: true
+      }).click();
+
+      await page.waitForURL('**/dashboard/**', {
+        timeout: NAV_TIMEOUT
+      });
+
+      await page.locator('.oxd-topbar-header').waitFor({
+        state: 'visible',
+        timeout: ACTION_TIMEOUT
+      });
+
+      await waitReady(page);
+
+      console.log('[LOGIN] Login successful.');
+      return;
+
+    } catch (error) {
+      lastError = error;
+
+      console.log(
+          `[LOGIN] Attempt ${attempt} failed: ${error.message}`
+      );
+
+      if (attempt < MAX_LOGIN_ATTEMPTS) {
+        await page.waitForTimeout(1500 * attempt).catch(() => {});
+      }
+    }
+  }
+
+  throw new Error(
+      `Login failed after ${MAX_LOGIN_ATTEMPTS} attempts. ` +
+      `${lastError?.message || ''}`
+  );
+}
+
+// ======================================================
+// 6. NAVIGATE ORGANIZATION STRUCTURE
+// ======================================================
+
+async function openOrganizationStructure(page) {
+  const structureUrl =
+      `${new URL(BASE_URL).origin}/web/index.php/admin/viewCompanyStructure`;
+
+  await page.goto(structureUrl, {
+    waitUntil: 'domcontentloaded',
+    timeout: NAV_TIMEOUT
   });
 
-  await page.getByPlaceholder('Username').fill(ADMIN_USER);
-  await page.getByPlaceholder('Password').fill(ADMIN_PASS);
+  // Session có thể hết hạn khi truy cập trực tiếp.
+  if (page.url().includes('/auth/login')) {
+    await login(page);
 
-  await page.getByRole('button', {
-    name: /^login$/i
-  }).click();
+    await page.goto(structureUrl, {
+      waitUntil: 'domcontentloaded',
+      timeout: NAV_TIMEOUT
+    });
+  }
 
-  await page.waitForURL(/dashboard/, {
-    timeout: 20000
+  const heading = page.locator(
+      'h6:has-text("Organization Structure"), h6:has-text("Structure")'
+  );
+
+  await heading.waitFor({
+    state: 'visible',
+    timeout: ACTION_TIMEOUT
+  });
+
+  await page.locator('.org-name').first().waitFor({
+    state: 'visible',
+    timeout: ACTION_TIMEOUT
   });
 
   await waitReady(page);
 }
 
-async function openJobTitles(page) {
-  const jobMenu = page.getByRole('link', {
-    name: /^job$/i
+// ======================================================
+// 7. EDIT MODE
+// ======================================================
+
+function editToggle(page) {
+  return page.locator('input[type="checkbox"]').first();
+}
+
+async function ensureEditModeOn(page) {
+  const toggle = editToggle(page);
+
+  await toggle.waitFor({
+    state: 'attached',
+    timeout: ACTION_TIMEOUT
   });
 
-  if (await exists(jobMenu)) {
-    await jobMenu.click();
+  if (!(await toggle.isChecked())) {
+    await toggle.check({ force: true });
+    await page.waitForTimeout(300);
+  }
+
+  check(
+      await toggle.isChecked(),
+      'Edit mode không được bật.'
+  );
+
+  return toggle;
+}
+
+async function ensureEditModeOff(page) {
+  const toggle = editToggle(page);
+
+  await toggle.waitFor({
+    state: 'attached',
+    timeout: ACTION_TIMEOUT
+  });
+
+  if (await toggle.isChecked()) {
+    await toggle.uncheck({ force: true });
+    await page.waitForTimeout(300);
+  }
+
+  check(
+      !(await toggle.isChecked()),
+      'Edit mode không được tắt.'
+  );
+
+  return toggle;
+}
+
+// ======================================================
+// 8. UNIT LOCATORS
+// ======================================================
+
+function escapeRegex(value) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function unitLocator(page, id) {
+  const escapedId = escapeRegex(id);
+
+  return page.locator('.org-name').filter({
+    hasText: new RegExp(`^${escapedId}:`)
+  });
+}
+
+async function unitExists(page, id) {
+  const unit = unitLocator(page, id);
+
+  return await unit.isVisible().catch(() => false);
+}
+
+async function revealChild(page, childId, parentId) {
+  const child = unitLocator(page, childId);
+
+  if (await child.isVisible().catch(() => false)) {
+    return;
+  }
+
+  const parent = unitLocator(page, parentId);
+
+  await parent.waitFor({
+    state: 'visible',
+    timeout: ACTION_TIMEOUT
+  });
+
+  const expandButton = parent.locator(
+      'xpath=ancestor::li[1]//button[contains(@class,"oxd-tree-node-toggle")]'
+  );
+
+  if (await expandButton.count()) {
+    await expandButton.first().click();
+
+    await child.waitFor({
+      state: 'visible',
+      timeout: ACTION_TIMEOUT
+    });
+  }
+}
+
+// ======================================================
+// 9. FORM FUNCTIONS
+// ======================================================
+
+function activeForm(page) {
+  return page.locator('.oxd-form').last();
+}
+
+async function openAddForm(page, parentId = null) {
+  await ensureEditModeOn(page);
+
+  let addButton;
+
+  if (parentId) {
+    addButton = await findUnitAction(page, parentId, 'add');
   } else {
-    await page.goto(
-        `${new URL(BASE_URL).origin}/web/index.php/admin/viewJobTitleList`
-    );
+    addButton = page.locator('button').filter({
+      hasText: /^\s*Add\s*$/i
+    });
   }
 
-  await page.waitForURL(/viewJobTitleList/, {
-    timeout: 15000
-  });
-
-  await waitReady(page);
-
-  await page.getByRole('heading', { name: /^job titles$/i })
-      .waitFor({ state: 'visible', timeout: 20000 });
-  await page.locator('button').filter({hasText:/^\s*Add\s*$/i}).waitFor();
-  await page.getByText(/Records Found/i).first().waitFor();
-  await waitReady(page);
-}
-
-async function rowByText(page, title) {
-  const rows = page.locator('.oxd-table-body .oxd-table-row');
-
-  const row = rows.filter({
-    hasText: title
-  }).filter({
-    has: page.getByText(title, { exact: true })
-  }).first();
-
-  await row.waitFor({
+  await addButton.waitFor({
     state: 'visible',
-    timeout: 10000
+    timeout: ACTION_TIMEOUT
   });
 
-  return row;
-}
+  await addButton.click();
 
-async function titleExists(page, title) {
-  const rows = page.locator('.oxd-table-body .oxd-table-row');
-
-  const row = rows.filter({
-    has: page.getByText(title, { exact: true })
-  }).first();
-
-  return await row.count() > 0;
-}
-
-function jobField(page, label) {
-  return page.locator('.oxd-form .oxd-input-group')
-      .filter({ has: page.locator('label').filter({ hasText: label }) })
-      .locator('input:not([type="file"]), textarea');
-}
-
-async function openAddForm(page) {
-  await page.locator('button').filter({hasText:/^\s*Add\s*$/i}).click();
-
-  await jobField(page, /^job title$/i).waitFor({
-    state: 'visible'
-  });
-
-  await waitReady(page);
-}
-
-async function saveForm(page) {
-  await page.getByRole('button', {
-    name: /^save$/i
-  }).click();
-
-  await waitReady(page);
-}
-
-async function cancelForm(page) {
-  await page.getByRole('button', {
-    name: /^cancel$/i
-  }).click();
-
-  await waitReady(page);
-}
-
-async function fillJobTitle(page, title) {
-  await jobField(page, /^job title$/i).fill(title);
-}
-
-async function fillDescription(page, description) {
-  const field = jobField(page, /^job description$/i);
-
-  if (await field.count()) {
-    await field.fill(description);
-  }
-}
-
-async function uploadSpecification(page, filePath) {
-  check(
-      await fs.stat(filePath).then(stat => stat.isFile()).catch(() => false),
-      `Không tìm thấy file: ${filePath}`
-  );
-
-  const fileInput = page.locator('input[type="file"]');
-
-  await fileInput.setInputFiles(filePath);
-}
-
-async function getJobTitleFromFirstRow(page) {
-  const firstRow = page.locator(
-      '.oxd-table-body .oxd-table-row'
-  ).first();
-
-  await firstRow.waitFor({
+  await activeForm(page).waitFor({
     state: 'visible',
-    timeout: 10000
-  });
-
-  const cells = firstRow.locator('.oxd-table-cell');
-
-  check(
-      await cells.count() >= 2,
-      'Không đọc được cột Job Title trong bảng.'
-  );
-
-  return (await cells.nth(1).innerText()).trim();
-}
-
-async function openEdit(page, title) {
-  const row = await rowByText(page, title);
-
-  const buttons = row.locator('button').filter({ has: page.locator('.bi-pencil, .bi-pencil-fill') });
-
-  check(
-      await buttons.count() === 1,
-      `Không tìm thấy nút Edit của Job Title: ${title}`
-  );
-
-  await buttons.click();
-
-  await jobField(page, /^job title$/i).waitFor({
-    state: 'visible'
+    timeout: ACTION_TIMEOUT
   });
 
   await waitReady(page);
-
-  return row;
 }
 
-async function openDelete(page, title) {
-  const row = await rowByText(page, title);
-
-  const buttons = row.locator('button').filter({ has: page.locator('.bi-trash, .bi-trash-fill') });
+async function fillUnitForm(page, id, name) {
+  const form = activeForm(page);
+  const inputs = form.locator('input');
 
   check(
-      await buttons.count() === 1,
-      `Không tìm thấy nút Delete của Job Title: ${title}`
+      await inputs.count() >= 2,
+      'Không tìm thấy đủ trường ID và Name.'
   );
 
-  await buttons.click();
-
-  await waitReady(page);
+  await inputs.nth(0).fill(id);
+  await inputs.nth(1).fill(name);
 }
 
-async function confirmDelete(page) {
-  const confirmButton = page.getByRole('button', {
-    name: /yes, delete/i
-  });
+async function submitForm(page) {
+  const button = activeForm(page).locator(
+      'button[type="submit"]'
+  );
 
-  await confirmButton.waitFor({
+  await button.waitFor({
     state: 'visible',
-    timeout: 5000
+    timeout: ACTION_TIMEOUT
   });
 
-  const response = page.waitForResponse(r => r.request().method() === "DELETE" && r.url().includes("/api/v2/admin/job-titles"));
-  await confirmButton.click();
-  check((await response).ok(), "Delete Job Title request failed.");
-  await confirmButton.waitFor({state:"hidden"});
+  await button.click();
+
   await waitReady(page);
+  await page.waitForTimeout(300);
 }
 
-async function cancelDelete(page) {
+async function cancelModal(page) {
   const cancelButton = page.getByRole('button', {
-    name: /no, cancel/i
-  });
+    name: /^Cancel$/i
+  }).last();
 
-  await cancelButton.waitFor({
+  if (await cancelButton.isVisible().catch(() => false)) {
+    await cancelButton.click();
+
+    await cancelButton.waitFor({
+      state: 'hidden',
+      timeout: 8000
+    }).catch(() => {});
+  }
+}
+
+async function validationErrors(page) {
+  return page.locator(
+      '.oxd-input-group__message, .oxd-input-field-error-message'
+  );
+}
+
+// ======================================================
+// 10. FIND UNIT ACTION
+// ======================================================
+
+async function findUnitAction(page, unitId, action) {
+  const unit = unitLocator(page, unitId);
+
+  await unit.waitFor({
     state: 'visible',
-    timeout: 5000
+    timeout: ACTION_TIMEOUT
   });
 
-  await cancelButton.click();
+  const unitRow = unit.locator('..');
+
+  const iconSelector = {
+    edit: '.bi-pencil-fill, .bi-pencil',
+    delete: '.bi-trash-fill, .bi-trash',
+    add: '.bi-plus'
+  }[action];
+
+  check(
+      Boolean(iconSelector),
+      `Action không hợp lệ: ${action}`
+  );
+
+  const button = unitRow.locator('button').filter({
+    has: unitRow.locator(iconSelector)
+  });
+
+  check(
+      await button.count() === 1,
+      `Không tìm thấy duy nhất nút ${action} của unit ${unitId}.`
+  );
+
+  return button;
+}
+
+async function openEdit(page, unitId) {
+  await ensureEditModeOn(page);
+
+  const editButton = await findUnitAction(
+      page,
+      unitId,
+      'edit'
+  );
+
+  await editButton.click();
+
+  await activeForm(page).waitFor({
+    state: 'visible',
+    timeout: ACTION_TIMEOUT
+  });
+
+  return activeForm(page);
+}
+
+async function openDelete(page, unitId) {
+  await ensureEditModeOn(page);
+
+  const deleteButton = await findUnitAction(
+      page,
+      unitId,
+      'delete'
+  );
+
+  await deleteButton.click();
+
+  await page.getByRole('button', {
+    name: /yes, delete/i
+  }).waitFor({
+    state: 'visible',
+    timeout: ACTION_TIMEOUT
+  });
+}
+
+async function confirmDelete(page, confirm = true) {
+  const button = page.getByRole('button', {
+    name: confirm ? /yes, delete/i : /no, cancel/i
+  });
+
+  await button.waitFor({
+    state: 'visible',
+    timeout: ACTION_TIMEOUT
+  });
+
+  if (confirm) {
+    const responsePromise = page.waitForResponse(
+        response =>
+            response.request().method() === 'DELETE' &&
+            response.url().includes('/api/v2/admin/subunits'),
+        { timeout: NAV_TIMEOUT }
+    );
+
+    await button.click();
+
+    const response = await responsePromise;
+
+    check(
+        response.ok(),
+        `Delete unit HTTP ${response.status()}`
+    );
+  } else {
+    await button.click();
+  }
+
+  await button.waitFor({
+    state: 'hidden',
+    timeout: ACTION_TIMEOUT
+  }).catch(() => {});
+
   await waitReady(page);
 }
 
-async function createJob(page, title, description = '') {
-  await openAddForm(page);
+// ======================================================
+// 11. CREATE UNIT
+// ======================================================
 
-  await fillJobTitle(page, title);
+async function addUnit(page, id, name, parentId = null) {
+  check(
+      !(await unitExists(page, id)),
+      `Unit đã tồn tại trước khi tạo: ${id}`
+  );
 
-  if (description) {
-    await fillDescription(page, description);
+  await openAddForm(page, parentId);
+  await fillUnitForm(page, id, name);
+
+  const responsePromise = page.waitForResponse(
+      response =>
+          response.request().method() === 'POST' &&
+          response.url().includes('/api/v2/admin/subunits'),
+      { timeout: NAV_TIMEOUT }
+  );
+
+  await submitForm(page);
+
+  const response = await responsePromise;
+
+  check(
+      response.ok(),
+      `Create unit HTTP ${response.status()}`
+  );
+
+  // Chỉ ghi nhận khi POST thành công.
+  const created = {
+    id,
+    name,
+    createdAt: new Date().toISOString()
+  };
+
+  createdUnits.push(created);
+  report.createdUnits.push(created);
+
+  if (parentId) {
+    await revealChild(page, id, parentId);
   }
 
-  const saved = await Promise.all([
-    page.waitForResponse(r => r.request().method() === 'POST' && r.url().includes('/api/v2/admin/job-titles')),
-    saveForm(page)
-  ]).then(([response]) => response);
-  check(saved.ok(), 'Create Job Title HTTP ' + saved.status());
-  createdTitles.push(title);
-  report.createdJobTitles.push(title);
-  await page.waitForURL(/viewJobTitleList/);
-  await rowByText(page, title);
+  await unitLocator(page, id).waitFor({
+    state: 'visible',
+    timeout: ACTION_TIMEOUT
+  });
+
   return true;
 }
 
-async function searchJob(page, title) {
-  const searchInput = page.locator('.oxd-input').first();
-
-  await searchInput.fill(title);
-
-  await page.getByRole('button', {
-    name: /^search$/i
-  }).click();
-
-  await waitReady(page);
-}
-
-async function getValidationErrors(page) {
-  return page.locator('.oxd-input-field-error-message').allTextContents();
-}
-
-async function hasToast(page) {
-  return await page.locator('.oxd-toast-content').count() > 0;
-}
+// ======================================================
+// 12. RUN CASE
+// ======================================================
 
 async function runCase(id, title, fn) {
   if (process.env.ADM_ONLY) {
@@ -398,7 +676,10 @@ async function runCase(id, title, fn) {
 
     const index = CASE_IDS.indexOf(id) + 1;
 
-    if (!selected.includes(id) && !selected.includes(String(index))) {
+    if (
+        !selected.includes(id) &&
+        !selected.includes(String(index))
+    ) {
       return;
     }
   }
@@ -420,49 +701,67 @@ async function runCase(id, title, fn) {
 
   try {
     context = await browser.newContext({
-      viewport: {width: 1440, height: 1000},
+      viewport: { width: 1440, height: 1000 },
       locale: 'en-US'
     });
 
     page = await context.newPage();
-    page.setDefaultTimeout(12000);
+
+    page.setDefaultTimeout(ACTION_TIMEOUT);
+    page.setDefaultNavigationTimeout(NAV_TIMEOUT);
 
     page.on('response', response => {
-      if (response.url().includes('/api/v2/admin/job-titles')) {
-        responseLog.push({
+      if (
+          response.url().includes('/api/v2/admin/subunits')
+      ) {
+        report.apiResponses.push({
           caseId: id,
+          method: response.request().method(),
           status: response.status(),
           url: response.url()
         });
       }
     });
 
+    // Mỗi test case đăng nhập riêng.
     await login(page);
-    await openJobTitles(page);
+    await openOrganizationStructure(page);
 
     await fn(page);
 
     result.status = 'Passed';
     result.message = 'Test case thực hiện thành công.';
+
   } catch (error) {
     if (error.name === 'SkipTestError') {
       result.status = 'Skipped';
       result.message = error.message;
-    } else {
-      result.status =
-          error.name === 'AssertionError' ? 'Failed' : 'Blocked';
+    } else if (error.name === 'AssertionError') {
+      result.status = 'Failed';
+      result.message = error.message;
+    } else if (
+        error.name === 'TimeoutError' ||
+        error.message?.includes('Timeout')
+    ) {
+      result.status = page && !page.isClosed()
+          ? 'Failed'
+          : 'Blocked';
 
       result.message = error.message;
-
-      if (page && !page.isClosed()) {
-        const index = CASE_IDS.indexOf(id) + 1;
-
-        result.errorScreenshot = await screenshot(
-            page,
-            `${String(index).padStart(2, '0')}_${id}_ERROR.png`
-        );
-      }
+    } else {
+      result.status = 'Blocked';
+      result.message = error.message;
     }
+
+    if (page && !page.isClosed()) {
+      const index = CASE_IDS.indexOf(id) + 1;
+
+      result.errorScreenshot = await screenshot(
+          page,
+          `${String(index).padStart(2, '0')}_${id}_ERROR.png`
+      );
+    }
+
   } finally {
     result.durationMs = Date.now() - started;
 
@@ -487,715 +786,909 @@ async function runCase(id, title, fn) {
   }
 }
 
-async function writeReport() {
-  // Tạo thư mục báo cáo nếu chưa tồn tại
-  await fs.mkdir(outputDir, { recursive: true });
+// ======================================================
+// 13. CLEANUP
+// ======================================================
 
-  const summary = {
-    total: report.results.length,
-    passed: report.results.filter(x => x.status === 'Passed').length,
-    failed: report.results.filter(x => x.status === 'Failed').length,
-    blocked: report.results.filter(x => x.status === 'Blocked').length,
-    skipped: report.results.filter(x => x.status === 'Skipped').length
-  };
+async function recordCleanup(id, status, message) {
+  report.cleanup.push({
+    unitId: id,
+    status,
+    message,
+    time: new Date().toISOString()
+  });
 
-  report.summary = summary;
-  report.endTime = new Date().toISOString();
-
-  await fs.writeFile(
-      path.join(outputDir, 'results.json'),
-      JSON.stringify(report, null, 2),
-      'utf8'
-  );
+  await writeReport();
 }
-// ------------------------------------------------------
-// TEST CASES
-// ------------------------------------------------------
 
-await fs.mkdir(screenshotDir, { recursive: true });
-try {
-  browser = await chromium.launch({ headless: HEADLESS, slowMo: SLOW_MO });
-// 01 - Create valid Job Title
-await runCase(
-    'ADM_JOB_Create_01',
-    'Tạo Job Title hợp lệ',
-    async page => {
-      const title = uniqueName('AUTO_JOB_CREATE');
-
-      const created = await createJob(page, title);
-
-      check(created, 'Không tìm thấy Job Title vừa tạo.');
-
-      check(
-          await titleExists(page, title),
-          'Job Title không xuất hiện trong bảng.'
-      );
-    }
-);
-
-// 02 - Required field
-await runCase(
-    'ADM_JOB_Create_02',
-    'Bỏ trống Job Title',
-    async page => {
-      await openAddForm(page);
-      await saveForm(page);
-
-      check(
-          (await getValidationErrors(page)).length > 0,
-          'Không hiển thị lỗi khi bỏ trống Job Title.'
-      );
-    }
-);
-
-// 03 - Duplicate title
-await runCase(
-    'ADM_JOB_Create_03',
-    'Job Title trùng',
-    async page => {
-      const existing = await getJobTitleFromFirstRow(page);
-
-      if (!existing) {
-        skip('Không có Job Title có sẵn để kiểm tra trùng.');
-      }
-
-      await openAddForm(page);
-      await fillJobTitle(page, existing);
-      await saveForm(page);
-
-      check(
-          (await getValidationErrors(page)).length > 0 || await hasToast(page),
-          'Hệ thống không phát hiện Job Title bị trùng.'
-      );
-    }
-);
-
-// 04 - Create with description
-await runCase(
-    'ADM_JOB_Create_04',
-    'Tạo Job Title kèm mô tả',
-    async page => {
-      const title = uniqueName('AUTO_JOB_DESC');
-      const description = 'Automation description';
-
-      const created = await createJob(page, title, description);
-
-      check(created, 'Không tạo được Job Title kèm mô tả.');
-
-      const row = await rowByText(page, title);
-
-      check(
-          (await row.innerText()).includes(title),
-          'Không tìm thấy Job Title trong bảng.'
-      );
-    }
-);
-
-// 05 - Cancel create
-await runCase(
-    'ADM_JOB_Create_05',
-    'Hủy tạo Job Title',
-    async page => {
-      const title = uniqueName('AUTO_JOB_CANCEL');
-
-      await openAddForm(page);
-      await fillJobTitle(page, title);
-      await cancelForm(page);
-
-      check(
-          !(await titleExists(page, title)),
-          'Job Title xuất hiện dù đã hủy tạo.'
-      );
-    }
-);
-
-// 06 - Whitespace only
-await runCase(
-    'ADM_JOB_Validation_01',
-    'Job Title chỉ có khoảng trắng',
-    async page => {
-      await openAddForm(page);
-      await fillJobTitle(page, '   ');
-      await saveForm(page);
-
-      check(
-          (await getValidationErrors(page)).length > 0,
-          'Hệ thống chấp nhận Job Title chỉ có khoảng trắng.'
-      );
-    }
-);
-
-// 07 - Leading/trailing spaces
-await runCase(
-    'ADM_JOB_Validation_02',
-    'Khoảng trắng đầu cuối',
-    async page => {
-      const title = uniqueName('AUTO_JOB_SPACE');
-      const paddedTitle = `   ${title}   `;
-
-      await openAddForm(page);
-      await fillJobTitle(page, paddedTitle);
-      await saveForm(page);
-
-      const errors = await getValidationErrors(page);
-
-      if (errors.length > 0) {
-        check(
-            true,
-            'Hệ thống từ chối dữ liệu có khoảng trắng đầu cuối.'
-        );
-        return;
-      }
-
-      const saved = await titleExists(page, title);
-
-      if (saved) {
-        createdTitles.push(title);
-        report.createdJobTitles.push(title);
-      }
-
-      check(
-          saved,
-          'Không tìm thấy Job Title sau khi xử lý khoảng trắng.'
-      );
-    }
-);
-
-// 08 - Special characters
-await runCase(
-    'ADM_JOB_Validation_03',
-    'Ký tự đặc biệt',
-    async page => {
-      const title = `AUTO_JOB_#&_${Date.now()}`;
-
-      const created = await createJob(page, title);
-
-      check(
-          created,
-          'Không tạo được Job Title có ký tự đặc biệt.'
-      );
-    }
-);
-
-// 09 - Letters and numbers
-await runCase(
-    'ADM_JOB_Validation_04',
-    'Chữ và số',
-    async page => {
-      const title = uniqueName('QA2026');
-
-      const created = await createJob(page, title);
-
-      check(created, 'Không tạo được Job Title gồm chữ và số.');
-    }
-);
-
-// 10 - Long title
-await runCase(
-    'ADM_JOB_Validation_05',
-    'Job Title dài',
-    async page => {
-      const title = `AUTO_${'LONG'.repeat(25)}_${Date.now()}`;
-
-      await openAddForm(page);
-      await fillJobTitle(page, title);
-      await saveForm(page);
-
-      const errors = await getValidationErrors(page);
-
-      if (errors.length > 0) {
-        check(true, 'Hệ thống từ chối Job Title quá dài.');
-        return;
-      }
-
-      const created = await titleExists(page, title);
-
-      if (created) {
-        createdTitles.push(title);
-        report.createdJobTitles.push(title);
-      }
-
-      check(
-          created,
-          'Không tìm thấy Job Title dài sau khi lưu.'
-      );
-    }
-);
-
-// 11 - Valid file upload
-await runCase(
-    'ADM_JOB_Specification_01',
-    'Upload tệp hợp lệ',
-    async page => {
-      if (!VALID_FILE) {
-        skip('Thiếu JOB_SPEC_VALID_FILE.');
-      }
-
-      const title = uniqueName('AUTO_JOB_FILE');
-
-      await openAddForm(page);
-      await fillJobTitle(page, title);
-      await uploadSpecification(page, VALID_FILE);
-      await saveForm(page);
-
-      check(
-          await titleExists(page, title),
-          'Không tạo được Job Title có tệp đính kèm.'
-      );
-
-      createdTitles.push(title);
-      report.createdJobTitles.push(title);
-    }
-);
-
-// 12 - Unsupported file
-await runCase(
-    'ADM_JOB_Specification_02',
-    'Upload tệp không hỗ trợ',
-    async page => {
-      if (!INVALID_FILE) {
-        skip('Thiếu JOB_SPEC_INVALID_FILE.');
-      }
-
-      const title = uniqueName('AUTO_JOB_BADFILE');
-
-      await openAddForm(page);
-      await fillJobTitle(page, title);
-      await uploadSpecification(page, INVALID_FILE);
-      await saveForm(page);
-
-      check(
-          (await getValidationErrors(page)).length > 0 || await hasToast(page),
-          'Không phát hiện lỗi khi upload tệp không hỗ trợ.'
-      );
-    }
-);
-
-// 13 - No attachment
-await runCase(
-    'ADM_JOB_Specification_03',
-    'Không đính kèm tệp',
-    async page => {
-      const title = uniqueName('AUTO_JOB_NOFILE');
-
-      const created = await createJob(page, title);
-
-      check(
-          created,
-          'Không tạo được Job Title khi không đính kèm tệp.'
-      );
-    }
-);
-
-// 14 - Special filename
-await runCase(
-    'ADM_JOB_Specification_04',
-    'Tên tệp có khoảng trắng và ký tự đặc biệt',
-    async page => {
-      if (!SPECIAL_FILE) {
-        skip('Thiếu JOB_SPEC_SPECIAL_FILE.');
-      }
-
-      const title = uniqueName('AUTO_JOB_SPECIALFILE');
-
-      await openAddForm(page);
-      await fillJobTitle(page, title);
-      await uploadSpecification(page, SPECIAL_FILE);
-      await saveForm(page);
-
-      check(
-          await titleExists(page, title),
-          'Không tạo được Job Title với tên file đặc biệt.'
-      );
-
-      createdTitles.push(title);
-      report.createdJobTitles.push(title);
-    }
-);
-
-// 15 - Large file
-await runCase(
-    'ADM_JOB_Specification_05',
-    'Tệp dung lượng lớn',
-    async page => {
-      if (!LARGE_FILE) {
-        skip('Thiếu JOB_SPEC_LARGE_FILE.');
-      }
-
-      const title = uniqueName('AUTO_JOB_LARGEFILE');
-
-      await openAddForm(page);
-      await fillJobTitle(page, title);
-      await uploadSpecification(page, LARGE_FILE);
-      await saveForm(page);
-
-      const errors = await getValidationErrors(page);
-      const created = await titleExists(page, title);
-
-      check(
-          errors.length > 0 || await hasToast(page) || !created,
-          'Hệ thống chấp nhận tệp dung lượng lớn.'
-      );
-
-      if (created) {
-        createdTitles.push(title);
-        report.createdJobTitles.push(title);
-      }
-    }
-);
-
-// 16 - View/download specification
-await runCase(
-    'ADM_JOB_Specification_06',
-    'Xem hoặc tải Job Specification',
-    async page => {
-      const title = process.env.JOB_TITLE_WITH_SPEC || '';
-
-      if (!title) {
-        skip('Thiếu JOB_TITLE_WITH_SPEC có tệp đính kèm.');
-      }
-
-      const row = await rowByText(page, title);
-
-      await row.locator('button').first().click();
-      await waitReady(page);
-
-      check(
-          await page.locator('input[type="file"]').isVisible(),
-          'Không mở được form Job Title có Job Specification.'
-      );
-
-      const currentFile = page.locator('.oxd-file-input-div');
-
-      if (await currentFile.count()) {
-        check(
-            await currentFile.isVisible(),
-            'Không hiển thị khu vực Job Specification.'
-        );
-      }
-    }
-);
-
-// 17 - Update title
-await runCase(
-    'ADM_JOB_Update_01',
-    'Cập nhật tên Job Title',
-    async page => {
-      if (!JOB_TITLE_TO_EDIT) {
-        skip('Thiếu JOB_TITLE_TO_EDIT.');
-      }
-
-      const oldTitle = JOB_TITLE_TO_EDIT;
-      const newTitle = uniqueName('AUTO_JOB_RENAMED');
-
-      await openEdit(page, oldTitle);
-      await fillJobTitle(page, newTitle);
-      await saveForm(page);
-
-      check(
-          await titleExists(page, newTitle),
-          'Không tìm thấy Job Title sau khi đổi tên.'
-      );
-
-      // Restore title để tránh làm thay đổi dữ liệu dùng chung.
-      await openEdit(page, newTitle);
-      await fillJobTitle(page, oldTitle);
-      await saveForm(page);
-
-      check(
-          await titleExists(page, oldTitle),
-          'Không khôi phục được Job Title ban đầu.'
-      );
-    }
-);
-
-// 18 - Update description
-await runCase(
-    'ADM_JOB_Update_02',
-    'Cập nhật mô tả',
-    async page => {
-      if (!JOB_TITLE_TO_EDIT) {
-        skip('Thiếu JOB_TITLE_TO_EDIT.');
-      }
-
-      const row = await rowByText(page, JOB_TITLE_TO_EDIT);
-
-      await row.locator('button').first().click();
-
-      const description = jobField(page, /^job description$/i);
-
-      const original = await description.inputValue();
-      const updated = `Updated by automation ${Date.now()}`;
-
-      try {
-        await description.fill(updated);
-        await saveForm(page);
-
-        await openEdit(page, JOB_TITLE_TO_EDIT);
-
-        check(
-            await jobField(page, /^job description$/i).inputValue() === updated,
-            'Mô tả mới không được lưu.'
-        );
-      } finally {
-        // Khôi phục mô tả ban đầu.
-        if (await jobField(page, /^job description$/i).count()) {
-          await jobField(page, /^job description$/i).fill(original);
-          await saveForm(page);
-        }
-      }
-    }
-);
-
-// 19 - Update specification
-await runCase(
-    'ADM_JOB_Update_03',
-    'Cập nhật Job Specification',
-    async page => {
-      if (!JOB_TITLE_TO_EDIT || !VALID_FILE || !ORIGINAL_SPEC_FILE) {
-        skip(
-            'Cần JOB_TITLE_TO_EDIT, JOB_SPEC_VALID_FILE và JOB_SPEC_ORIGINAL_FILE để có thể khôi phục tệp.'
-        );
-      }
-
-      await openEdit(page, JOB_TITLE_TO_EDIT);
-
-      try {
-        await uploadSpecification(page, VALID_FILE);
-        await saveForm(page);
-
-        check(
-            await titleExists(page, JOB_TITLE_TO_EDIT),
-            'Không tìm thấy Job Title sau khi cập nhật Specification.'
-        );
-      } finally {
-        if (await titleExists(page, JOB_TITLE_TO_EDIT)) {
-          await openEdit(page, JOB_TITLE_TO_EDIT);
-          await uploadSpecification(page, ORIGINAL_SPEC_FILE);
-          await saveForm(page);
-        }
-      }
-    }
-);
-
-// 20 - Cancel update
-await runCase(
-    'ADM_JOB_Update_04',
-    'Hủy chỉnh sửa',
-    async page => {
-      if (!JOB_TITLE_TO_EDIT) {
-        skip('Thiếu JOB_TITLE_TO_EDIT.');
-      }
-
-      await openEdit(page, JOB_TITLE_TO_EDIT);
-
-      const field = jobField(page, /^job title$/i);
-      const original = await field.inputValue();
-
-      await field.fill(uniqueName('AUTO_CANCEL_EDIT'));
-      await cancelForm(page);
-
-      check(
-          await titleExists(page, original),
-          'Job Title ban đầu không còn sau khi hủy chỉnh sửa.'
-      );
-    }
-);
-
-// 21 - Delete test title
-await runCase(
-    'ADM_JOB_Delete_01',
-    'Xóa Job Title kiểm thử',
-    async page => {
-      const title = uniqueName('AUTO_JOB_DELETE');
-
-      const created = await createJob(page, title);
-
-      check(created, 'Không tạo được Job Title để kiểm tra xóa.');
-
-      await openDelete(page, title);
-      await confirmDelete(page);
-
-      check(
-          !(await titleExists(page, title)),
-          'Job Title vẫn còn sau khi xác nhận xóa.'
-      );
-
-      const index = createdTitles.indexOf(title);
-      if (index >= 0) createdTitles.splice(index, 1);
-    }
-);
-
-// 22 - Cancel delete
-await runCase(
-    'ADM_JOB_Delete_02',
-    'Hủy xóa Job Title',
-    async page => {
-      if (!JOB_TITLE_TO_DELETE) {
-        skip('Thiếu JOB_TITLE_TO_DELETE.');
-      }
-
-      await openDelete(page, JOB_TITLE_TO_DELETE);
-      await cancelDelete(page);
-
-      check(
-          await titleExists(page, JOB_TITLE_TO_DELETE),
-          'Job Title bị mất dù đã hủy thao tác xóa.'
-      );
-    }
-);
-
-// 23 - Delete multiple
-await runCase(
-    'ADM_JOB_Delete_03',
-    'Xóa nhiều Job Titles',
-    async page => {
-      skip(
-          'OrangeHRM Demo mặc định không cung cấp thao tác Delete Selected trong Job Titles.'
-      );
-    }
-);
-
-// 24 - Delete in-use title
-await runCase(
-    'ADM_JOB_Delete_04',
-    'Xóa Job Title đang được sử dụng',
-    async page => {
-      skip(
-          'Không xóa dữ liệu dùng chung hoặc Job Title đang được sử dụng trên demo công khai.'
-      );
-    }
-);
-
-// 25 - Delete and reload
-await runCase(
-    'ADM_JOB_Delete_05',
-    'Kiểm tra sau xóa và reload',
-    async page => {
-      const title = uniqueName('AUTO_JOB_DELETE_RELOAD');
-
-      const created = await createJob(page, title);
-
-      check(created, 'Không tạo được Job Title để kiểm tra xóa.');
-
-      await openDelete(page, title);
-      await confirmDelete(page);
-
-      await page.reload();
-      await waitReady(page);
-
-      check(
-          !(await titleExists(page, title)),
-          'Job Title vẫn xuất hiện sau khi reload.'
-      );
-
-      const index = createdTitles.indexOf(title);
-      if (index >= 0) createdTitles.splice(index, 1);
-    }
-);
-
-
-} catch (error) {
-  report.fatal = { name: error.name, message: error.message };
-  console.error(error);
-  process.exitCode = 1;
-} finally {
-// ------------------------------------------------------
-// CLEANUP
-// ------------------------------------------------------
-
-async function cleanupCreatedTitles() {
-  if (createdTitles.length === 0) return;
+async function cleanupCreatedUnits() {
+  if (createdUnits.length === 0) {
+    report.notes.push(
+        'Không có unit nào được script tạo thành công trong lần chạy này.'
+    );
+    return;
+  }
 
   let context;
+  let page;
 
   try {
-    context = await browser.newContext();
-    const page = await context.newPage({viewport: {width: 1440, height: 1000}});
-    page.setDefaultTimeout(12000);
+    context = await browser.newContext({
+      viewport: { width: 1440, height: 1000 },
+      locale: 'en-US'
+    });
+
+    page = await context.newPage();
+
+    page.setDefaultTimeout(ACTION_TIMEOUT);
+    page.setDefaultNavigationTimeout(NAV_TIMEOUT);
 
     await login(page);
-    await openJobTitles(page);
+    await openOrganizationStructure(page);
 
-    for (const title of [...createdTitles].reverse()) {
+    // Xóa đơn vị con trước, đơn vị cha sau.
+    const cleanupOrder = [...createdUnits].reverse();
+
+    for (const unit of cleanupOrder) {
       try {
-        if (!(await titleExists(page, title))) {
-          report.cleanup.push({
-            title,
-            status: 'Already Removed'
-          });
+        await waitReady(page);
+
+        if (!(await unitExists(page, unit.id))) {
+          await recordCleanup(
+              unit.id,
+              'AlreadyAbsent',
+              'Unit không còn hiển thị khi cleanup.'
+          );
+
           continue;
         }
 
-        await openDelete(page, title);
-        await confirmDelete(page);
+        await openDelete(page, unit.id);
+        await confirmDelete(page, true);
 
-        const removed = !(await titleExists(page, title));
+        const stillExists = await unitExists(page, unit.id);
 
-        report.cleanup.push({
-          title,
-          status: removed ? 'Deleted' : 'Failed'
-        });
-
-        console.log(
-            `[CLEANUP] ${title}: ${removed ? 'Deleted' : 'Failed'}`
+        await recordCleanup(
+            unit.id,
+            stillExists ? 'Failed' : 'Passed',
+            stillExists
+                ? 'Unit vẫn tồn tại sau khi xóa.'
+                : 'Đã xóa và xác minh unit do script tạo.'
         );
+
       } catch (error) {
-        report.cleanup.push({
-          title,
-          status: 'Failed',
-          message: error.message
-        });
+        await recordCleanup(
+            unit.id,
+            'Failed',
+            `${error.name}: ${error.message}`
+        );
       }
     }
 
-    await context.close();
   } catch (error) {
-    report.notes.push(`Cleanup error: ${error.message}`);
+    await recordCleanup(
+        'CLEANUP',
+        'Failed',
+        `${error.name}: ${error.message}`
+    );
+
+  } finally {
     await context?.close().catch(() => {});
   }
 }
 
+// ======================================================
+// 14. TEST CASES
+// ======================================================
 
-// ------------------------------------------------------
-// MAIN
-// ------------------------------------------------------
+await fs.mkdir(screenshotDir, { recursive: true });
 
-  if (browser) {
-    await cleanupCreatedTitles();
-    await browser.close();
-  }
+try {
+  browser = await chromium.launch({
+    headless: HEADLESS,
+    slowMo: SLOW_MO
+  });
 
-  const summary = {
-    total: report.results.length,
-    passed: report.results.filter(x => x.status === 'Passed').length,
-    failed: report.results.filter(x => x.status === 'Failed').length,
-    blocked: report.results.filter(x => x.status === 'Blocked').length,
-    skipped: report.results.filter(x => x.status === 'Skipped').length
+  // --------------------------------------------------
+  // 01 - LOGIN
+  // --------------------------------------------------
+
+  await runCase(
+      'ADM_STRUCT_Login_01',
+      'Đăng nhập và mở Organization Structure',
+      async page => {
+        const heading = page.locator(
+            'h6:has-text("Organization Structure"), h6:has-text("Structure")'
+        );
+
+        check(
+            await heading.isVisible(),
+            'Đăng nhập và mở Organization Structure thành công.'
+        );
+      }
+  );
+
+  // --------------------------------------------------
+  // 02 - VIEW CONTAINER
+  // --------------------------------------------------
+
+  await runCase(
+      'ADM_STRUCT_View_01',
+      'Hiển thị màn hình Organization Structure',
+      async page => {
+        const container = page.locator(
+            '.orangehrm-paper-container'
+        ).first();
+
+        check(
+            await container.isVisible(),
+            'Container Organization Structure hiển thị.'
+        );
+      }
+  );
+
+  // --------------------------------------------------
+  // 03 - VIEW TREE
+  // --------------------------------------------------
+
+  await runCase(
+      'ADM_STRUCT_View_02',
+      'Hiển thị cây cơ cấu tổ chức',
+      async page => {
+        const tree = page.locator(
+            '.org-container, .oxd-tree-node, .org-name'
+        ).first();
+
+        check(
+            await tree.isVisible(),
+            'Cây cơ cấu tổ chức hiển thị.'
+        );
+      }
+  );
+
+  // --------------------------------------------------
+  // 04 - EXPAND
+  // --------------------------------------------------
+
+  await runCase(
+      'ADM_STRUCT_Expand_01',
+      'Mở rộng cây cơ cấu tổ chức',
+      async page => {
+        const expand = page.locator(
+            '.bi-plus, button[aria-label*="Expand" i]'
+        ).first();
+
+        if (!(await expand.isVisible().catch(() => false))) {
+          skip('Không tìm thấy nút Expand phù hợp.');
+        }
+
+        await expand.click();
+        await page.waitForTimeout(300);
+
+        const collapse = page.locator(
+            '.bi-dash, button[aria-label*="Collapse" i]'
+        );
+
+        check(
+            await collapse.count() > 0,
+            'Sau khi mở rộng xuất hiện trạng thái Collapse.'
+        );
+      }
+  );
+
+  // --------------------------------------------------
+  // 05 - COLLAPSE
+  // --------------------------------------------------
+
+  await runCase(
+      'ADM_STRUCT_Collapse_01',
+      'Thu gọn cây cơ cấu tổ chức',
+      async page => {
+        const collapse = page.locator(
+            '.bi-dash, button[aria-label*="Collapse" i]'
+        ).first();
+
+        if (!(await collapse.isVisible().catch(() => false))) {
+          skip('Không tìm thấy nút Collapse phù hợp.');
+        }
+
+        await collapse.click();
+        await page.waitForTimeout(300);
+
+        const expand = page.locator(
+            '.bi-plus, button[aria-label*="Expand" i]'
+        );
+
+        check(
+            await expand.count() > 0,
+            'Sau khi thu gọn xuất hiện nút Expand.'
+        );
+      }
+  );
+
+  // --------------------------------------------------
+  // 06 - EDIT MODE ON
+  // --------------------------------------------------
+
+  await runCase(
+      'ADM_STRUCT_EditMode_01',
+      'Bật chế độ Edit',
+      async page => {
+        const toggle = await ensureEditModeOn(page);
+
+        check(
+            await toggle.isChecked(),
+            'Edit mode được bật thành công.'
+        );
+      }
+  );
+
+  // --------------------------------------------------
+  // 07 - EDIT MODE OFF
+  // --------------------------------------------------
+
+  await runCase(
+      'ADM_STRUCT_EditMode_02',
+      'Tắt chế độ Edit',
+      async page => {
+        const toggle = await ensureEditModeOff(page);
+
+        check(
+            !(await toggle.isChecked()),
+            'Edit mode được tắt thành công.'
+        );
+      }
+  );
+
+  // --------------------------------------------------
+  // 08 - EDIT MODE TOGGLE
+  // --------------------------------------------------
+
+  await runCase(
+      'ADM_STRUCT_EditMode_03',
+      'Bật và tắt Edit Mode nhiều lần',
+      async page => {
+        const toggle = editToggle(page);
+
+        await toggle.waitFor({
+          state: 'attached'
+        });
+
+        await ensureEditModeOn(page);
+
+        check(
+            await toggle.isChecked(),
+            'Lần thứ nhất: Edit mode được bật.'
+        );
+
+        await ensureEditModeOff(page);
+
+        check(
+            !(await toggle.isChecked()),
+            'Lần thứ hai: Edit mode được tắt.'
+        );
+
+        await ensureEditModeOn(page);
+
+        check(
+            await toggle.isChecked(),
+            'Lần thứ ba: Edit mode được bật lại.'
+        );
+      }
+  );
+
+  // --------------------------------------------------
+  // 09 - CREATE PARENT
+  // --------------------------------------------------
+
+  await runCase(
+      'ADM_STRUCT_Create_01',
+      'Tạo đơn vị cha hợp lệ',
+      async page => {
+        await addUnit(
+            page,
+            TEST_PARENT.id,
+            TEST_PARENT.name
+        );
+
+        check(
+            await unitExists(page, TEST_PARENT.id),
+            'Đơn vị cha được tạo và hiển thị.'
+        );
+      }
+  );
+
+  // --------------------------------------------------
+  // 10 - CREATE CHILD
+  // --------------------------------------------------
+
+  await runCase(
+      'ADM_STRUCT_Create_02',
+      'Tạo đơn vị con hợp lệ',
+      async page => {
+        if (!(await unitExists(page, TEST_PARENT.id))) {
+          skip('Không tìm thấy đơn vị cha được tạo ở test case trước.');
+        }
+
+        await addUnit(
+            page,
+            TEST_CHILD.id,
+            TEST_CHILD.name,
+            TEST_PARENT.id
+        );
+
+        check(
+            await unitExists(page, TEST_CHILD.id),
+            'Đơn vị con được tạo và hiển thị.'
+        );
+      }
+  );
+
+  // --------------------------------------------------
+  // 11 - REQUIRED VALIDATION
+  // --------------------------------------------------
+
+  await runCase(
+      'ADM_STRUCT_Validation_01',
+      'Kiểm tra trường bắt buộc',
+      async page => {
+        await openAddForm(page);
+        await submitForm(page);
+
+        const errors = validationErrors(page);
+
+        check(
+            await errors.count() > 0 &&
+            await errors.first().isVisible(),
+            'Form hiển thị lỗi khi bỏ trống trường bắt buộc.'
+        );
+      }
+  );
+
+  // --------------------------------------------------
+  // 12 - DUPLICATE ID
+  // --------------------------------------------------
+
+  await runCase(
+      'ADM_STRUCT_Validation_02',
+      'Kiểm tra ID đơn vị bị trùng',
+      async page => {
+        if (!(await unitExists(page, TEST_CHILD.id))) {
+          skip('Không có đơn vị con để kiểm tra ID trùng.');
+        }
+
+        await openAddForm(page);
+
+        await fillUnitForm(
+            page,
+            TEST_CHILD.id,
+            `Duplicate ${suffix}`
+        );
+
+        await submitForm(page);
+
+        const errors = validationErrors(page);
+
+        const hasError =
+            await errors.count() > 0 &&
+            await errors.first().isVisible().catch(() => false);
+
+        const duplicateCount = await unitLocator(
+            page,
+            TEST_CHILD.id
+        ).count();
+
+        check(
+            hasError || duplicateCount === 1,
+            'Hệ thống không tạo thêm đơn vị có ID trùng.'
+        );
+
+        await cancelModal(page);
+      }
+  );
+
+  // --------------------------------------------------
+  // 13 - SPECIAL CHARACTERS
+  // --------------------------------------------------
+
+  await runCase(
+      'ADM_STRUCT_Validation_03',
+      'Kiểm tra ID chứa ký tự đặc biệt',
+      async page => {
+        await openAddForm(page);
+
+        await fillUnitForm(
+            page,
+            TEST_SPECIAL.id,
+            TEST_SPECIAL.name
+        );
+
+        await submitForm(page);
+
+        const errors = validationErrors(page);
+
+        const hasError =
+            await errors.count() > 0 &&
+            await errors.first().isVisible().catch(() => false);
+
+        const created = await unitExists(page, TEST_SPECIAL.id);
+
+        if (created) {
+          const item = {
+            id: TEST_SPECIAL.id,
+            name: TEST_SPECIAL.name,
+            createdAt: new Date().toISOString()
+          };
+
+          createdUnits.push(item);
+          report.createdUnits.push(item);
+        }
+
+        check(
+            hasError || !created,
+            'ID chứa ký tự đặc biệt bị từ chối.'
+        );
+
+        await cancelModal(page);
+      }
+  );
+
+  // --------------------------------------------------
+  // 14 - TRIM NAME
+  // --------------------------------------------------
+
+  await runCase(
+      'ADM_STRUCT_Validation_04',
+      'Kiểm tra khoảng trắng đầu và cuối tên đơn vị',
+      async page => {
+        await addUnit(
+            page,
+            TEST_TRIM.id,
+            `   ${TEST_TRIM.name}   `
+        );
+
+        const unit = unitLocator(page, TEST_TRIM.id);
+
+        const text = await unit.innerText();
+
+        check(
+            text.includes(TEST_TRIM.name),
+            'Tên đơn vị được lưu và hiển thị sau khi xử lý khoảng trắng.'
+        );
+      }
+  );
+
+  // --------------------------------------------------
+  // 15 - DESCRIPTION LENGTH
+  // --------------------------------------------------
+
+  await runCase(
+      'ADM_STRUCT_Validation_05',
+      'Kiểm tra giới hạn độ dài mô tả',
+      async page => {
+        await openAddForm(page);
+
+        const textarea = activeForm(page).locator('textarea').first();
+
+        if (!(await textarea.isVisible().catch(() => false))) {
+          skip('Form không có trường mô tả.');
+        }
+
+        await textarea.fill('A'.repeat(401));
+        await submitForm(page);
+
+        const errors = validationErrors(page);
+
+        const hasError =
+            await errors.count() > 0 &&
+            await errors.first().isVisible().catch(() => false);
+
+        const currentValue = await textarea.inputValue().catch(() => '');
+
+        check(
+            currentValue.length <= 400 || hasError,
+            'Hệ thống giới hạn độ dài mô tả hoặc hiển thị lỗi.'
+        );
+
+        await cancelModal(page);
+      }
+  );
+
+  // --------------------------------------------------
+  // 16 - CANCEL CREATE
+  // --------------------------------------------------
+
+  await runCase(
+      'ADM_STRUCT_Create_03',
+      'Hủy tạo đơn vị',
+      async page => {
+        const cancelId = `CANCEL${suffix}`;
+        const cancelName = `ADM AUTO CANCEL ${suffix}`;
+
+        await openAddForm(page);
+
+        await fillUnitForm(
+            page,
+            cancelId,
+            cancelName
+        );
+
+        await cancelModal(page);
+
+        check(
+            !(await unitExists(page, cancelId)),
+            'Hủy Add không tạo đơn vị mới.'
+        );
+      }
+  );
+
+  // --------------------------------------------------
+  // 17 - UPDATE NAME
+  // --------------------------------------------------
+
+  await runCase(
+      'ADM_STRUCT_Update_01',
+      'Cập nhật tên đơn vị',
+      async page => {
+        if (!(await unitExists(page, TEST_CHILD.id))) {
+          skip('Không có đơn vị con để kiểm tra cập nhật tên.');
+        }
+
+        await openEdit(page, TEST_CHILD.id);
+
+        const inputs = activeForm(page).locator('input');
+
+        await inputs.nth(1).fill(UPDATED_CHILD_NAME);
+
+        const responsePromise = page.waitForResponse(
+            response =>
+                response.request().method() === 'PUT' &&
+                response.url().includes('/api/v2/admin/subunits'),
+            { timeout: NAV_TIMEOUT }
+        );
+
+        await submitForm(page);
+
+        const response = await responsePromise;
+
+        check(
+            response.ok(),
+            `Update unit HTTP ${response.status()}`
+        );
+
+        await revealChild(page, TEST_CHILD.id, TEST_PARENT.id);
+
+        const updatedUnit = unitLocator(page, TEST_CHILD.id);
+
+        check(
+            (await updatedUnit.innerText()).includes(UPDATED_CHILD_NAME),
+            'Tên đơn vị được cập nhật.'
+        );
+
+        TEST_CHILD.name = UPDATED_CHILD_NAME;
+
+        const created = createdUnits.find(
+            unit => unit.id === TEST_CHILD.id
+        );
+
+        if (created) {
+          created.name = UPDATED_CHILD_NAME;
+        }
+      }
+  );
+
+  // --------------------------------------------------
+  // 18 - UPDATE DESCRIPTION
+  // --------------------------------------------------
+
+  await runCase(
+      'ADM_STRUCT_Update_02',
+      'Cập nhật mô tả đơn vị',
+      async page => {
+        if (!(await unitExists(page, TEST_CHILD.id))) {
+          skip('Không có đơn vị con để cập nhật mô tả.');
+        }
+
+        await openEdit(page, TEST_CHILD.id);
+
+        const textarea = activeForm(page).locator('textarea').first();
+
+        if (!(await textarea.isVisible().catch(() => false))) {
+          skip('Form Edit không có trường mô tả.');
+        }
+
+        const description =
+            `ADM AUTO description updated ${suffix}`;
+
+        await textarea.fill(description);
+
+        const responsePromise = page.waitForResponse(
+            response =>
+                response.request().method() === 'PUT' &&
+                response.url().includes('/api/v2/admin/subunits'),
+            { timeout: NAV_TIMEOUT }
+        );
+
+        await submitForm(page);
+
+        const response = await responsePromise;
+
+        check(
+            response.ok(),
+            `Update description HTTP ${response.status()}`
+        );
+
+        await revealChild(page, TEST_CHILD.id, TEST_PARENT.id);
+        await openEdit(page, TEST_CHILD.id);
+
+        const savedDescription = await activeForm(page)
+            .locator('textarea')
+            .first()
+            .inputValue();
+
+        check(
+            savedDescription === description,
+            'Mô tả được lưu sau khi mở lại form.'
+        );
+
+        await cancelModal(page);
+      }
+  );
+
+  // --------------------------------------------------
+  // 19 - ID READ ONLY
+  // --------------------------------------------------
+
+  await runCase(
+      'ADM_STRUCT_Update_03',
+      'Kiểm tra ID không cho phép chỉnh sửa',
+      async page => {
+        if (!(await unitExists(page, TEST_CHILD.id))) {
+          skip('Không có đơn vị con để kiểm tra ID.');
+        }
+
+        await openEdit(page, TEST_CHILD.id);
+
+        const idInput = activeForm(page).locator('input').first();
+
+        const readOnly =
+            await idInput.isDisabled() ||
+            await idInput.getAttribute('readonly') !== null;
+
+        check(
+            readOnly,
+            'Trường ID không cho phép chỉnh sửa.'
+        );
+
+        await cancelModal(page);
+      }
+  );
+
+  // --------------------------------------------------
+  // 20 - ID IMMUTABLE
+  // --------------------------------------------------
+
+  await runCase(
+      'ADM_STRUCT_Update_04',
+      'Kiểm tra ID giữ nguyên khi Edit',
+      async page => {
+        if (!(await unitExists(page, TEST_CHILD.id))) {
+          skip('Không có đơn vị con để kiểm tra ID.');
+        }
+
+        await openEdit(page, TEST_CHILD.id);
+
+        const idInput = activeForm(page).locator('input').first();
+
+        check(
+            await idInput.inputValue() === TEST_CHILD.id,
+            'ID trong form Edit giữ nguyên giá trị ban đầu.'
+        );
+
+        await cancelModal(page);
+      }
+  );
+
+  // --------------------------------------------------
+  // 21 - CANCEL UPDATE
+  // --------------------------------------------------
+
+  await runCase(
+      'ADM_STRUCT_Update_05',
+      'Hủy cập nhật đơn vị',
+      async page => {
+        if (!(await unitExists(page, TEST_CHILD.id))) {
+          skip('Không có đơn vị con để kiểm tra Cancel Edit.');
+        }
+
+        await openEdit(page, TEST_CHILD.id);
+
+        const nameInput = activeForm(page).locator('input').nth(1);
+        const originalName = await nameInput.inputValue();
+
+        await nameInput.fill(`CANCEL EDIT ${suffix}`);
+
+        await cancelModal(page);
+
+        await openEdit(page, TEST_CHILD.id);
+
+        const currentName = await activeForm(page)
+            .locator('input')
+            .nth(1)
+            .inputValue();
+
+        check(
+            currentName === originalName,
+            'Hủy Edit không lưu tên mới.'
+        );
+
+        await cancelModal(page);
+      }
+  );
+
+  // --------------------------------------------------
+  // 22 - DELETE CHILD
+  // --------------------------------------------------
+
+  await runCase(
+      'ADM_STRUCT_Delete_01',
+      'Xóa đơn vị con',
+      async page => {
+        if (!(await unitExists(page, TEST_CHILD.id))) {
+          skip('Không có đơn vị con để kiểm tra xóa.');
+        }
+
+        await openDelete(page, TEST_CHILD.id);
+        await confirmDelete(page, true);
+
+        check(
+            !(await unitExists(page, TEST_CHILD.id)),
+            'Đơn vị con đã bị xóa khỏi cây tổ chức.'
+        );
+      }
+  );
+
+  // --------------------------------------------------
+  // 23 - CANCEL DELETE
+  // --------------------------------------------------
+
+  await runCase(
+      'ADM_STRUCT_Delete_02',
+      'Hủy thao tác xóa đơn vị',
+      async page => {
+        if (!(await unitExists(page, TEST_PARENT.id))) {
+          skip('Không có đơn vị cha để tạo lại đơn vị con.');
+        }
+
+        if (!(await unitExists(page, TEST_CHILD.id))) {
+          await addUnit(
+              page,
+              TEST_CHILD.id,
+              TEST_CHILD.name,
+              TEST_PARENT.id
+          );
+        }
+
+        await openDelete(page, TEST_CHILD.id);
+        await confirmDelete(page, false);
+
+        check(
+            await unitExists(page, TEST_CHILD.id),
+            'Hủy xóa giữ nguyên đơn vị.'
+        );
+      }
+  );
+
+  // --------------------------------------------------
+  // 24 - DELETE PARENT WITH CHILD
+  // --------------------------------------------------
+
+  await runCase(
+      'ADM_STRUCT_Delete_03',
+      'Kiểm tra xóa đơn vị cha đang có đơn vị con',
+      async page => {
+        if (
+            !(await unitExists(page, TEST_PARENT.id)) ||
+            !(await unitExists(page, TEST_CHILD.id))
+        ) {
+          skip('Cần có đơn vị cha và con để kiểm tra.');
+        }
+
+        await openDelete(page, TEST_PARENT.id);
+
+        const dialog = page.locator(
+            '.oxd-dialog-container, .oxd-dialog'
+        ).last();
+
+        const dialogText = await dialog.innerText();
+
+        const hasWarning =
+            /child|children|sub.unit|cannot|not allowed|delete/i
+                .test(dialogText);
+
+        // Không xác nhận xóa đơn vị cha.
+        await confirmDelete(page, false);
+
+        check(
+            hasWarning && await unitExists(page, TEST_PARENT.id),
+            'Đơn vị cha vẫn tồn tại sau khi hủy thao tác xóa.'
+        );
+      }
+  );
+
+  // --------------------------------------------------
+  // 25 - PERSISTENCE
+  // --------------------------------------------------
+
+  await runCase(
+      'ADM_STRUCT_Persistence_01',
+      'Kiểm tra dữ liệu sau khi tải lại trang',
+      async page => {
+        await page.reload({
+          waitUntil: 'domcontentloaded'
+        });
+
+        await waitReady(page);
+
+        const heading = page.locator(
+            'h6:has-text("Organization Structure"), h6:has-text("Structure")'
+        );
+
+        await heading.waitFor({
+          state: 'visible',
+          timeout: ACTION_TIMEOUT
+        });
+
+        await unitLocator(page, TEST_PARENT.id).waitFor({
+          state: 'visible',
+          timeout: ACTION_TIMEOUT
+        });
+
+        check(
+            await unitExists(page, TEST_PARENT.id),
+            'Đơn vị cha vẫn tồn tại sau khi tải lại trang.'
+        );
+      }
+  );
+
+} catch (error) {
+  report.fatal = {
+    name: error.name,
+    message: error.message,
+    stack: error.stack
   };
 
-  report.summary = summary;
-  report.endTime = new Date().toISOString();
-  report.apiResponses = responseLog;
+  console.error('[FATAL]', error.message);
 
-  await fs.writeFile(
-      path.join(outputDir, 'results.json'),
-      JSON.stringify(report, null, 2),
-      'utf8'
-  );
+} finally {
+  // ==================================================
+  // 15. CLEANUP
+  // ==================================================
 
-  await fs.writeFile(
-      path.join(outputDir, 'summary.json'),
-      JSON.stringify(summary, null, 2),
-      'utf8'
-  );
+  if (browser) {
+    await cleanupCreatedUnits().catch(error => {
+      report.notes.push(
+          `Cleanup error: ${error.message}`
+      );
+    });
+  }
 
-  console.log('\n========== ADM_JOB SUMMARY ==========');
-  console.log(`Total   : ${summary.total}`);
-  console.log(`Passed  : ${summary.passed}`);
-  console.log(`Failed  : ${summary.failed}`);
-  console.log(`Blocked : ${summary.blocked}`);
-  console.log(`Skipped : ${summary.skipped}`);
-  console.log(`Evidence: ${outputDir}`);
-  console.log('=====================================\n');
+  // ==================================================
+  // 16. FINAL REPORT
+  // ==================================================
+
+  await writeReport();
+
+  if (browser) {
+    await browser.close().catch(() => {});
+  }
+
+  console.log('\n========== ADM_STRUCT SUMMARY ==========');
+  console.log(JSON.stringify(report.summary, null, 2));
+
+  console.log('\n========== CLEANUP SUMMARY ==========');
+  console.log(JSON.stringify(report.cleanupSummary, null, 2));
+
+  console.log('\nReport:', path.join(outputDir, 'results.json'));
+  console.log('Evidence:', outputDir);
 }

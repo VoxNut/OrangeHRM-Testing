@@ -1,0 +1,20 @@
+HTTP: 200
+URL: https://opensource-demo.orangehrmlive.com/web/index.php/auth/login
+TITLE: OrangeHRM
+
+BODY:
+
+
+BROWSER ERRORS:
+Không ghi nhận lỗi JavaScript/Console
+
+FAILED REQUESTS:
+Không ghi nhận request thất bại
+
+NAVIGATION ERROR:
+None
+
+USERNAME WAIT ERROR:
+locator.waitFor: Timeout 45000ms exceeded.
+Call log:
+[2m  - waiting for locator('input[name="username"], input[placeholder="Username"]').first() to be visible[22m

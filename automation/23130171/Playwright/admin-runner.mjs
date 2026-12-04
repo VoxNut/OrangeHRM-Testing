@@ -37,9 +37,9 @@ function execute(name, stage, only) {
   const report = fs.existsSync(reportFile) ? read(reportFile) : {};
   const cases = report.results || [];
   const error = report.fatal?.message || child.error?.message ||
-    (child.status !== 0 ? 'Child exited with ' + child.status : cases.length === 0 ? 'No cases reported' : null);
+      (child.status !== 0 ? 'Child exited with ' + child.status : cases.length === 0 ? 'No cases reported' : null);
   const cleanupFailed = (report.cleanup || []).some(item => item.status === 'Failed') ||
-    (report.notes || []).some(note => note.startsWith('Cleanup error:'));
+      (report.notes || []).some(note => note.startsWith('Cleanup error:'));
   return {module:name, exitCode:child.status, total:cases.length, counts:report.summary || {},
     cases, error, cleanupFailed, reportFile:fs.existsSync(reportFile) ? reportFile : null, logFile};
 }
@@ -50,8 +50,8 @@ for (const name of selected) {
   if (phase !== 'retest') initial[name] = execute(name, 'initial', legacy ? '1,2,3' : process.env.ADM_ONLY);
   if (phase === 'initial' || legacy) continue;
   const previous = initial[name] || fs.readdirSync(reportRoot).filter(n => n.startsWith('run-')).sort().reverse()
-    .map(n => path.join(reportRoot, n, 'initial', 'summary.json'))
-    .filter(file => fs.existsSync(file)).map(file => read(file)[name]).find(Boolean);
+      .map(n => path.join(reportRoot, n, 'initial', 'summary.json'))
+      .filter(file => fs.existsSync(file)).map(file => read(file)[name]).find(Boolean);
   if (!previous) {
     retest[name] = {module:name, error:'No initial report', total:0, counts:{}, cases:[]};
     continue;

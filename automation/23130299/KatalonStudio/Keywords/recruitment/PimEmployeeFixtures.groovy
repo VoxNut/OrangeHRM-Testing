@@ -86,21 +86,29 @@ class PimEmployeeFixtures {
         Fault failure=null
         WebDriver transport=runner.driver()
         try {
-            response=ApiReadTransport.request(transport,'/api/v2/pim/employees',params)
+            response=ApiReadTransport.request(transport,'/api/v2/pim/employees',params,true,operationId)
             response.operationId=operationId
             return response
         } catch(Fault error) {failure=error;throw error}
         finally {
-            diagnostic([operationId:operationId,kind:'PIM_GET',currentUrl:RecruitmentUi.safeUrl(transport.currentUrl),
-                endpointPath:'/web/index.php/api/v2/pim/employees',params:params,
-                httpStatus:response?.status ?: failure?.diagnostic?.status,errorState:failure?.state,rootExceptionType:failure ? (failure.cause ?: failure).class.name : null,rootExceptionMessage:failure ? ExecutionReport.clean(failure.message) : null,total:response?.total,rowCount:response?.data?.size(),
+            String sourceOperation=failure?.diagnostic?.operationId ?: operationId
+            boolean reused=sourceOperation!=operationId
+            diagnostic([operationId:sourceOperation,kind:reused ? 'PIM_READ_FAILURE_CACHE_HIT' : 'PIM_GET',
+                cacheScope:reused ? 'EXECUTION_SESSION' : null,currentUrl:RecruitmentUi.safeUrl(transport.currentUrl),
+                endpointPath:'/web/index.php/api/v2/pim/employees',
+                params:params.subMap(['model','includeEmployees','limit','offset','empNumber','sortField','sortOrder']),
+                httpStatus:response?.status ?: failure?.diagnostic?.status,errorState:failure?.state,
+                reason:failure?.diagnostic?.reason,errorType:failure?.class?.simpleName,total:response?.total,rowCount:response?.data?.size(),
                 elapsedMs:(System.nanoTime()-started).intdiv(1000000L)])
         }
     }
-    protected void diagnostic(Map details) {
-        Map row=[executionId:context.executionId,caseId:context.caseId,caseRunId:context.caseRunId]+details
+    void diagnostic(Map details) {
+        diagnostic(context,details)
+    }
+    static void diagnostic(ExecutionContext c,Map details) {
+        Map row=[executionId:c.executionId,caseId:c.caseId,caseRunId:c.caseRunId]+details
         println('[PIM DIAGNOSTIC] '+new Gson().toJson(row))
-        new File(context.root,'logs/pim-read.jsonl').append(new Gson().toJson(row)+'\n','UTF-8')
+        new File(c.root,'logs/pim-read.jsonl').append(new Gson().toJson(row)+'\n','UTF-8')
     }
     /** Overlap is usable for positive identity discovery, never evidence of absence.
      * Negative decisions require two consecutive complete, duplicate-free identical scans.
@@ -109,10 +117,12 @@ class PimEmployeeFixtures {
     protected List<Map> inventory(Closure accept=null) {
         List<Map> cached=(context.pimFixtures.inventory ?: context.pimFixtures.candidatePool ?: []) as List<Map>
         Set<String> attempted=[] as Set
-        if(accept)for(Map e in cached){attempted.add(e.employeeId.toString());if(accept.call(e))return cached}
+        if(accept)for(Map e in cached)if(attempted.add(e.employeeId.toString())) {
+            if(attempted.size()>100)throw new Fault('PIM_PAGINATION_UNSTABLE','Candidate verification request budget reached; completeness unproved; no write')
+            if(accept.call(e))return cached
+        }
         if(context.pimFixtures.inventory instanceof List)return cached
         String previousFingerprint=null,lastState='PIM_PAGINATION_UNSTABLE'
-        int verificationCount=attempted.size()
         for(int attempt=1;attempt<=3;attempt++) {
             List<Map> employees=[];Set<String> seen=[] as Set;List<String> previousIds=[]
             Integer expectedTotal=null;boolean clean=true,terminal=false
@@ -137,10 +147,10 @@ class PimEmployeeFixtures {
                     uniqueEmployeeIdCount:seen.size(),firstId:ids?ids.first():null,lastId:ids?ids.last():null,
                     duplicateWithinPage:within,duplicateAcrossPages:overlap,duplicateWithPreviousPage:ids.intersect(previousIds),
                     repeatedPage:ids&&ids==previousIds,totalChanged:totalChanged,progress:seen.size()-before,
-                    sortKeys:parsed.collect {it.firstName},sortObservation:'Diagnostic only: server collation and concurrent changes unproved',terminationReason:reason])
+                    terminationReason:reason])
                 // Identity must pass fresh numeric GET AND exact native Recruitment selection.
                 if(accept)for(Map e in employees)if(attempted.add(e.employeeId.toString())) {
-                    if(++verificationCount>100)throw new Fault('PIM_PAGINATION_UNSTABLE','Candidate verification request budget reached; completeness unproved; no write')
+                    if(attempted.size()>100)throw new Fault('PIM_PAGINATION_UNSTABLE','Candidate verification request budget reached; completeness unproved; no write')
                     if(accept.call(e)){diagnostic([kind:'PIM_SCAN_END',terminationReason:'VERIFIED_CANDIDATE',complete:false]);persist();return employees}
                 }
                 if(!ids.empty&&seen.size()==before){lastState='PIM_PAGINATION_NO_PROGRESS';break}
@@ -168,18 +178,37 @@ class PimEmployeeFixtures {
         employees.sort(false){it.employeeId.toString().toLong()}.collect {new LinkedHashMap(it)}
     }
     protected Map fresh(Map e,boolean owned=false) {
-        Map response=read([model:'detailed',includeEmployees:'onlyCurrent',empNumber:e.employeeId,limit:50,offset:0])
-        List<Map> matches=response.data.collect {employee(it)}.findAll {it.employeeId==e.employeeId?.toString()}
-        if (matches.size()!=1 || !samePerson(e,matches[0])) {
-            throw new Fault(owned ? 'EMPLOYEE_CREATED_BUT_NOT_SELECTABLE' : 'NO_ACTIVE_EMPLOYEE_AVAILABLE',
-                'Cached employee ID '+e.employeeId+' is absent, terminated or changed; identity invalidated, no replacement Save')
+        assert positive(e.employeeId) : 'Fresh PIM verification requires a numeric empNumber'
+        Map response
+        try {
+            response=read([model:'detailed',includeEmployees:'onlyCurrent',empNumber:e.employeeId,limit:50,offset:0])
+        } catch (Fault error) {
+            diagnostic([kind:'PIM_HTTP_ERROR',employeeId:e.employeeId,operationId:error.diagnostic.operationId,
+                httpStatus:error.diagnostic.status,reason:error.diagnostic.reason ?: error.state])
+            if(error.diagnostic.status!=422 || error.diagnostic.reason!='EMPLOYEE_UNAVAILABLE') throw error
+            throw unavailable(e,owned,error.diagnostic,error)
         }
-        matches[0]
+        List<Map> matches=response.data.collect {employee(it)}.findAll {it.employeeId==e.employeeId?.toString()}
+        if(matches.size()>1)throw new Fault('PIM_API_RESPONSE_SCHEMA_INVALID','Numeric PIM read returned duplicate empNumber rows; no write')
+        if(!matches || !samePerson(e,matches[0])) {
+            String reason=!matches ? 'EXACT_EMPLOYEE_ABSENT' : !matches[0].active ? 'EMPLOYEE_INACTIVE' : 'EMPLOYEE_CHANGED'
+            throw unavailable(e,owned,[operationId:response.operationId,status:response.status,reason:reason])
+        }
+        diagnostic([kind:'IDENTITY_FRESH_VERIFIED',employeeId:e.employeeId,operationId:response.operationId,httpStatus:response.status])
+        matches[0]+[pimOperationId:response.operationId]
+    }
+    private Fault unavailable(Map employee,boolean owned,Map evidence,Fault cause=null) {
+        diagnostic([kind:'IDENTITY_UNAVAILABLE',employeeId:employee.employeeId,operationId:evidence.operationId,
+            httpStatus:evidence.status,reason:evidence.reason])
+        Fault error=new Fault(owned ? 'EMPLOYEE_CREATED_BUT_NOT_SELECTABLE' : 'PIM_IDENTITY_UNAVAILABLE',
+            'Numeric employee identity '+employee.employeeId+' cannot be verified ('+evidence.reason+'); no write',cause)
+        error.diagnostic=new LinkedHashMap(evidence)
+        error
     }
     protected Map verifyManager(Map e) {
         openManagerForm()
         try {
-            String selected=selectManagerOption(fullName(e))
+            String selected=selectManagerOption(fullName(e),e.employeeId.toString())
             Map actual=context.managerDiscovery.lastSelection
             if (actual?.employeeId?.toString()!=e.employeeId.toString()) throw new Fault('EMPLOYEE_IDENTITY_AMBIGUOUS','PIM and selected Hiring Manager IDs differ')
             return e+[displayName:VacancyChecks.normalizeManagerName(selected),selected:selected,
@@ -187,6 +216,7 @@ class PimEmployeeFixtures {
                 reasonCode:'EMPLOYEE_VERIFIED',pimVerified:true,verificationStatus:'VERIFIED',
                 canonicalState:'EMPLOYEE_VERIFIED',executionId:context.executionId,
                 verifiedTimestamp:java.time.OffsetDateTime.now().toString(),
+                pimVerifiedAt:java.time.OffsetDateTime.now().toString(),nativeSelectionScope:'DISCOVERY_FORM',
                 verificationMethod:'PIM active numeric identity + native Hiring Manager option + selected value/ID',discoverySource:'PIM']
         } catch (IllegalStateException error) {
             if (error instanceof Fault || error instanceof EmployeeIdentity.NotFound) throw error
@@ -196,36 +226,121 @@ class PimEmployeeFixtures {
         } catch (AssertionError error) {throw new Fault('EMPLOYEE_IDENTITY_AMBIGUOUS','Hiring Manager identity could not be proved',error)}
     }
     protected void openManagerForm(){runner.go('/web/index.php/recruitment/addJobVacancy')}
-    protected String selectManagerOption(String name){new VacancyChecks(runner).selectApprovedManager(name)}
+    protected String selectManagerOption(String name,String employeeId){new VacancyChecks(runner).selectApprovedManager(name,employeeId)}
     Map manager(String setting='hiringManagerName',String previous=null,boolean preserveForm=false) {
         (Map)runner.measure('PIM_MANAGER_PRECONDITION') { managerInternal(setting,previous,preserveForm) }
+    }
+    Map managerForSelection(String setting,String previous) {
+        Map identity=context.managerDiscovery[setting=='hiringManagerName' ? 'managerA' : 'managerB'] as Map
+        if(identity?.pimVerified && identity.state=='VERIFIED' && identity.caseRunId==context.caseRunId &&
+            eligibleManager(setting,identity,previous)) return identity
+        manager(setting,previous,true)
     }
     protected Map managerInternal(String setting,String previous,boolean preserveForm) {
         assert setting in ['hiringManagerName','hiringManagerAlternativeName']
         ConfigurationPreflight.guard(runner.caseId)
         ensureSession()
         String key=setting=='hiringManagerName' ? 'managerA' : 'managerB'
-        if(key=='managerB' && !context.managerDiscovery.managerA)manager('hiringManagerName',null,preserveForm)
+        if(key=='managerB' && !context.managerDiscovery.managerA && !previous)manager('hiringManagerName',null,preserveForm)
         Map cached=context.managerDiscovery[key] as Map
-        if (cached?.pimVerified && cached.state=='VERIFIED') {
-            try {fresh(cached,cached.createdByExecution==true)}
-            catch(Fault error){cached.state='INVALIDATED';context.pimFixtures.status=error.state;persist();throw error}
-            return cached
+        if (cached?.pimVerified && cached.state=='VERIFIED' && eligibleManager(setting,cached,previous)) {
+            diagnostic([kind:'IDENTITY_CACHE_HIT',setting:setting,employeeId:cached.employeeId,
+                cacheScope:'EXECUTION',outcome:'NUMERIC_RECHECK_REQUIRED'])
+            try {
+                Map checked=fresh(cached,cached.createdByExecution==true)
+                return cache(setting,cached+[pimOperationId:checked.pimOperationId,nativeSelectionScope:'HISTORICAL',
+                    pimVerifiedAt:java.time.OffsetDateTime.now().toString()])
+            } catch(Fault error) {
+                if(!(error.state in ['PIM_IDENTITY_UNAVAILABLE','EMPLOYEE_CREATED_BUT_NOT_SELECTABLE'])) throw error
+                invalidateManager(setting,cached,error.diagnostic.reason?.toString(),error.diagnostic)
+                if(context.settings[setting]?.toString()?.trim() || cached.createdByExecution==true) throw error
+                return recoverManager(setting,cached,previous,preserveForm)
+            }
         }
         return (Map) preservingForm(preserveForm) { resolveManager(setting,previous) }
     }
-    protected Map resolveManager(String setting,String previous) {
+
+    protected boolean eligibleManager(String setting,Map identity,String previous,String excludedId=null) {
+        String label=VacancyChecks.normalizeManagerName(identity.displayName?.toString())
+        String configured=VacancyChecks.normalizeManagerName(context.settings[setting]?.toString())
+        String configuredId=context.managerDiscovery.explicitIds?.get(setting)
+        String otherId=setting=='hiringManagerAlternativeName' ? context.managerDiscovery.managerA?.employeeId?.toString() : null
+        identity.employeeId?.toString()!=excludedId && identity.employeeId?.toString()!=otherId &&
+            label!=VacancyChecks.normalizeManagerName(previous) &&
+            (!configured || (label==configured && (!configuredId || configuredId==identity.employeeId?.toString())))
+    }
+    void invalidateManager(String setting,Map rejected,String reason,Map detail=[:]) {
+        String id=rejected.employeeId.toString()
+        // Remove the rejected identity from aliases and discovery pools, keeping fixture
+        // ownership, dependencies, case decisions and mutation history intact.
+        ['managerA','managerB','lastSelection'].each { key ->
+            if(context.managerDiscovery[key]?.employeeId?.toString()==id) context.managerDiscovery.remove(key)
+        }
+        context.managerDiscovery.verifiedPool.removeAll {it.employeeId?.toString()==id}
+        context.managerDiscovery.candidates.removeAll {it.employeeId?.toString()==id}
+        context.interviewerDiscovery.candidates.removeAll {it.employeeId?.toString()==id}
+        ['interviewerA','interviewerB'].each { key ->
+            if(context.interviewerDiscovery[key]?.employeeId?.toString()==id) context.interviewerDiscovery.remove(key)
+        }
+        context.preflight.identities?.entrySet()?.removeAll {it.value?.employeeId?.toString()==id}
+        context.managerDiscovery.status='DISCOVERY_PENDING'
+        context.pimFixtures.inventory=null
+        context.pimFixtures.inventoryComplete=false
+        context.pimFixtures.candidatePool=[]
+        diagnostic([kind:'IDENTITY_INVALIDATED',setting:setting,employeeId:id,reason:reason,
+            operationId:detail.operationId,httpStatus:detail.status,cacheScope:'EXECUTION'])
+        persist()
+    }
+    Map recoverManager(String setting,Map rejected,String previous,boolean preserveForm) {
+        SessionGuard.requireAllowance()
+        assert !context.settings[setting]?.toString()?.trim() && rejected.createdByExecution!=true
+        String oldId=rejected.employeeId.toString()
+        try {
+            if(!context.managerRecoveryAttempts.add(setting))
+                throw new Fault('PIM_MANAGER_RECOVERY_EXHAUSTED','Read-only replacement budget used for '+setting+' in this case; no write')
+            diagnostic([kind:'REDISCOVERY_STARTED',setting:setting,employeeId:oldId,cacheScope:'CASE_RUN'])
+            Map result=(Map)preservingForm(preserveForm) { resolveManager(setting,previous,oldId) }
+            diagnostic([kind:'REDISCOVERY_COMPLETED',setting:setting,previousEmployeeId:oldId,
+                employeeId:result.employeeId,operationId:result.pimOperationId,outcome:'VERIFIED_IN_DISCOVERY_FORM'])
+            return result
+        } catch(Fault failure) {
+            diagnostic([kind:'RECOVERY_EXHAUSTED',setting:setting,employeeId:oldId,
+                operationId:failure.diagnostic.operationId,reason:failure.state,outcome:'BLOCKED'])
+            throw failure
+        }
+    }
+    protected Map resolveManager(String setting,String previous,String rejectedId=null) {
         String slot=setting=='hiringManagerName' ? 'A' : 'B'
-        String excludedId=slot=='B' ? context.managerDiscovery.managerA?.employeeId?.toString() : null
-        String excludedName=VacancyChecks.normalizeManagerName(previous ?: '')
         String configured=(context.settings[setting] ?: '').toString().trim()
         List<Map> rejected=[]
         Map selected=null
-        List<Map> candidates=inventory {Map e ->
-            if (e.employeeId==excludedId || (excludedName && VacancyChecks.normalizeManagerName(e.displayName.toString())==excludedName)) return false
-            if (configured && VacancyChecks.normalizeManagerName(e.displayName.toString())!=VacancyChecks.normalizeManagerName(configured)) return false
-            try { selected=verifyManager(fresh(e));return true }
+        String ambiguousId=null
+        Closure accept={Map e ->
+            if (!eligibleManager(setting,e,previous,rejectedId)) return false
+            if(ambiguousId) diagnostic([kind:'MANAGER_ALTERNATIVE_ATTEMPTED',setting:setting,
+                previousEmployeeId:ambiguousId,employeeId:e.employeeId,submitted:false])
+            Map checked=null
+            try { checked=fresh(e);selected=verifyManager(checked);return true }
+            catch(VacancyChecks.AmbiguousManagerOption failure) {
+                if(configured || e.createdByExecution==true) throw failure
+                ambiguousId=e.employeeId.toString()
+                rejected << [employeeId:ambiguousId,reason:'NATIVE_OPTIONS_AMBIGUOUS']
+                diagnostic([kind:'MANAGER_IDENTITY_REJECTED',setting:setting,employeeId:ambiguousId,
+                    operationId:checked.pimOperationId,reason:'NATIVE_OPTIONS_AMBIGUOUS',submitted:false])
+                return false
+            }
             catch(EmployeeIdentity.NotFound unavailable) {rejected << [employeeId:e.employeeId,reason:'NOT_SELECTABLE'];return false}
+            catch(Fault failure) {
+                if(failure.state!='PIM_IDENTITY_UNAVAILABLE') throw failure
+                rejected << [employeeId:e.employeeId,reason:failure.diagnostic.reason];return false
+            }
+        }
+        List<Map> candidates
+        try { candidates=inventory(accept) }
+        catch(Fault failure) {
+            if(ambiguousId && !rejectedId && failure.state.startsWith('PIM_PAGINATION_'))
+                diagnostic([kind:'RECOVERY_EXHAUSTED',setting:setting,employeeId:ambiguousId,reason:failure.state,outcome:'BLOCKED'])
+            throw failure
         }
         context.managerDiscovery.candidates=candidates.collect {it+[candidateName:it.displayName]}
         context.interviewerDiscovery.candidates=context.managerDiscovery.candidates
@@ -235,6 +350,11 @@ class PimEmployeeFixtures {
             detail:'Complete current PIM inventory has no remaining suitable distinct selectable employee']
         persist()
         if (configured) throw new Fault('NO_ACTIVE_EMPLOYEE_AVAILABLE','Configured exact manager unavailable; provisioning never substitutes another person')
+        if (rejectedId) throw new Fault('PIM_MANAGER_RECOVERY_EXHAUSTED','No verified replacement for '+setting+' in bounded read-only discovery; no write')
+        if (ambiguousId) {
+            diagnostic([kind:'RECOVERY_EXHAUSTED',setting:setting,employeeId:ambiguousId,reason:'NO_VERIFIED_ALTERNATIVE',outcome:'BLOCKED'])
+            throw new Fault('PIM_MANAGER_RECOVERY_EXHAUSTED','No unambiguous Hiring Manager in bounded read-only discovery; no write')
+        }
         if (!context.allowPimFixtureCreate) throw new Fault('EMPLOYEE_CREATION_DISABLED','No suitable PIM employee; explicit opt-in is false; no write')
         Map owned=provision(slot)
         context.pimFixtures.inventory=null;context.pimFixtures.inventoryComplete=false
@@ -248,7 +368,13 @@ class PimEmployeeFixtures {
         String key=setting=='hiringManagerName' ? 'managerA' : 'managerB'
         if (key=='managerB' && verified.employeeId==context.managerDiscovery.managerA?.employeeId)
             throw new Fault('EMPLOYEE_IDENTITY_AMBIGUOUS','Manager B must have a different empNumber')
+        verified=verified+[caseRunId:context.caseRunId]
+        if(context.settings[setting]?.toString()?.trim()) {
+            if(context.managerDiscovery.explicitIds==null) context.managerDiscovery.explicitIds=[:]
+            context.managerDiscovery.explicitIds[setting]=verified.employeeId.toString()
+        }
         context.managerDiscovery[key]=verified;context.managerDiscovery.status='VERIFIED'
+        if(context.preflight.identities!=null) context.preflight.identities[setting]=verified
         List pool=(context.managerDiscovery.verifiedPool ?: []) as List
         pool.removeAll {it.employeeId==verified.employeeId};pool << verified;context.managerDiscovery.verifiedPool=pool
         context.pimFixtures.status='EMPLOYEE_VERIFIED';persist();verified

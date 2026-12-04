@@ -1,0 +1,38 @@
+{
+  "runId": "ADM_2026-11-05T04-59-42-057Z",
+  "startedAt": "2026-11-05T04:59:42.057Z",
+  "baseUrl": "https://opensource-demo.orangehrmlive.com/web/index.php",
+  "tool": "Playwright Core",
+  "browser": "156.0.8078.4",
+  "results": [],
+  "created": [],
+  "cleanup": [],
+  "setupErrors": [
+    {
+      "time": "2026-11-05T05:00:34.614Z",
+      "name": "Error",
+      "message": "Không tìm thấy Username. HTTP=200, TITLE=OrangeHRM. Xem login-debug.txt"
+    }
+  ],
+  "fatal": {
+    "name": "Error",
+    "message": "Không tìm thấy Username. HTTP=200, TITLE=OrangeHRM. Xem login-debug.txt",
+    "stack": "Error: Không tìm thấy Username. HTTP=200, TITLE=OrangeHRM. Xem login-debug.txt\n    at login (file:///Users/tl/Downloads/OrangeHRM-Testing/automation/23130171/Playwright/adm_struct.mjs:233:11)\n    at async file:///Users/tl/Downloads/OrangeHRM-Testing/automation/23130171/Playwright/adm_struct.mjs:762:3"
+  },
+  "finishedAt": "2026-11-05T05:00:34.616Z",
+  "durationMs": 52559,
+  "summary": {
+    "Passed": 0,
+    "Failed": 0,
+    "Blocked": 0,
+    "Skipped": 0,
+    "Untested": 0
+  },
+  "cleanupSummary": {
+    "Passed": 0,
+    "Failed": 0,
+    "AlreadyAbsent": 0,
+    "NotAttempted": 0
+  },
+  "updatedAt": "2026-11-05T05:00:34.616Z"
+}

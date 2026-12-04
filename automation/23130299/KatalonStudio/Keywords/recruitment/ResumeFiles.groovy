@@ -136,7 +136,15 @@ class ResumeFiles {
             padding = (int)(target - original.length() - delta)
         }
         assert padding >= 2
-        String comment = '%' + (' ' * (padding - 2)) + '\n'
+        // Keep individual PDF comment lines short and the entire padding block exact.
+        StringBuilder comment = new StringBuilder(padding)
+        int remaining = padding
+        while (remaining > 0) {
+            int line = Math.min(remaining, 80)
+            if (remaining - line == 1) line--
+            comment.append('%').append(' ' * (line - 2)).append('\n')
+            remaining -= line
+        }
         String tail = original.substring(oldXref).replaceFirst(/startxref\n\d+/, 'startxref\n' + (oldXref + padding))
         file.setText(original.substring(0, oldXref) + comment + tail, 'US-ASCII')
         assert file.length() == limit + 1L
