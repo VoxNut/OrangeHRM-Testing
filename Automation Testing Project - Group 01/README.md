@@ -20,12 +20,12 @@ Nếu Cypress báo `bad option: --smoke-test`, xóa biến `ELECTRON_RUN_AS_NODE
 | Thành viên | Script trong inventory | ASM8 |
 | --- | ---: | --- |
 | 23130226 | 75 case PIM | Chạy 25 EMP, sau đó 50 Personal/Job |
-| 22130254 | 6 case Leave | Chạy Cypress, fixture và cleanup riêng |
-| 23130171 | 25 case ADM_STRUCT | Skipped: selector sửa/xóa chưa giới hạn node test, thiếu assertion/cleanup |
-| 23130339 | 6 bước Time theo tài liệu | Skipped: dùng dữ liệu Admin, bỏ qua lỗi, chưa có report theo case |
-| 23130299 | 75 case Recruitment | Skipped theo yêu cầu nhóm trưởng, thiếu cấu hình/Katalon |
+| 22130254 | 75 case Leave | Chạy Cypress (25 CONFIG, 25 SELF, 25 ADMIN), fixture và cleanup riêng |
+| 23130171 | 25 ID Admin từ ASM7 | Skipped. Bản Admin mới cần được đối chiếu fixture và cleanup trước khi tích hợp. |
+| 23130339 | 6 ID Time từ ASM7 | Skipped. Cần ánh xạ ba script Time và xác nhận fixture, kết quả theo Case ID. |
+| 23130299 | 75 case Recruitment | Skipped. Repo đã có profile và preflight. Cần lệnh chạy Katalon và kết quả theo ID. |
 
-Inventory có 187 ID, gồm 6 ID Time lấy từ mô tả ASM7. Đây không phải toàn bộ case thiết kế trong workbook. Chưa có script ADM_JOB/ADM_USER; các suite ASM7 rút gọn không chứng minh đã triển khai đủ 20–30 case/chức năng.
+Inventory có 256 ID. Admin đã có script Job và User trong thư mục cá nhân, runner còn dùng inventory ASM7.
 
 ## Chạy riêng và đọc kết quả
 
@@ -48,9 +48,9 @@ PIM_EMP dùng ID fixture cố định, không chạy đồng thời. Personal/Jo
 
 ## Việc cần hoàn thiện
 
-1. Linh sửa selector theo ID/node riêng, assertion và cleanup; bổ sung ADM_JOB/ADM_USER, cấu hình `testMatch` cho `.mjs`.
-2. Trâm dùng nhân viên test riêng, assert giờ/trạng thái đã lưu, xuất kết quả từng ID và báo lỗi qua exit code.
-3. Khi các script đạt điều kiện, cập nhật inventory/adapter trong `run.mjs`, chạy riêng rồi chạy nhóm lại. Recruitment giữ Skipped theo yêu cầu hiện tại.
-4. Mỗi người làm 8 phần slide theo đề, dùng cùng bố cục slide của nhóm. Nộp PPTX và ZIP cá nhân lên Classroom.
+1. Linh xác nhận lệnh runner Admin, fixture theo module và kết quả cleanup.
+2. Trâm xác nhận lệnh chạy ba script với fixture riêng và báo cáo theo ID.
+3. Thắng xác nhận môi trường Katalon và báo cáo của ba suite Recruitment.
+4. Nhóm trưởng đối chiếu đầu ra với manifest trước khi chạy cả nhóm và ghi báo cáo ASM10.
 
 [Báo cáo](../Test%20Report%20-%20Group%2001/README.md) · [Minh chứng](../Envidence%20-%20Group01/README.md)
