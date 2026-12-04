@@ -1,3 +1,4 @@
+import recruitment.VacancyChecks
 import recruitment.RecorderBridge
 
 def runner = new RecorderBridge('RECRUIT_VAC_Create_04')
@@ -21,10 +22,9 @@ try {
     runner.step('assertValue', 'xpath=//label[normalize-space()="Vacancy Name"]/ancestor::div[contains(concat(" ",normalize-space(@class)," ")," oxd-input-group ")][1]//input', '')
     runner.step('echo', 'SCREENSHOT_CHECKPOINT RECRUIT_VAC_Create_04_02_BEFORE_SAVE.png', '')
     runner.step('captureEntirePageScreenshot', 'RECRUIT_VAC_Create_04_02_BEFORE_SAVE.png', '')
-    runner.step('click', 'xpath=//form[contains(concat(" ",normalize-space(@class)," ")," oxd-form ")]//button[@type="submit" and normalize-space()="Save"]', '')
-    runner.step('waitForElementPresent', 'xpath=//label[normalize-space()="Vacancy Name"]/ancestor::div[contains(concat(" ",normalize-space(@class)," ")," oxd-input-group ")][1]//*[contains(concat(" ",normalize-space(@class)," ")," oxd-input-field-error-message ")]', '')
-    runner.step('assertText', 'xpath=//label[normalize-space()="Vacancy Name"]/ancestor::div[contains(concat(" ",normalize-space(@class)," ")," oxd-input-group ")][1]//*[contains(concat(" ",normalize-space(@class)," ")," oxd-input-field-error-message ")]', 'Required')
-    runner.step('assertElementPresent', 'xpath=//h6[normalize-space()="Add Vacancy"]', '')
+    new VacancyChecks(runner).rejectUnnamedVacancy('', 'Required', 'BLANK_NAME') {
+        runner.step('click', 'xpath=//form[contains(concat(" ",normalize-space(@class)," ")," oxd-form ")]//button[@type="submit" and normalize-space()="Save"]', '')
+    }
     runner.step('assertValue', 'xpath=//label[normalize-space()="Vacancy Name"]/ancestor::div[contains(concat(" ",normalize-space(@class)," ")," oxd-input-group ")][1]//input', '')
     runner.step('echo', 'ASSERT: Required at Vacancy Name; stayed on Add Vacancy; no successful insert intended.', '')
     runner.step('echo', 'SMOKE STEPS REUSED from user-supplied file.', '')

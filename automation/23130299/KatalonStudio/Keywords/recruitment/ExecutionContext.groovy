@@ -24,6 +24,7 @@ class ExecutionContext {
     final Map<String,RuntimeException> preflightErrors=[:]
     Map technicalPreflightFailure=null
     transient RuntimeException pimReadFailure=null
+    final Set<String> managerRecoveryAttempts=[] as Set
     Map managerDiscovery=[candidates:[],verifiedPool:[],managerA:null,managerB:null,status:'DISCOVERY_PENDING']
     Map interviewerDiscovery=[candidates:[],verifiedPool:[],interviewerA:null,interviewerB:null,status:'DISCOVERY_PENDING']
     Map pimFixtures=[employees:[:],inventory:null,dependencies:[],diagnostics:[],status:'NOT_STARTED']
@@ -77,6 +78,9 @@ class ExecutionContext {
     static void detach() { binding.remove() }
     void beginCase(String id) {
         caseId=id.tokenize('/').last();module=moduleOf(caseId);caseRunId=UUID.randomUUID().toString()
+        preflightErrors.remove(caseId)
+        managerRecoveryAttempts.clear()
+        managerDiscovery.remove('lastSelection')
         evidence=[:];evidenceFolder=null;fixtureDepth=0;lifecycle='RUNNING';persist()
     }
     String tokenFor(String id) {
@@ -99,7 +103,7 @@ class ExecutionContext {
             tempPath:new File(root,'temp').absolutePath,authentication:new LinkedHashMap(authentication),
             managerDiscovery:new LinkedHashMap(managerDiscovery),interviewerDiscovery:new LinkedHashMap(interviewerDiscovery),
             allowPimFixtureCreate:allowPimFixtureCreate,pimFixtures:new LinkedHashMap(pimFixtures),
-            screenshotQuota:[normalTotal:3,beforeMaximum:2,terminalReserved:2,totalMaximum:5],lifecycle:lifecycle])
+            screenshotQuota:[genericMaximum:2,assertionMaximum:2,terminalReserved:1,totalMaximum:5],lifecycle:lifecycle])
     }
     void end(String state='FINISHED') { lifecycle=state;persist() } // no other run's artifacts are removed
 }

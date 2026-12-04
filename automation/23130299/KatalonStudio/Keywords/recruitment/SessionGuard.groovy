@@ -7,7 +7,19 @@ class SessionGuard {
     static void startSuite() { ExecutionContext.current().authentication=[authenticated:false,exhausted:false,reason:''] }
     static void endSuite() { ExecutionContext.detach() }
     static void startCase() { ExecutionContext.current() }
+    static void recordUncertainMutation(String caseId, String operation) {
+        ExecutionContext c = ExecutionContext.current()
+        c.authentication.uncertainMutation = [caseId:caseId, operation:operation]
+        try { c.persist() }
+        catch (Exception failure) { println('[MUTATION GATE] Metadata write failed: ' + failure.class.simpleName) }
+    }
+    static void requireReconciledMutations() {
+        Map pending = ExecutionContext.current().authentication.uncertainMutation as Map
+        if (pending) throw new PimEmployeeFixtures.Fault('UNCERTAIN_MUTATION',
+            "Stop this execution. Reconcile ${pending.caseId} / ${pending.operation} before another write. Never replay Save.")
+    }
     static void requireAllowance() {
+        requireReconciledMutations()
         if (exhausted) throw new IllegalStateException('[ENVIRONMENT / AUTHENTICATION BLOCKED] This execution lost login or timed out. Other executions are unaffected; start a fresh execution after restoring login.')
     }
     static void failedLogin() {

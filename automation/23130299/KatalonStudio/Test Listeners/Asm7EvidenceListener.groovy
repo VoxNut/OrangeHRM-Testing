@@ -57,7 +57,8 @@ class Asm7EvidenceListener {
                 [executionId:c.executionId,employees:PimEmployeeFixtures.cleanupPlan(c),deletionImplemented:false,
                  policy:'Operator confirmation required; keep dependencies/evidence first; never delete borrowed employees'])
             boolean blocked=c?.preflight?.decisions?.values()?.any { it.state!='READY' }
-            String state=blocked ? 'CONFIGURATION_BLOCKED' : 'FINISHED'
+            String state=c?.authentication?.uncertainMutation ? 'MUTATION_RECONCILIATION_REQUIRED' :
+                blocked ? 'PREFLIGHT_DENIED' : 'FINISHED'
             ExecutionReport.observe { ExecutionReport.finish(state) }
             c?.end(state)
         }

@@ -106,10 +106,14 @@ class ConfigurationPreflight {
     }
     static Map admit(String caseId,File root,Closure verifier=null) {
         ExecutionContext c=ExecutionContext.current()
-        if(c.preflight.decisions?.containsKey(caseId) && c.preflight.decisions[caseId].caseRunId==c.caseRunId)
-            return c.preflight.decisions[caseId]
         c.admissionInProgress=true
         try {
+            SessionGuard.requireReconciledMutations()
+            Map existing=c.preflight.decisions?.get(caseId) as Map
+            if(existing && existing.caseRunId==c.caseRunId) {
+                if(existing.state!='READY') logReusedFailure(c,existing,'CASE_RUN')
+                return existing
+            }
             if(verifier==null) {
                 new CandidateNavigationRecovery(c).beforeAdmission(caseId)
                 new WorkflowRouteRecovery().beforeAdmission(caseId)
@@ -127,7 +131,9 @@ class ConfigurationPreflight {
             c.preflightErrors[caseId]=canonical
             if(!c.preflight.decisions)c.preflight.decisions=[:]
             c.preflight.decisions[caseId]=stopped
-            c.technicalPreflightFailure=stopped
+            if(!(error instanceof PimEmployeeFixtures.Fault) ||
+                !error.diagnostic.operationId || ApiReadTransport.executionSessionFailure(error))
+                c.technicalPreflightFailure=stopped
             c.evidence.preflight=stopped
             persist();return stopped
         }
@@ -143,15 +149,18 @@ class ConfigurationPreflight {
         if(c.preflight.snapshot.state!='READY') result=result+[state:'STALE_SNAPSHOT',canonicalState:'STALE_SNAPSHOT',problems:[c.preflight.snapshot]]
         boolean needsEmployee=(result.requires as List).any {it!='cvLimitBytes'}
         if(result.state in ['READY','DISCOVERY_PENDING'] && needsEmployee && c.technicalPreflightFailure) {
+            logReusedFailure(c,c.technicalPreflightFailure,'EXECUTION_SAFETY_GATE')
             result=result+c.technicalPreflightFailure+[caseId:caseId,reusedExecutionFailure:true]
         }
         if(result.state in ['READY','DISCOVERY_PENDING']) {
             boolean allVerified = true
             for(String name in (result.requires as List).findAll { it!='cvLimitBytes' }) {
                 Map identity=c.preflight.identities[name]
-                if (!identity || (verifier==null && identity.pimVerified==true && name in ['hiringManagerName','hiringManagerAlternativeName'])) {
+                if (!identity || !(identity.state in ['READY','VERIFIED']) ||
+                    (verifier==null && name in ['hiringManagerName','hiringManagerAlternativeName'])) {
                     identity=(Map)EvidenceCapture.fixture { verifier ? verifier.call(name,caseId) : probeIdentity(name,caseId) }
-                    c.preflight.identities[name]=identity
+                    if(identity.state in ['READY','VERIFIED']) c.preflight.identities[name]=identity
+                    else c.preflight.identities.remove(name)
                     syncDiscoveredIdentity(c, name, identity)
                     println('[EMPLOYEE PREFLIGHT] '+new Gson().toJson([setting:name,caseId:caseId]+identity))
                 }
@@ -168,7 +177,9 @@ class ConfigurationPreflight {
         }
         result=result+[caseId:caseId,caseRunId:c.caseRunId]
         c.preflight.decisions[caseId]=result
-        if(result.state!='READY' && !maySkip(result) && needsEmployee && !c.technicalPreflightFailure)
+        RuntimeException original=c.preflightErrors[caseId]
+        if(result.state!='READY' && original instanceof PimEmployeeFixtures.Fault &&
+            ApiReadTransport.executionSessionFailure(original) && !c.technicalPreflightFailure)
             c.technicalPreflightFailure=result
         if(result.reusedExecutionFailure && c.technicalPreflightFailure?.caseId)
             c.preflightErrors[caseId]=c.preflightErrors[c.technicalPreflightFailure.caseId]
@@ -181,6 +192,11 @@ class ConfigurationPreflight {
             c.evidence.preflight=result
         }
         persist();result
+    }
+    private static void logReusedFailure(ExecutionContext c,Map source,String scope) {
+        println('[PREFLIGHT_FAILURE_REUSED] '+new Gson().toJson([executionId:c.executionId,caseId:c.caseId,
+            caseRunId:c.caseRunId,sourceCaseId:source.caseId,sourceCaseRunId:source.caseRunId,
+            cacheScope:scope,state:source.state]))
     }
     static boolean maySkip(Map admission) {
         admission.state in ['MISSING_CONFIGURATION','INVALID_CONFIGURATION','NO_VERIFIED_HIRING_MANAGER'] || PimEmployeeFixtures.SKIPPABLE.contains(admission.state)
@@ -234,6 +250,7 @@ class ConfigurationPreflight {
             c.preflightErrors[caseId]=stopped
             return [state:stopped.state,canonicalState:stopped.state,setting:setting,
                 mode:'PIM_PRECONDITION',provisioningAllowed:c.allowPimFixtureCreate,detail:stopped.message,
+                operationId:stopped.diagnostic.operationId,httpStatus:stopped.diagnostic.status,reason:stopped.diagnostic.reason,
                 submitted:false,errorType:stopped.class.name,rootExceptionType:(stopped.cause ?: stopped).class.name,rootExceptionMessage:ExecutionReport.clean((stopped.cause ?: stopped).message)]
         } catch(TimeoutException timeout) {
             return [state:'UI_LOCATOR_FAILURE',canonicalState:'UI_LOCATOR_FAILURE',detail:'PIM/Recruitment readiness timed out; no configuration skip',errorType:timeout.class.name]
@@ -255,7 +272,7 @@ class ConfigurationPreflight {
         ExecutionContext c=ExecutionContext.peek()
         if(!c || c.admissionInProgress)return
         Map decision=c.preflight?.decisions?.get(caseId)
-        if(!decision || decision.state=='READY')return
+        if(!decision || decision.caseRunId!=c.caseRunId || decision.state=='READY')return
         RuntimeException original=c.preflightErrors[caseId]
         if(!original) {
             original=new PimEmployeeFixtures.Fault(decision.state,'Canonical preflight: '+decision.problems)

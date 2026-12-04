@@ -22,8 +22,7 @@ def ui = new WorkflowChecks('RECRUIT_FLOW_History_02')
 try {
     Map d = ui.fixture(WorkflowChecks.SHORT, '23')
     ui.historySequence([WorkflowChecks.INITIAL, WorkflowChecks.SHORT])
-    if (d.shortlistNote) ui.verifyEventNote(d, WorkflowChecks.SHORT, d.shortlistNote.toString())
-    else ui.blocked('Shortlist event details/optional Notes capability needs review; history chain was checked.')
+    ui.inspectOptionalHistoryDetails(d, WorkflowChecks.SHORT)
     ui.stage(WorkflowChecks.SHORT)
     ui.finish()
 } catch (Throwable failure) {
