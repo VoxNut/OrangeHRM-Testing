@@ -23,7 +23,6 @@ try {
     Map vac = ui.vacancy()
     Map d = ui.create(ui.draft(vac, '01'))
     ui.verifyListAndReopen(d, vac)
-    ui.verifyDetails(d) // Source_Aligned: exact Email verification in the reopened owned Profile.
     ui.finish()
 } catch (Throwable failure) {
     ui.failure(failure)

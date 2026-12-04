@@ -7,35 +7,44 @@ import java.time.Duration
  * Source contracts: ViewCandidateProfile.onCandidateUpdate, VacancyDropdown.setup.
  */
 class CandidateReadback {
+    static final String VACANCY_PROBE_HEADER = 'X-ASM10-Vacancy-Probe'
     final ExecutionContext context
     CandidateReadback(ExecutionContext c=ExecutionContext.current()){context=c}
     protected WebDriver browser(){ExecutionBrowser.driver()}
     static final String SCRIPT='''
         const absolute=arguments[0],params=arguments[1],done=arguments[arguments.length-1];
+        const probeHeader=arguments.length===5?arguments[2]:null,probeId=arguments.length===5?arguments[3]:null;
         let finished=false,timer,abort;const finish=x=>{if(finished)return;finished=true;clearTimeout(timer);done(x);};
         (async()=>{try{
           const u=new URL(absolute);
           if(u.origin!==location.origin||u.username||u.password||
-             !/^\\/web\\/index\\.php\\/api\\/v2\\/recruitment\\/(candidates\\/[1-9][0-9]*|vacancies)$/.test(u.pathname)){
+             !/^\\/web\\/index\\.php\\/api\\/v2\\/recruitment\\/(candidates\\/[1-9][0-9]*(?:\\/(?:history|interviews)\\/[1-9][0-9]*)?|vacancies)$/.test(u.pathname)){
             finish({error:'ORIGIN_OR_ENDPOINT'});return;
           }
           for(const [k,v] of Object.entries(params))if(v!==null&&v!==undefined)u.searchParams.set(k,String(v));
           abort=new AbortController();timer=setTimeout(()=>{abort.abort();finish({error:'TIMEOUT'});},15000);
-          const r=await fetch(u,{method:'GET',credentials:'same-origin',redirect:'error',cache:'no-store',headers:{Accept:'application/json'},signal:abort.signal});
+          const headers={Accept:'application/json'};
+          if(probeHeader)headers[probeHeader]=probeId;
+          const r=await fetch(u,{method:'GET',credentials:'same-origin',redirect:'error',cache:'no-store',headers,signal:abort.signal});
           if(!r.ok){finish({status:r.status,error:'HTTP'});return;}
           let body;try{body=await r.json();}catch(e){finish({status:r.status,error:'JSON_PARSE'});return;}
           finish({status:r.status,data:body?.data});
         }catch(e){finish({error:e.name==='AbortError'?'TIMEOUT':'TRANSPORT',errorType:e.name});}})();
     '''
     static String endpoint(String path){
-        assert path=='/api/v2/recruitment/vacancies' || path==~ /^\/api\/v2\/recruitment\/candidates\/[1-9]\d*$/ : 'Read endpoint not allowed'
+        assert path=='/api/v2/recruitment/vacancies' || path==~ /^\/api\/v2\/recruitment\/candidates\/[1-9]\d*(?:\/(?:history|interviews)\/[1-9]\d*)?$/ : 'Read endpoint not allowed'
         path
     }
     protected Map read(String path,Map params=[:]){
+        readInternal(path,params,null)
+    }
+    private Map readInternal(String path,Map params,String probeId){
         WebDriver d=browser()
         assert context.ownedDriver?.is(d) && context.browserSessionId==ExecutionBrowser.sessionId(d) : 'Readback driver/session ownership changed'
         assert d.windowHandles.contains(d.windowHandle) : 'Readback window unavailable'
         Map doc=CandidateNavigationRecovery.inspect(d)
+        if(probeId && CandidateNavigationRecovery.confirmedLogin(doc))
+            throw new PimEmployeeFixtures.Fault('VACANCY_PROBE_LOGIN_DOCUMENT','Vacancy probe was not dispatched from the login document')
         if(!CandidateNavigationRecovery.application(doc))throw new PimEmployeeFixtures.Fault('CANDIDATE_DOCUMENT_CONTEXT_INVALID','Readback requires a real mounted authenticated same-origin document')
         // Reuse the trusted route/origin resolver, never window.appGlobal or document.baseURI.
         String base=ApiReadTransport.resolve(d.currentUrl,'/api/v2/pim/employees')
@@ -44,7 +53,9 @@ class CandidateReadback {
         Map result;Throwable primary=null
         try {
             d.manage().timeouts().scriptTimeout(Duration.ofSeconds(20))
-            result=(Map)((JavascriptExecutor)d).executeAsyncScript(SCRIPT,url,params)
+            result=(Map)(probeId ?
+                ((JavascriptExecutor)d).executeAsyncScript(SCRIPT,url,params,VACANCY_PROBE_HEADER,probeId) :
+                ((JavascriptExecutor)d).executeAsyncScript(SCRIPT,url,params))
         } catch(WebDriverException e){primary=e;throw new PimEmployeeFixtures.Fault('CANDIDATE_READ_TRANSPORT_ERROR','Exact GET transport failed; no write replay',e)}
         finally {try{d.manage().timeouts().scriptTimeout(previous)}catch(WebDriverException e){if(primary)primary.addSuppressed(e);else throw e}}
         validate(result)
@@ -91,10 +102,32 @@ class CandidateReadback {
     }
     Map vacancyOptions(boolean add){
         Map params=[model:'summary',limit:0,excludeInterviewers:add];if(add)params.status=true
-        Map r=read('/api/v2/recruitment/vacancies',params)
+        vacancySummary(params,read('/api/v2/recruitment/vacancies',params))
+    }
+    Map vacancyObservation(String probeId){
+        assert probeId ==~ /[0-9a-f-]{36}/ : 'A Vacancy observation probe UUID is required'
+        Map params=[model:'summary',limit:0,excludeInterviewers:false]
+        vacancySummary(params,readInternal('/api/v2/recruitment/vacancies',params,probeId))
+    }
+    private static Map vacancySummary(Map params,Map r){
         if(!(r.data instanceof List) || !r.data.every{it instanceof Map && it.id instanceof Number && it.name instanceof String && it.status instanceof Boolean})
             throw new PimEmployeeFixtures.Fault('VACANCY_OPTIONS_SCHEMA_INVALID','Summary requires data array of numeric id/name/status')
         [params:params,status:r.status,data:r.data]
+    }
+    Map scheduledInterview(Map owned, String historyId) {
+        assert owned.ownership && owned.candidateId?.toString() == CandidateChecks.candidateId(owned.url?.toString())
+        assert historyId ==~ /[1-9]\d*/ : 'An exact numeric History ID is required'
+        String prefix = '/api/v2/recruitment/candidates/' + owned.candidateId
+        Map event = read(prefix + '/history/' + historyId).data as Map
+        String interviewId = event?.interview?.id?.toString()
+        assert event?.action?.id == 4 && interviewId ==~ /[1-9]\d*/ : 'History GET does not identify a scheduled interview'
+        Map interview = read(prefix + '/interviews/' + interviewId).data as Map
+        List people = interview?.interviewers as List
+        assert people && people.every { it.empNumber instanceof Number && it.empNumber > 0 } :
+            'Exact interview GET lacks numeric interviewer identities'
+        List<String> ids = people.collect { it.empNumber.toString() }
+        assert ids.toSet().size() == ids.size() : 'Duplicate persisted interviewer IDs'
+        return [historyId:historyId, interviewId:interviewId, interviewerIds:ids]
     }
     void pending(){
         Map pending=context.authentication.candidatePending as Map

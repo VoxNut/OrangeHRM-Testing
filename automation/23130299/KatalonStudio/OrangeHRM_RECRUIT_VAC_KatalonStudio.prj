@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Project>
-   <description>Recruitment Vacancies 25 test cases - ported from Katalon Recorder</description>
+   <description>ASM10 Recruitment - 75 cases across Vacancies, Candidates and Workflow</description>
    <name>OrangeHRM_RECRUIT_VAC_KatalonStudio</name>
    <tag></tag>
    <UUID>0cd07384-5cbe-4b12-9be7-cd67002f68cf</UUID>
