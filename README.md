@@ -1,30 +1,32 @@
 # Group01 – OrangeHRM Testing
 
-Dự án kiểm thử website [OrangeHRM Demo](https://opensource-demo.orangehrmlive.com/) cho môn Software Testing.
+Dự án môn Software Testing trên [OrangeHRM Demo](https://opensource-demo.orangehrmlive.com/).
 
-## Thành viên
-
-| MSSV | Họ tên | Vai trò | Chức năng |
+| Thành viên | MSSV | Phạm vi | Công cụ |
 | --- | --- | --- | --- |
-| 23130226 | Võ Minh Nhựt | Nhóm trưởng | PIM_EMP, PIM_PERSONAL, PIM_JOB |
-| 23130299 | Nguyễn Văn Thắng | Thành viên | RECR_VAC, RECR_CAND, RECR_FLOW |
-| 23130339 | Tôn Bích Trâm | Thành viên | TIME_ATTEND, TIME_MY, TIME_EMP |
-| 22130254 | Cao Tiến Thành | Thành viên | LEAVE_CONFIG, LEAVE_SELF, LEAVE_ADMIN |
-| 23130171 | Nguyễn Thị Thủy Linh | Thành viên | ADM_STRUCT, ADM_JOB, ADM_USER |
+| Võ Minh Nhựt (nhóm trưởng) | 23130226 | Employee List, Personal Details, Job Details | [Playwright](automation/23130226/Playwright/README.md) |
+| Nguyễn Văn Thắng | 23130299 | Vacancies, Candidates, Candidate Workflow | [Katalon Studio](automation/23130299/KatalonStudio/README.md) |
+| Tôn Bích Trâm | 23130339 | Attendance, My Timesheets, Employee Timesheets | [Puppeteer](automation/23130339/KatalonRecorder/timesheets_checklist_automation_guide.md) |
+| Cao Tiến Thành | 22130254 | Leave Types & Entitlements, Apply & My Leave, Leave List | [Cypress](automation/22130254/cypress/README.md) |
+| Nguyễn Thị Thủy Linh | 23130171 | Organization Structure, Job Titles, User Management | [Playwright](automation/23130171/Playwright/README.md) |
 
-## Tài liệu và mã nguồn
+## Cài đặt và chạy
 
-- [Phân công chức năng](docs/planning/function-allocation.md)
-- [Test case](docs/test-cases/README.md) · [Format workbook](docs/templates/README.md)
-- [Automation](automation/README.md) · [Kế hoạch triển khai](docs/automation/README.md)
-- [Dữ liệu test](test-data/README.md) · [Kết quả chạy](evidence/executions/README.md)
-- [Quy trình đóng góp](CONTRIBUTING.md)
-- [ASM8: cài đặt và chạy suite nhóm](Automation%20Testing%20Project%20-%20Group%2001/README.md)
-- [Slide cá nhân ASM8](docs/presentations/README.md)
+Cần Node.js 22+, Microsoft Edge và kết nối Internet. Chạy tại thư mục gốc.
 
-Mỗi thành viên tự chọn công cụ và ghi hướng dẫn chạy trong thư mục của mình. Tích hợp qua **nhánh cá nhân → PR → dev**; `main` lưu các mốc thống nhất.
+```powershell
+npm ci
+npx cypress install
+npm run check
+npm run test:pim
+npm run test:leave
+npm test
+```
 
+`npm test` chạy PIM và Leave qua runner, ghi các nhóm còn lại là Skipped. Xem hướng dẫn từng công cụ ở bảng trên và [cấu hình runner](Automation%20Testing%20Project%20-%20Group%2001/README.md) trước khi chạy.
 
-## Assignment 8 — Recruitment release (23130299)
+## Thư mục và kết quả
 
-Bổ sung bàn giao 02/11: báo cáo sửa phản hồi nhóm trưởng, Recruitment index, 75 case official.
+- `automation/<MSSV>/` chứa script của từng thành viên, `test-data/` chứa dữ liệu test.
+- `Test Report - Group 01/<RunID>/` chứa report HTML/JSON, `Envidence - Group01/<RunID>/` chứa ảnh, log và kết quả gốc.
+- [Tài liệu bàn giao](group01.txt) · [Điều phối ASM10](docs/ASM10.md) · [Quy trình đóng góp](CONTRIBUTING.md).

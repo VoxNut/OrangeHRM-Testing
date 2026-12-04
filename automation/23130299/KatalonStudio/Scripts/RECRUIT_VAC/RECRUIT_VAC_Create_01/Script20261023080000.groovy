@@ -1,3 +1,5 @@
+import recruitment.VacancyChecks
+import recruitment.EvidenceCapture
 import recruitment.RecorderBridge
 
 def runner = new RecorderBridge('RECRUIT_VAC_Create_01')
@@ -47,6 +49,8 @@ try {
     runner.step('assertValue', 'xpath=//label[normalize-space()="Hiring Manager"]/ancestor::div[contains(concat(" ",normalize-space(@class)," ")," oxd-input-group ")][1]//input[@placeholder="Type for hints..."]', '${managerName}')
     runner.step('waitForValue', 'xpath=//label[normalize-space()="Number of Positions"]/ancestor::div[contains(concat(" ",normalize-space(@class)," ")," oxd-input-group ")][1]//input', '1')
     runner.step('assertValue', 'xpath=//label[normalize-space()="Number of Positions"]/ancestor::div[contains(concat(" ",normalize-space(@class)," ")," oxd-input-group ")][1]//input', '1')
+    runner.step('assertNotChecked', VacancyChecks.PUBLISH, '')
+    EvidenceCapture.capture('AFTER_REOPEN', false, [vacancyUrl:runner.vars['savedVacancyUrl'], publish:false])
     runner.step('echo', 'PERSISTENCE ASSERTIONS PASSED for ${vacancyName} at ${savedVacancyUrl}', '')
     runner.step('echo', 'CLEANUP REMINDER: this test creates exactly one vacancy. Only delete this own generated record AFTER collecting evidence, or retain it as an explicitly tracked fixture.', '')
     runner.step('echo', 'SMOKE STEPS REUSED from user-supplied file.', '')

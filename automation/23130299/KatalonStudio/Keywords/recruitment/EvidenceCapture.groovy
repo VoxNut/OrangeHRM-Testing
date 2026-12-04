@@ -43,8 +43,8 @@ class EvidenceCapture {
     static boolean allowCheckpoint(List rows,String kind,boolean terminal) {
         if (rows.size()>=5) return false
         if (terminal) return true
-        if (rows.count { it.kind!='terminal' }>=3) return false
-        return rows.count { it.kind==kind } < (kind=='before' ? 2 : 1)
+        if (kind == 'assertion') return rows.count { it.kind == 'assertion' } < 2
+        return rows.count { it.kind==kind } < 1
     }
     static String checkpointLabel(String phase, boolean finalStatus) {
         String label=phase.replaceAll(/[^A-Za-z0-9_-]/,'_')
@@ -58,13 +58,19 @@ class EvidenceCapture {
             return requirements[id]?.expected ?: 'Workbook '+id
         } catch(Exception ignored) { return 'Workbook '+id }
     }
-    static void capture(String phase,boolean terminal=false) {
+    static void capture(String phase, boolean terminal = false, Map assertionContext = [:]) {
         ExecutionContext c=ExecutionContext.peek()
         if (!c?.evidence || !c.evidenceFolder) return
         if (!terminal && (c.fixtureDepth>0 || phase.contains('FIXTURE'))) return
         List rows=c.evidence.checkpoints as List
-        String kind=terminal ? 'terminal' : phase.contains('BEFORE') ? 'before' : phase.contains('AFTER') || phase.contains('VALIDATION') ? 'after' : 'observation'
-        if (!allowCheckpoint(rows,kind,terminal)) return
+        boolean keyCheckpoint = phase.contains('VALIDATION') || (phase.startsWith('AFTER') && phase.contains('REOPEN')) ||
+            phase in ['AFTER_RESET_DEFAULTS','AFTER_FILTERED_A_ONLY','INTERVIEW_DETAILS_VERIFIED','HISTORY_NOTE_VERIFIED','HISTORY_DETAILS_VERIFIED','RESULT_SET_VERIFIED']
+        String kind = terminal ? 'terminal' : keyCheckpoint ? 'assertion' : phase.contains('BEFORE') ? 'before' :
+            phase.contains('AFTER') ? 'after' : 'observation'
+        // Reserve a slot for a meaningful postcondition and one terminal or failure screenshot.
+        if (phase == 'AFTER_RESET_DEFAULTS' || phase == 'AFTER_FILTERED_A_ONLY') kind = phase.toLowerCase(Locale.ROOT)
+        if (!allowCheckpoint(rows,kind,terminal) || (!terminal && !keyCheckpoint && rows.count { it.kind != 'assertion' } >= 2)) return
+        if (rows.any { it.checkpoint == phase }) return
         long started=System.nanoTime()
         try {
             if (!c.ownedDriver) { println('[EVIDENCE UNAVAILABLE] No browser owned by this execution');return }
@@ -74,7 +80,7 @@ class EvidenceCapture {
             if (!safePage(url,!d.findElements(By.cssSelector('input[type=password]')).empty)) return
             byte[] bytes=((TakesScreenshot)d).getScreenshotAs(OutputType.BYTES)
             // Guard a navigation to Login occurring while the screenshot command was in flight.
-            if (!safePage(d.currentUrl,!d.findElements(By.cssSelector('input[type=password]')).empty)) return
+            if (d.currentUrl != url || !safePage(d.currentUrl,!d.findElements(By.cssSelector('input[type=password]')).empty)) return
             String label=checkpointLabel(phase,terminal && c.evidence.finalResult in ['FAILED','ERROR'])
             String shortLabel=terminal ? label.take(12) : kind=='before' ? 'BEFORE' : kind=='after' ? 'AFTER' : 'CHECK'
             File target=new File(c.evidenceFolder,stamp()+'_'+String.format('%03d',rows.size()+1)+'_'+shortLabel+'.png')
@@ -82,22 +88,24 @@ class EvidenceCapture {
             String browser=d instanceof HasCapabilities ? ((HasCapabilities)d).capabilities.browserName : d.class.simpleName
             URI u=new URI(url)
             rows << [timestamp:java.time.OffsetDateTime.now().toString(),browser:browser,url:u.scheme+'://'+u.host+u.path,
-                checkpoint:phase,kind:kind,expected:expectedFor(c.caseId),observed:[phase:phase,url:u.path,assertions:'Final result supplied by Katalon AfterTestCase'],elapsedMs:(System.nanoTime()-started).intdiv(1000000L),
+                checkpoint:phase,kind:kind,expected:expectedFor(c.caseId),observed:[phase:phase,url:u.path,caseId:c.caseId,executionId:c.executionId] + assertionContext,elapsedMs:(System.nanoTime()-started).intdiv(1000000L),
                 screenshotPath:target.name,sha256:MessageDigest.getInstance('SHA-256').digest(bytes).encodeHex().toString()]
         } catch(Throwable unavailable) { println('[EVIDENCE UNAVAILABLE] '+unavailable.class.simpleName) }
     }
     static void failure(Throwable error,String phase) {
         ExecutionContext c=ExecutionContext.peek()
         if (!c?.evidence) return
-        c.evidence.exception=[type:error.class.name,phase:phase]
+        c.evidence.exception=[type:error.class.name,phase:phase,
+            assertion:error instanceof AssertionError ? ExecutionReport.clean(error.message).take(400) : null]
         capture('STOPPED',true)
     }
+    private static boolean rowsHaveStopped(List rows) { rows.any { it.checkpoint == 'STOPPED' } }
     static void finish(String result) {
         ExecutionContext c=ExecutionContext.peek()
         try {
             if (!c?.evidence || !c.evidenceFolder) return
             c.evidence.finalResult=result
-            if (!(result=='SKIPPED' && c.evidence.preflight?.state!='READY'))
+            if (!rowsHaveStopped(c.evidence.checkpoints as List) && !(result=='SKIPPED' && c.evidence.preflight?.state!='READY'))
                 capture(result in ['FAILED','ERROR'] ? result : 'RESULT',true)
             AtomicFiles.json(new File(c.evidenceFolder,'evidence.json'),c.evidence,false)
         } catch(Throwable unavailable) { println('[EVIDENCE MANIFEST UNAVAILABLE] '+unavailable.class.simpleName) }

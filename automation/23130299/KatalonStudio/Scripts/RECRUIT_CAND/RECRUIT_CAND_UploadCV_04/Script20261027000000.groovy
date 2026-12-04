@@ -22,10 +22,11 @@ def ui = new CandidateChecks('RECRUIT_CAND_UploadCV_04')
 try {
     ui.preflightResume('pdf', true, true)
     Map vac = ui.vacancy(); Map d = ui.draft(vac, 'BIG')
+    ui.emptyVacancy(vac)
     ui.openAdd(d)
     def assets = new ResumeFiles(ui); long limit = assets.limit(); File oversize = assets.oversized(limit)
     assert oversize.length() == limit + 1L
-    ui.track([kind:'resume-input', filename:oversize.name, bytes:oversize.length(), boundary:'CV_LIMIT+1'])
+    ui.track([kind:'resume-input', filename:oversize.name, bytes:oversize.length(), sha256:CandidateChecks.sha256(oversize), boundary:'CV_LIMIT+1'])
     ui.invalidResume(d, vac, oversize, '(?i).*(size.*exceed|exceed.*size|file.*too large|maximum.*size).*')
     ui.finish()
 } catch (Throwable failure) {

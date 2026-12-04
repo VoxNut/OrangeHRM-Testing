@@ -39,7 +39,7 @@ try {
     runner.step('waitForElementPresent', 'xpath=//h6[normalize-space()=\'Edit Vacancy\']', '')
     runner.step('waitForValue', 'xpath=//label[normalize-space()=\'Vacancy Name\']/ancestor::div[contains(concat(\' \',normalize-space(@class),\' \'),\' oxd-input-group \')][1]//input', '${vacancyName}')
     runner.step('assertValue', 'xpath=//label[normalize-space()=\'Vacancy Name\']/ancestor::div[contains(concat(\' \',normalize-space(@class),\' \'),\' oxd-input-group \')][1]//input', '${vacancyName}')
-    runner.step('storeEval', '\'UNSAVED_\'+new Date().getTime()', 'unsavedName')
+    runner.step('storeEval', '\'G01_23130299_\'+new Date().getTime()+\'_UNSAVED\'', 'unsavedName')
     checks.replaceField(VacancyChecks.input('Vacancy Name'), runner.vars['unsavedName'])
     runner.step('assertValue', 'xpath=//label[normalize-space()=\'Vacancy Name\']/ancestor::div[contains(concat(\' \',normalize-space(@class),\' \'),\' oxd-input-group \')][1]//input', '${unsavedName}')
     runner.step('echo', 'SCREENSHOT_CHECKPOINT RECRUIT_VAC_CancelUpdate_01_03_BEFORE_CANCEL_UPDATE.png', '')
@@ -56,6 +56,8 @@ try {
     runner.step('assertValue', 'xpath=//label[normalize-space()=\'Hiring Manager\']/ancestor::div[contains(concat(\' \',normalize-space(@class),\' \'),\' oxd-input-group \')][1]//input[@placeholder=\'Type for hints...\']', '${managerName}')
     runner.step('assertChecked', 'xpath=//div[contains(concat(\' \',normalize-space(@class),\' \'),\' orangerhrm-switch-wrapper \')][.//*[normalize-space()=\'Active\']]//input[@type=\'checkbox\']', '')
     runner.step('echo', 'ASSERTIONS COMPLETED: RECRUIT_VAC_CancelUpdate_01; inspect screenshot tab and keep own fixture ledger.', '')
+    recruitment.EvidenceCapture.capture('AFTER_CANCEL_REOPEN', false, [vacancyUrl:runner.vars['savedVacancyUrl'], state:'BASELINE_UNCHANGED'])
+    checks.assertAbsent(runner.vars['unsavedName'])
     runner.finished()
 } catch (Throwable t) {
     runner.failed(t)
