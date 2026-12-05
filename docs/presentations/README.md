@@ -1,4 +1,8 @@
-# Slide ASM8
+# Slide nhóm
+
+[Final Presentation – Group01](https://docs.google.com/presentation/d/10id_zKBrnwTy4KJfLqk05_Ocu4L4vRHaVTStVAP7q2Q/edit).
+
+## Slide cá nhân ASM8
 
 [PIM – Võ Minh Nhựt](23130226_VoMinhNhut.pptx): 10 slide, đủ 8 phần theo đề, có ảnh và kết quả thực tế ngày 31/10/2026.
 

@@ -1,8 +1,5 @@
 # Test case
 
-- `members/Group01_MaSV_HoTen.xlsx`: workbook cá nhân.
-- `merged/Group01_OrangeHRM.xlsx`: tên workbook chung dự kiến; chưa có tệp gộp trong `dev`.
+Cập nhật Function Analysis, Test Scenarios và Test Cases trực tiếp trên [Google Sheets chung](https://docs.google.com/spreadsheets/d/1EoeV0Pma09HqQg4znGyLsuH_vyKQ3CM0qMKJEVVxadQ/edit). Workbooks trong `members/` là bản nộp theo tuần.
 
-Trước khi ghép, kiểm tra đúng [phân công](../planning/function-allocation.md), [format](../templates/README.md), ID không trùng, 20–30 case/chức năng, input/expected và dependency. Giữ tác giả, Case ID và kết quả của từng người; kiểm tra lại công thức report sau khi ghép.
-
-Merge qua PR vào `dev`. Gói ZIP Classroom lưu ngoài repo.
+Đối chiếu [phân công](../planning/function-allocation.md) và [mẫu giảng viên](../templates/README.md). Giữ nguyên tên cột của mẫu, Case ID và tác giả. Ghi Actual Output và Result từ lần chạy có bằng chứng. Chèn ảnh vào ô Note nếu có minh chứng bằng ảnh.

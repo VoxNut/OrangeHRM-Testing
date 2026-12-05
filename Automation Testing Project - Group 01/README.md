@@ -4,6 +4,8 @@ Runner ASM8 gọi script gốc trong `automation/MSSV/`, chạy tuần tự trê
 
 ## Cài đặt
 
+Trên `main` và `dev`, `npm run check` dừng với `ENOENT` vì script Time ASM7 đã chuyển vào `automation/23130339/Puppeteer/`. Các lệnh qua runner cần inventory hợp lệ. Xem [hướng dẫn chạy riêng](../automation/README.md) nếu chỉ cần chạy một module.
+
 Cần Node.js 22+, Microsoft Edge, mạng Internet. Chạy tại repo root:
 
 ```powershell
@@ -46,11 +48,8 @@ Mỗi lệnh tạo Run ID mới. `npm test` chọn toàn bộ inventory; `--memb
 
 PIM_EMP dùng ID fixture cố định, không chạy đồng thời. Personal/Job và Leave tạo dữ liệu riêng. Kiểm tra ledger cleanup trước khi chạy lại; chỉ dọn bản ghi xác nhận thuộc lần chạy. Retest lưu Run ID riêng và so sánh cùng Case ID trước khi kết luận flaky.
 
-## Việc cần hoàn thiện
+## Điều kiện để chạy Full Suite ASM10
 
-1. Linh xác nhận lệnh runner Admin, fixture theo module và kết quả cleanup.
-2. Trâm xác nhận lệnh chạy ba script với fixture riêng và báo cáo theo ID.
-3. Thắng xác nhận môi trường Katalon và báo cáo của ba suite Recruitment.
-4. Nhóm trưởng đối chiếu đầu ra với manifest trước khi chạy cả nhóm và ghi báo cáo ASM10.
+Kết nối runner với bản Admin ba module, Time Puppeteer và Recruitment Katalon Studio. Đối chiếu fixture, cleanup và kết quả theo Case ID trước khi ghi báo cáo chung. Xem [hướng dẫn chạy riêng](../automation/README.md) và [tổng kết ASM10](../docs/ASM10.md).
 
 [Báo cáo](../Test%20Report%20-%20Group%2001/README.md) · [Minh chứng](../Envidence%20-%20Group01/README.md)

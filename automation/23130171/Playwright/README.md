@@ -1,16 +1,15 @@
 # Admin – Playwright
 
-`23130171_NguyenThiThuyLinh_ASM7.mjs` khai báo 25 case ADM_STRUCT bằng `@playwright/test`. `run-adm.mjs` là runner riêng cho cùng phạm vi. Chưa có script ADM_JOB/ADM_USER trong `dev`.
+Ba module gồm `ADM_STRUCT`, `ADM_JOB` và `ADM_USER`. Chạy trong `automation/23130171/Playwright/` với Node.js 22+. Chuẩn bị dữ liệu riêng theo [kế hoạch Admin](../../../docs/automation/adm-checklist.md). Cấp `ADM_USERNAME` và `ADM_PASSWORD` qua môi trường khi dùng tài khoản riêng.
 
-Cài bằng `npm ci` trong thư mục này. [Danh sách case](ASM7.md) · [Minh chứng đã nộp](../../../evidence/executions/23130171/ADM_STRUCT/).
-# OrangeHRM Admin · 23130171
-
-Cần Node.js 22 trở lên. Mở terminal tại thư mục chứa `package.json`.
-
-```bash
+```powershell
 npm ci
 npx playwright install chromium
-npm run admin:initial
+npm run struct
+npm run job
+npm run user
 ```
 
-- Chạy riêng với `npm run admin:initial -- --module ADM_STRUCT`. Đổi thành `ADM_JOB` ho�
+`npm run admin:initial` chạy cả ba module và ghi report theo lượt. Dùng `-- --module ADM_JOB` để chọn module. Dùng `npm run admin:retest` khi đã kiểm tra điều kiện của lần chạy lại.
+
+Đối chiếu `summary.json` với `results.json`, log, ảnh và kết quả cleanup. Ghi lý do cho mỗi case Skipped hoặc Blocked. [Báo cáo Admin trên dev](../../../evidence/executions/23130171/).

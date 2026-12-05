@@ -1,6 +1,6 @@
 # Phân công chức năng
 
-Mỗi thành viên phụ trách 3 chức năng, thiết kế 20–30 case/chức năng; mục tiêu 25 case. Nội dung chi tiết và số case thực tế nằm trong workbook cá nhân.
+Mỗi thành viên phụ trách 3 chức năng, thiết kế 20–30 case/chức năng; mục tiêu 25 case. Nội dung chi tiết và số case thực tế nằm trong [Test Cases và phân công chung](https://docs.google.com/spreadsheets/d/1EoeV0Pma09HqQg4znGyLsuH_vyKQ3CM0qMKJEVVxadQ/edit).
 
 | Mã | Phạm vi | Người phụ trách |
 | --- | --- | --- |
