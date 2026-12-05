@@ -1,6 +1,6 @@
-# Assignment 8 — Recruitment, Group 01, Nguyễn Văn Thắng (23130299)
+# Recruitment – Katalon Studio
 
-75 case / 3 suite VAC, CAND, FLOW (25 case/suite). Mở `OrangeHRM_RECRUIT_VAC_KatalonStudio.prj` bằng Katalon Studio **11.6.0**. Latest local: **71 PASSED / 0 FAILED / 3 ERROR / 1 SKIPPED**; đây là ba execution cá nhân riêng. **ASM8_INTEGRATION_NOT_VERIFIED; Recruitment giữ SKIPPED theo nhóm trưởng.** ERROR là trạng thái riêng do Katalon ghi, không quy đổi thành FAILED. Sửa source offline không nâng kết quả.
+75 case / 3 suite VAC, CAND, FLOW (25 case/suite). Mở `OrangeHRM_RECRUIT_VAC_KatalonStudio.prj` bằng Katalon Studio **11.6.0**. Báo cáo lịch sử 02/11 ghi 71 Passed, 3 Error và 1 Skipped. Xem mục Report và evidence để đối chiếu bản ASM10 trên Google Sheets. Runner nhóm hiện ghi Recruitment là Skipped.
 
 ## Cài đặt và cấu hình
 
@@ -29,12 +29,10 @@ FIRST_RUN và RETEST: đặt ASM8_RUN_KIND **trước khi mở Studio**; giữ o
 
 ## Report và evidence
 
-Điểm vào repository đã kiểm tra link: [Recruitment report index](../../../Test%20Report%20-%20Group%2001/Individual/23130299/index.html), [75 case](../../../Test%20Report%20-%20Group%2001/Individual/23130299/RESULTS75.md), [failure analysis](../../../Test%20Report%20-%20Group%2001/Individual/23130299/recruitment-failure-analysis.md). Các đường dẫn `Reports/` và `Documentation/` bên dưới mô tả layout project lúc chạy; bản nộp nằm trong index repository này.
+Kết quả theo Case ID trong Google Sheets chung của ASM10. [Vacancies](https://docs.google.com/spreadsheets/d/1EoeV0Pma09HqQg4znGyLsuH_vyKQ3CM0qMKJEVVxadQ/edit#gid=1942945564) · [Candidates](https://docs.google.com/spreadsheets/d/1EoeV0Pma09HqQg4znGyLsuH_vyKQ3CM0qMKJEVVxadQ/edit#gid=649401835) · [Candidate Workflow](https://docs.google.com/spreadsheets/d/1EoeV0Pma09HqQg4znGyLsuH_vyKQ3CM0qMKJEVVxadQ/edit#gid=2067757775) · [Test Report](https://docs.google.com/spreadsheets/d/1EoeV0Pma09HqQg4znGyLsuH_vyKQ3CM0qMKJEVVxadQ/edit#gid=1068150245).
 
-Official HTML/JUnit/console/execution logs ở `Reports/<launch>/<suite>/<execution>/`. Supplementary `results.json`, `results.html`, `results.xml`, `execution.log` ở `evidence/executions/23130299/RECRUIT_<module>_<UUID-prefix>/reports/UNCLASSIFIED/`. Đây là callback-derived bổ sung, không thay official Katalon report. `Documentation/index.html`, `RESULTS75.csv`, `RESULTS75.json`, `ERROR_STOPPED_ANALYSIS.md` map case → execution UUID → ảnh/log/report. Tên ảnh ERROR/STOPPED không quyết định final status. Historical official files giữ nguyên SHA, có thể chứa đường dẫn máy tác giả trong metadata; dùng index tương đối mới để truy cập.
+Lưu report HTML/JUnit và log gốc từ `Reports/` của Katalon. Đối chiếu execution UUID và Case ID khi dùng ảnh hoặc `results.json` bổ sung. [Minh chứng trong repo](../../../evidence/executions/23130299/).
 
 ## Kiểm tra offline và giới hạn
 
-Kiểm chứng bổ sung 02/11: **OFFLINE PORTABILITY VERIFIED** — harness gốc 10/10 trong temporary directory mới; layout repo với khoảng trắng, UUID/case manifest và preflight-only PASS. Antlr2/Parrot production 104 units PASS. Log mới tại [team-feedback/offline](../../../maintenance/asm8-23130299/team-feedback/offline/). Log portability cũ dừng sau 9 nhóm được bảo toàn, không sửa lại để thành PASS. Không có browser execution hoặc cross-machine browser PASS.
-
-Blocker: VAC_Filter_02 requirement discrepancy; CAND_UploadCV_04 thiếu exact byte limit; FLOW_Status_01 thiếu persistence readback Candidate81, underlying cause UNKNOWN; FLOW_SelectInterviewer_02 đã sửa locator Add Another nhưng chưa có official browser retest. Bốn case giữ ERROR/SKIPPED. Xem `Documentation/SMOKE_PLAN.md` trước retest. Package integrity READY chỉ xác nhận source/report/evidence có thật và ZIP hợp lệ, không chứng nhận mọi case PASSED hay máy khác đã chạy được.
+Lượt kiểm tra offline ngày 02/11 xác nhận cấu hình preflight và đường dẫn report. Đối chiếu fixture và trạng thái Error/Skipped trên lần chạy sẽ báo cáo. Tham khảo [SMOKE_PLAN](Documentation/SMOKE_PLAN.md) khi retest.

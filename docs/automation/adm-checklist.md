@@ -11,6 +11,6 @@
 
 Case xóa đơn vị cần kiểm tra quan hệ cha/con. Case replace/delete Job Specification cần chuẩn bị tệp ban đầu. Các case quản lý tài khoản cần dùng tài khoản test riêng để kiểm tra role/status và tránh ảnh hưởng tài khoản demo.
 
-`dev` hiện có 25 case ADM_STRUCT; chưa có script ADM_JOB/ADM_USER. Trước chạy chung, thay selector sửa/xóa `.first()`/`.last()` bằng node test duy nhất, bổ sung assertion sau lưu và cleanup theo ID.
+Cả ba module có script Playwright riêng. Dùng báo cáo từng lượt để đối chiếu trạng thái. Runner nhóm hiện còn dùng inventory Admin từ ASM7.
 
 [Script và lệnh chạy](../../automation/23130171/Playwright/README.md) · [Minh chứng đã nộp](../../evidence/executions/23130171/ADM_STRUCT/)

@@ -2,38 +2,23 @@
 
 ## Tài liệu và script
 
-- Workbook: `docs/test-cases/members/Group01_MaSV_HoTen.xlsx`; mỗi người phụ trách 3 chức năng, 20–30 case/chức năng.
-- ID: `Module_Action_XX`, đánh số từ 01 cho từng hành động, ví dụ `PIM_EMP_Create_01`.
-- Script: `automation/MaSV/TenCongCu/`; kèm cách cài đặt, chạy và chuẩn bị/dọn dữ liệu.
-- Kết quả: `evidence/executions/MaSV/RunID/`; cập nhật Result theo log của đúng lần chạy.
-- Nhóm trưởng ghép workbook đã review vào `docs/test-cases/merged/Group01_OrangeHRM.xlsx`.
+- Cập nhật trực tiếp các Google Sheets chung cho Function Analysis, Test Scenarios, Test Cases, tiến độ và Defect List. Xem [group01.txt](group01.txt).
+- Giữ Case ID theo mẫu `Module_Action_XX`, ví dụ `PIM_EMP_Create_01`. Lưu Actual Result và Status theo lượt chạy. Chèn ảnh minh chứng vào ô phù hợp trong mẫu.
+- Lưu script trong `automation/<MSSV>/<CôngCụ>/`, kèm bước cài đặt, chạy, chuẩn bị và dọn fixture. Lưu report theo Run ID.
 
 ## Git
 
-Ví dụ trên nhánh `nhut`:
+Mỗi thành viên tự commit, push nhánh cá nhân và mở ít nhất một Pull Request. Ví dụ đồng bộ nhánh `nhut` trước khi sửa.
 
 ```powershell
 git fetch origin
 git switch nhut
 git pull --ff-only origin nhut
-git merge origin/main
-git add -- <duong-dan-file>
-git commit -m "docs: update test cases"
-git push origin nhut
+git merge origin/dev
 ```
 
-Tạo PR vào `main` cho các cập nhật sau bàn giao ASM10. Nhóm trưởng review và merge. Chỉ chỉnh phần được giao. Xử lý conflict workbook cùng tác giả.
+Mở PR vào `dev` để nhóm trưởng review. Đối chiếu Case ID, dependency, fixture, cleanup, report và hướng dẫn chạy trước khi merge. `main` là nhánh bàn giao.
 
-Trước khi merge: kiểm tra tên file, ID, input/expected, dependency, công thức report và hướng dẫn chạy.
+## Bàn giao ASM10
 
-## Nộp bài
-
-| Bài | File nộp |
-| --- | --- |
-| ASM6 | `MaSV_HoTen.zip`: `Group01.txt`, ảnh Git `MaSV_HoTen.png`, `Group01_MaSV_HoTen.xlsx` |
-| ASM7 | Script `MaSV_HoTen_ASM7` (nhiều tệp nén ZIP) và `MaSV_HoTen_ASM7.txt`: dòng 1 link YouTube, dòng 2 link repo public |
-| ASM8 | `MaSV_HoTen.pptx` và `MaSV_HoTen_TestScript.zip`; project, report và evidence nhóm lưu trên Git |
-
-Giữ gói nộp ngoài repo; `submission/`, `submissions/`, `node_modules/` và thông tin đăng nhập riêng không được commit.
-
-ASM8: chạy tuần tự qua [project nhóm](Automation%20Testing%20Project%20-%20Group%2001/README.md). Giữ riêng từng Run ID và retest; không cộng lại case trùng từ ASM7 hoặc biến Skipped thành Pass.
+File `Group01_ASM10.docx` trỏ tới [thư mục nộp chung](https://drive.google.com/drive/folders/1PmJMrOsDuj7qvcgaWWcDx2R3iCrDWS6U). Kiểm tra quyền truy cập của giảng viên với các link trong [group01.txt](group01.txt). Lưu gói nộp cá nhân, dependency đã cài và thông tin đăng nhập ngoài Git.

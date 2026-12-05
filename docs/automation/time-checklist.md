@@ -1,17 +1,9 @@
-# Timesheets – Kế hoạch automation
+# Time – Kế hoạch automation
 
-[Workbook]: 66 case/chức năng cho Time.
+66 test case gồm 25 Attendance, 21 My Timesheets và 20 Employee Timesheets trong [Google Sheets chung](https://docs.google.com/spreadsheets/d/1EoeV0Pma09HqQg4znGyLsuH_vyKQ3CM0qMKJEVVxadQ/edit).
 
-## Thực hiện
+1. Chuẩn bị tài khoản, nhân viên, bản ghi chấm công và bảng giờ test riêng. Xác nhận múi giờ, kỳ tuần, project và activity.
+2. Chạy từng phần bằng Puppeteer, đối chiếu thời lượng, tổng giờ, trạng thái và dữ liệu sau khi mở lại.
+3. Ghi Actual Result, trạng thái, ảnh và log theo Case ID. Ghi rõ fixture thiếu hoặc lỗi môi trường, rồi dọn dữ liệu của lượt chạy.
 
-1. Xác nhận UI, validation, định dạng ngày, tổng giờ (Total) và danh mục dự án.
-2. Chuẩn bị nhân viên/bảng giờ test riêng; ghi nhận Employee Id, trạng thái Submit và dữ liệu hàng ngang/dọc.
-3. Kiểm tra Create/Search, chỉnh sửa số giờ, thêm/xóa dòng công việc và phê duyệt/từ chối.
-4. Assert dữ liệu sau Save/Approve; negative case phải kiểm tra lỗi (ví dụ: vượt quá 24h/ngày, bỏ trống comment khi reject) và dữ liệu không được lưu sai.
-5. Lưu log/ảnh trước cleanup; chỉ xóa đúng bảng giờ của lần chạy.
-
-Case sửa đổi mở bằng tài khoản quản trị hoặc nhân viên tương ứng. Runner script dùng ID và module phân tách, không chạy đồng thời để tránh xung đột dữ liệu.
-
-`npm run timesheets` triển khai đầy đủ các test case cho My Timesheets và Employee Timesheets, gồm validation, lưu/mở lại, chỉnh sửa giờ và trạng thái duyệt.
-
-[Script và lệnh chạy] · [Kết quả]
+[Hướng dẫn Time](../../automation/23130339/Puppeteer/timesheets_checklist_automation_guide.md) · [Báo cáo theo thành viên](../../evidence/executions/README.md).

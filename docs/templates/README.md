@@ -14,4 +14,4 @@ Tham khảo [workbook mẫu](../test-cases/members/Group01_23130226_VoMinhNhut.x
 
 ID dùng `Module_Action_XX`, đánh số từ 01 theo hành động. Mỗi chức năng có 20–30 case; cập nhật công thức report khi thay số dòng.
 
-Ví dụ: First Name rỗng, Last hợp lệ, ID chưa tồn tại → Save → First Name báo Required, không tạo nhân viên. Case chưa chạy để `Untested`; sau chạy ghi actual và link log/ảnh.
+Ví dụ: First Name rỗng, Last hợp lệ, ID chưa tồn tại → Save → First Name báo Required, không tạo nhân viên. Case chưa chạy để `Untested`; sau khi chạy điền Actual Output và Result. Chèn ảnh minh chứng vào ô Note nếu có.
