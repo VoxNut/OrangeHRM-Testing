@@ -10,11 +10,11 @@
 | Admin | Linh | Đối chiếu các case Failed, Skipped và kết quả cleanup của ba module trước khi chạy nhóm. |
 | Recruitment | Thắng | Đối chiếu fixture và các case Error, Failed, Skipped với report gốc theo Case ID. |
 
-Kiểm tra inventory bằng `npm run check` sau khi xử lý đường dẫn Time trong runner nhóm. Dùng đúng phiên bản script đã chốt, ghi commit, Run ID, thời gian và dữ liệu thiết lập của lần chạy. Tách Failed do assertion khỏi Blocked do môi trường hoặc fixture. Retest ghi Run ID riêng và liên kết về kết quả gốc.
+Kiểm tra inventory bằng `npm run check` trước khi chạy runner nhóm. Dùng đúng phiên bản script đã chốt, ghi commit, Run ID, thời gian và dữ liệu thiết lập của lần chạy. Tách Failed do assertion khỏi Blocked do môi trường hoặc fixture. Retest ghi Run ID riêng và liên kết về kết quả gốc.
 
 Mỗi tác giả cập nhật phần của mình trên Google Sheets, chèn ảnh trực tiếp vào ô Note của Test Cases hoặc ô Evidence của Defect List và mở PR từ nhánh riêng khi có sửa đổi. Nhóm trưởng kiểm tra output các runner, phối hợp chạy nhóm và liên kết kết quả chung. Mỗi thành viên chuẩn bị demo một script và giải thích một defect đã xác nhận.
 
-Bảng Test Cases chung bao phủ 15 chức năng. Đối chiếu các ô Input, Actual Output và Note theo báo cáo gốc trước khi chốt. Tab Test Report hiện báo `#REF!` ở TIME_MY và TIME_EMP, nên các ô tổng và tỷ lệ cũng chưa tính được. Hai JSON Time bên dưới vẫn truy được theo từng lượt.
+Bảng Test Cases chung bao phủ 15 chức năng. Đối chiếu các ô Input, Actual Output và Note theo báo cáo gốc trước khi chốt. Tab Test Report tổng hợp 366 Case ID từ các lượt của từng thành viên, gồm 306 Pass, 13 Fail, 7 Blocked và 40 Skipped. Tỷ lệ thực thi là 87,16%, tỷ lệ Pass trong 319 case đã thực thi là 95,92%.
 
 ## Kết quả kiểm thử
 

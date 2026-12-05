@@ -4,7 +4,7 @@ Chuẩn bị Node.js 22+ và Puppeteer. Cài dependency từ thư mục gốc c�
 
 ```powershell
 npm install --no-save --package-lock=false puppeteer
-cd automation/23130339/Puppeteer
+cd automation/23130339_TonBichTram_TestScripts/Puppeteer
 ```
 
 | Chức năng | Script | Dữ liệu kiểm thử |

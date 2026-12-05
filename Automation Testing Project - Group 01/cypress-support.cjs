@@ -1,1 +1,1 @@
-require('../automation/22130254/cypress/support/commands.js');
+require('../automation/22130254_CaoTienThanh_TestScripts/cypress/support/commands.js');

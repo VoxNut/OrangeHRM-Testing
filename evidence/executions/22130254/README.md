@@ -10,7 +10,7 @@
 - **Môn học:** Kiểm thử phần mềm (Software Testing)
 - **Quản lý mã nguồn:** Git / GitHub (nhánh `origin/thanh`, commit `c1c08323e76458be5aef08cc36561968df9617f9`)
 - **Runner tích hợp nhóm:** [Automation Testing Project - Group 01/run.mjs](../../../Automation%20Testing%20Project%20-%20Group%2001/run.mjs) & [summarize.mjs](../../../Automation%20Testing%20Project%20-%20Group%2001/summarize.mjs)
-- **Script cá nhân tích hợp:** [automation/22130254/cypress/e2e/leave/22130254_CaoTienThanh_ASM7.cy.js](../../../automation/22130254/cypress/e2e/leave/22130254_CaoTienThanh_ASM7.cy.js)
+- **Script cá nhân tích hợp:** [automation/22130254_CaoTienThanh_TestScripts/cypress/e2e/leave/22130254_CaoTienThanh_ASM7.cy.js](../../../automation/22130254_CaoTienThanh_TestScripts/cypress/e2e/leave/22130254_CaoTienThanh_ASM7.cy.js)
 
 ## 2. Testing Environment (Môi trường kiểm thử)
 - **Website kiểm thử (SUT):** OrangeHRM OS 5.9 Demo (`https://opensource-demo.orangehrmlive.com/`)
@@ -105,7 +105,7 @@ $$\text{Pass Rate} = \frac{\text{Passed}}{\text{Executed}} \times 100\% = \frac{
   Trong script ban đầu, ngay khi thấy `.oxd-toast`, hàm `ctx.openTypeEdit()` gọi ngay `cy.leavePage('Configure', 'Leave Types')`. Do tại thời điểm đó URL vẫn là `/defineLeaveType`, `cy.leavePage` thực hiện bấm vào tab `Leave List` và chờ request `@leaveNavigation...Reset`. Đúng lúc đó, sự kiện auto-redirect 1.2 giây của trang `/defineLeaveType` kích hoạt và chuyển trình duyệt về `/leaveTypeList`, làm trình duyệt **hủy (abort)** request tới `Leave List` khiến `cy.wait()` bị timeout sau 20 giây.
 - **Giải pháp khắc phục đã áp dụng:**
   1. Bổ sung `cy.location('pathname').should('include', '/leaveTypeList'); cy.ready();` ngay sau `ctx.success('Successfully Saved' | 'Successfully Updated')` khi thêm/sửa Leave Type để đợi trang hoàn tất auto-redirect tự nhiên.
-  2. Cập nhật `ctx.openTypes()` trong [22130254_CaoTienThanh_ASM7.cy.js](../../../automation/22130254/cypress/e2e/leave/22130254_CaoTienThanh_ASM7.cy.js): nếu trình duyệt đã ở `/leaveTypeList` thì gọi `cy.ready()` và thao tác trực tiếp trên bảng, không điều hướng vòng qua `Leave List`.
+  2. Cập nhật `ctx.openTypes()` trong [22130254_CaoTienThanh_ASM7.cy.js](../../../automation/22130254_CaoTienThanh_TestScripts/cypress/e2e/leave/22130254_CaoTienThanh_ASM7.cy.js): nếu trình duyệt đã ở `/leaveTypeList` thì gọi `cy.ready()` và thao tác trực tiếp trên bảng, không điều hướng vòng qua `Leave List`.
 
 ## 12. Screenshots and Logs (Minh chứng ảnh chụp và nhật ký thực thi)
 - **75 ảnh chụp màn hình PASS (`TC_LEAVE_CONFIG_001`..`025`, `TC_LEAVE_SELF_001`..`025`, `TC_LEAVE_ADMIN_001`..`025`):** Lưu tại [evidence/executions/22130254/screenshots/](screenshots/)

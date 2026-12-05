@@ -189,7 +189,7 @@
     <key name="CopyFile.RECENT_KEYS">
       <recent name="$PROJECT_DIR$/evidence/executions/23130171" />
       <recent name="$PROJECT_DIR$/evidence/executions/23130171/Ket_qua" />
-      <recent name="$PROJECT_DIR$/automation/23130171/Playwright" />
+      <recent name="$PROJECT_DIR$/automation/23130171_NguyenThiThuyLinh_TestScripts/Playwright" />
       <recent name="$PROJECT_DIR$/automation" />
     </key>
     <key name="MoveFile.RECENT_KEYS">
@@ -199,7 +199,7 @@
   </component>
   <component name="RunManager" selected="npm.job">
     <configuration name="admin" type="js.build_tools.npm" temporary="true" nameIsGenerated="true">
-      <package-json value="$PROJECT_DIR$/automation/23130171/Playwright/package.json" />
+      <package-json value="$PROJECT_DIR$/automation/23130171_NguyenThiThuyLinh_TestScripts/Playwright/package.json" />
       <command value="run" />
       <scripts>
         <script value="admin" />
@@ -209,7 +209,7 @@
       <method v="2" />
     </configuration>
     <configuration name="job" type="js.build_tools.npm" temporary="true" nameIsGenerated="true">
-      <package-json value="$PROJECT_DIR$/automation/23130171/Playwright/package.json" />
+      <package-json value="$PROJECT_DIR$/automation/23130171_NguyenThiThuyLinh_TestScripts/Playwright/package.json" />
       <command value="run" />
       <scripts>
         <script value="job" />
@@ -219,7 +219,7 @@
       <method v="2" />
     </configuration>
     <configuration name="struct" type="js.build_tools.npm" temporary="true" nameIsGenerated="true">
-      <package-json value="$PROJECT_DIR$/automation/23130171/Playwright/package.json" />
+      <package-json value="$PROJECT_DIR$/automation/23130171_NguyenThiThuyLinh_TestScripts/Playwright/package.json" />
       <command value="run" />
       <scripts>
         <script value="struct" />
@@ -229,7 +229,7 @@
       <method v="2" />
     </configuration>
     <configuration name="test" type="js.build_tools.npm" temporary="true" nameIsGenerated="true">
-      <package-json value="$PROJECT_DIR$/automation/23130171/Playwright/package.json" />
+      <package-json value="$PROJECT_DIR$/automation/23130171_NguyenThiThuyLinh_TestScripts/Playwright/package.json" />
       <command value="run" />
       <scripts>
         <script value="test" />
@@ -239,7 +239,7 @@
       <method v="2" />
     </configuration>
     <configuration name="user" type="js.build_tools.npm" temporary="true" nameIsGenerated="true">
-      <package-json value="$PROJECT_DIR$/automation/23130171/Playwright/package.json" />
+      <package-json value="$PROJECT_DIR$/automation/23130171_NguyenThiThuyLinh_TestScripts/Playwright/package.json" />
       <command value="run" />
       <scripts>
         <script value="user" />

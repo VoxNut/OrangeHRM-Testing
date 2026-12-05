@@ -17,7 +17,7 @@ $env:ASM8_RUN_KIND = 'FIRST_RUN' # hoặc RETEST cho lượt có chủ đích
 # $env:ASM7_EVIDENCE_ROOT = '<absolute-dedicated-output-directory>'
 ```
 
-Không đặt ASM7_EVIDENCE_ROOT thì project độc lập ghi `evidence/executions/23130299`; khi đặt đúng `automation/23130299/KatalonStudio` trong repository, ghi namespace 23130299 của repo. Relative `asm7OutputDir` resolve theo project; mỗi execution/case có UUID riêng, không ghi đè ảnh. Không trỏ vào namespace thành viên khác. Runtime temp/download/Chrome profile ở `runtime/ASM7/executions/<UUID>` là dữ liệu chạy, không nộp vào Git.
+Không đặt ASM7_EVIDENCE_ROOT thì project độc lập ghi `evidence/executions/23130299`; khi đặt đúng `automation/23130299_NguyenVanThang_TestScripts/KatalonStudio` trong repository, ghi namespace 23130299 của repo. Relative `asm7OutputDir` resolve theo project; mỗi execution/case có UUID riêng, không ghi đè ảnh. Không trỏ vào namespace thành viên khác. Runtime temp/download/Chrome profile ở `runtime/ASM7/executions/<UUID>` là dữ liệu chạy, không nộp vào Git.
 
 ## Chạy có kiểm soát
 

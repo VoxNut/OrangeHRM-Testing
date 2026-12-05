@@ -6,11 +6,11 @@ Dự án cuối kỳ Software Testing của Group01. Nhóm phân tích 15 chức
 
 | Thành viên | MSSV | GitHub | Phạm vi | Công cụ và hướng dẫn |
 | --- | --- | --- | --- | --- |
-| Võ Minh Nhựt (nhóm trưởng) | 23130226 | VoxNut | Employee List & Add Employee, Personal Details, Job Details | [Playwright](automation/23130226/Playwright/README.md) |
-| Nguyễn Văn Thắng | 23130299 | Background69 | Vacancies, Candidates, Candidate Workflow | [Katalon Studio](automation/23130299/KatalonStudio/README.md) |
-| Tôn Bích Trâm | 23130339 | Bichtram-287 | Attendance, My Timesheets, Employee Timesheets | [Puppeteer](automation/23130339/Puppeteer/timesheets_checklist_automation_guide.md) |
-| Cao Tiến Thành | 22130254 | tienthanhtct | Leave Types & Entitlements, Apply & My Leave, Leave List | [Cypress](automation/22130254/cypress/README.md) |
-| Nguyễn Thị Thủy Linh | 23130171 | linh-1279 | Organization Structure, Job Titles, User Management | [Playwright](automation/23130171/Playwright/README.md) |
+| Võ Minh Nhựt (nhóm trưởng) | 23130226 | VoxNut | Employee List & Add Employee, Personal Details, Job Details | [Playwright](automation/23130226_VoMinhNhut_TestScripts/Playwright/README.md) |
+| Nguyễn Văn Thắng | 23130299 | Background69 | Vacancies, Candidates, Candidate Workflow | [Katalon Studio](automation/23130299_NguyenVanThang_TestScripts/KatalonStudio/README.md) |
+| Tôn Bích Trâm | 23130339 | Bichtram-287 | Attendance, My Timesheets, Employee Timesheets | [Puppeteer](automation/23130339_TonBichTram_TestScripts/Puppeteer/timesheets_checklist_automation_guide.md) |
+| Cao Tiến Thành | 22130254 | tienthanhtct | Leave Types & Entitlements, Apply & My Leave, Leave List | [Cypress](automation/22130254_CaoTienThanh_TestScripts/cypress/README.md) |
+| Nguyễn Thị Thủy Linh | 23130171 | linh-1279 | Organization Structure, Job Titles, User Management | [Playwright](automation/23130171_NguyenThiThuyLinh_TestScripts/Playwright/README.md) |
 
 ## Cấu trúc repository
 
@@ -23,11 +23,11 @@ OrangeHRM-Testing/
 ├── package-lock.json
 ├── Automation Testing Project - Group 01/ # Runner nhóm và danh sách case
 ├── automation/                           # Script cá nhân theo MSSV và công cụ
-│   ├── 23130226/Playwright/                 # PIM
-│   ├── 23130299/KatalonStudio/              # Recruitment
-│   ├── 23130339/Puppeteer/                 # Time
-│   ├── 22130254/cypress/                    # Leave
-│   └── 23130171/Playwright/                 # Admin
+│   ├── 23130226_VoMinhNhut_TestScripts/  # PIM
+│   ├── 23130299_NguyenVanThang_TestScripts/  # Recruitment
+│   ├── 23130339_TonBichTram_TestScripts/  # Time
+│   ├── 22130254_CaoTienThanh_TestScripts/  # Leave
+│   └── 23130171_NguyenThiThuyLinh_TestScripts/  # Admin
 ├── test-data/                             # Quy ước và dữ liệu test
 ├── docs/                                  # Kế hoạch, test case, slide và tài liệu dự án
 ├── evidence/executions/                   # Minh chứng theo thành viên
@@ -36,8 +36,6 @@ OrangeHRM-Testing/
 ```
 
 ## Cài đặt và chạy suite nhóm
-
-Trên `main` và `dev`, `npm run check` hiện dừng với `ENOENT` vì runner còn trỏ vào thư mục Time cũ. Dùng hướng dẫn chạy riêng khi cần kiểm tra một thành viên. Với runner nhóm, tiếp tục tới các lệnh test sau khi kiểm tra inventory thành công.
 
 Runner nhóm cần Node.js 22+, Microsoft Edge, Cypress binary và kết nối tới OrangeHRM Demo. Chuẩn bị dữ liệu test theo hướng dẫn của từng module. Lưu thông tin đăng nhập riêng ngoài Git.
 
@@ -53,7 +51,7 @@ npm run test:leave
 npm test
 ```
 
-Runner được cấu hình chạy PIM và Leave. Admin, Time và Recruitment hiện mang trạng thái Skipped trong inventory nhóm. [Cấu hình và phạm vi runner](Automation%20Testing%20Project%20-%20Group%2001/README.md).
+`npm run check` kiểm tra đường dẫn và 256 Case ID trong inventory. `npm test` chọn toàn bộ inventory, thực thi 150 case PIM và Leave, ghi 106 case Admin, Time và Recruitment là Skipped. [Cấu hình và phạm vi runner](Automation%20Testing%20Project%20-%20Group%2001/README.md).
 
 ## Báo cáo và minh chứng
 
