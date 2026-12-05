@@ -1,10 +1,8 @@
 # Automation Testing Project - Group 01
 
-Runner ASM8 gọi script gốc trong `automation/MSSV/`, chạy tuần tự trên OrangeHRM online và tạo một report nhóm. Giữ nguyên công cụ của từng thành viên.
+Runner ASM8 gọi script gốc trong `automation/MaSV_HoTen_TestScripts/`, chạy tuần tự trên OrangeHRM online và tạo một report nhóm. Giữ nguyên công cụ của từng thành viên.
 
 ## Cài đặt
-
-Trên `main` và `dev`, `npm run check` dừng với `ENOENT` vì script Time ASM7 đã chuyển vào `automation/23130339/Puppeteer/`. Các lệnh qua runner cần inventory hợp lệ. Xem [hướng dẫn chạy riêng](../automation/README.md) nếu chỉ cần chạy một module.
 
 Cần Node.js 22+, Microsoft Edge, mạng Internet. Chạy tại repo root:
 

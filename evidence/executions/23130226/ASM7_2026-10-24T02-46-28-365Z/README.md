@@ -12,7 +12,7 @@ Exit code 0; cleanup đã xóa và xác nhận không còn nhân viên `N7f86d26
 
 - [JSON report](results.json)
 - `screenshots/`: 19 ảnh; `assets/`: PDF fixture và hai tệp tải xuống.
-- [Script/hướng dẫn](../../../../automation/23130226/Playwright/ASM7.md)
+- [Script/hướng dẫn](../../../../automation/23130226_VoMinhNhut_TestScripts/Playwright/ASM7.md)
 - [Video demo 2:27](https://youtu.be/CZvZ5havwgk)
 
 SHA-256 script: `8b6b1f5bd3658edad429e5a479255977243825e38fa57a15b8bd43975eae64e0`. Video trong đường dẫn JSON được lưu ngoài Git.

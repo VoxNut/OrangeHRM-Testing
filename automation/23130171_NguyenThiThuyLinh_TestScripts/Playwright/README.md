@@ -1,6 +1,6 @@
 # Admin – Playwright
 
-Ba module gồm `ADM_STRUCT`, `ADM_JOB` và `ADM_USER`. Chạy trong `automation/23130171/Playwright/` với Node.js 22+. Chuẩn bị dữ liệu riêng theo [kế hoạch Admin](../../../docs/automation/adm-checklist.md). Cấp `ADM_USERNAME` và `ADM_PASSWORD` qua môi trường khi dùng tài khoản riêng.
+Ba module gồm `ADM_STRUCT`, `ADM_JOB` và `ADM_USER`. Chạy trong `automation/23130171_NguyenThiThuyLinh_TestScripts/Playwright/` với Node.js 22+. Chuẩn bị dữ liệu riêng theo [kế hoạch Admin](../../../docs/automation/adm-checklist.md). Cấp `ADM_USERNAME` và `ADM_PASSWORD` qua môi trường khi dùng tài khoản riêng.
 
 ```powershell
 npm ci

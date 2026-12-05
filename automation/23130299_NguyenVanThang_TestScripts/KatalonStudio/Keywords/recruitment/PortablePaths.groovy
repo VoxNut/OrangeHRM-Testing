@@ -24,7 +24,7 @@ class PortablePaths {
         }
         Path normalized=base.toAbsolutePath().normalize()
         // Only the known member project placement qualifies; an arbitrary ancestor .git is insufficient.
-        if (normalized.fileName?.toString()=='KatalonStudio' && normalized.parent?.fileName?.toString()=='23130299' &&
+        if (normalized.fileName?.toString()=='KatalonStudio' && normalized.parent?.fileName?.toString()=='23130299_NguyenVanThang_TestScripts' &&
             normalized.parent?.parent?.fileName?.toString()=='automation') {
             Path repo=normalized.parent.parent.parent
             if (Files.exists(repo.resolve('.git'))) return repo.resolve('evidence/executions/23130299').toFile()

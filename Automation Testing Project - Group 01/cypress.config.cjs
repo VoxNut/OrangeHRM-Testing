@@ -12,9 +12,9 @@ module.exports = defineConfig({
   retries: 0,
   e2e: {
     baseUrl: 'https://opensource-demo.orangehrmlive.com',
-    specPattern: path.join(root, 'automation/22130254/cypress/e2e/**/*.cy.js'),
+    specPattern: path.join(root, 'automation/22130254_CaoTienThanh_TestScripts/cypress/e2e/**/*.cy.js'),
     supportFile: path.join(__dirname, 'cypress-support.cjs'),
-    fixturesFolder: path.join(root, 'automation/22130254/cypress/fixtures'),
+    fixturesFolder: path.join(root, 'automation/22130254_CaoTienThanh_TestScripts/cypress/fixtures'),
     testIsolation: false
   }
 });

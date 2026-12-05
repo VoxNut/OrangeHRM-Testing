@@ -26,4 +26,4 @@ tmp/
 /submissions/
 
 # ASM7 local recordings and execution output; publish selected evidence separately
-/automation/23130226/Playwright/results/
+/automation/23130226_VoMinhNhut_TestScripts/Playwright/results/

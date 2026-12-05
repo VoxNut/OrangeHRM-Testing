@@ -17,11 +17,11 @@ assert([Boolean(retest), Boolean(retestLeave), Boolean(member)].filter(Boolean).
 const read = file => fs.readFile(path.join(repo, file), 'utf8');
 const pim = JSON.parse(await read('Automation Testing Project - Group 01/pim-cases.json'));
 const suites = [
-  { key: 'pim-emp', member: '23130226', tool: 'Playwright', source: 'automation/23130226/Playwright/run-pim.mjs', cases: pim.filter(c => c.module === 'PIM_EMP') },
-  { key: 'pim-details', member: '23130226', tool: 'Playwright', source: 'automation/23130226/Playwright/run-pim-details.mjs', cases: pim.filter(c => c.module !== 'PIM_EMP') },
-  { key: 'leave', member: '22130254', tool: 'Cypress', source: 'automation/22130254/cypress/e2e/leave/22130254_CaoTienThanh_ASM7.cy.js' },
-  { key: 'admin', member: '23130171', tool: 'Playwright', source: 'automation/23130171/Playwright/23130171_NguyenThiThuyLinh_ASM7.mjs', skip: 'Chưa chạy: selector sửa/xóa .first()/.last() chưa giới hạn node do suite tạo; thiếu assertion ở một số case. Cần tác giả sửa fixture/cleanup trước khi chạy trên demo dùng chung.' },
-  { key: 'time', member: '23130339', tool: 'Puppeteer', source: 'automation/23130339/KatalonRecorder/23130339_TonBichTram_ASM7.js', skip: 'Chưa chạy: dùng attendance/timesheet Admin dùng chung, catch bỏ qua lỗi, chưa có kết quả theo Case ID và exit code lỗi. Cần nhân viên test riêng, assertion và cleanup được đối chiếu.' }
+  { key: 'pim-emp', member: '23130226', tool: 'Playwright', source: 'automation/23130226_VoMinhNhut_TestScripts/Playwright/run-pim.mjs', cases: pim.filter(c => c.module === 'PIM_EMP') },
+  { key: 'pim-details', member: '23130226', tool: 'Playwright', source: 'automation/23130226_VoMinhNhut_TestScripts/Playwright/run-pim-details.mjs', cases: pim.filter(c => c.module !== 'PIM_EMP') },
+  { key: 'leave', member: '22130254', tool: 'Cypress', source: 'automation/22130254_CaoTienThanh_TestScripts/cypress/e2e/leave/22130254_CaoTienThanh_ASM7.cy.js' },
+  { key: 'admin', member: '23130171', tool: 'Playwright', source: 'automation/23130171_NguyenThiThuyLinh_TestScripts/Playwright/23130171_NguyenThiThuyLinh_ASM7.mjs', skip: 'Chưa chạy: selector sửa/xóa .first()/.last() chưa giới hạn node do suite tạo; thiếu assertion ở một số case. Cần tác giả sửa fixture/cleanup trước khi chạy trên demo dùng chung.' },
+  { key: 'time', member: '23130339', tool: 'Puppeteer', source: 'automation/23130339_TonBichTram_TestScripts/Puppeteer/23130339_TonBichTram_ASM7.js', skip: 'Chưa chạy: dùng attendance/timesheet Admin dùng chung, catch bỏ qua lỗi, chưa có kết quả theo Case ID và exit code lỗi. Cần nhân viên test riêng, assertion và cleanup được đối chiếu.' }
 ];
 for (const s of suites) {
   const text = await read(s.source);
@@ -39,7 +39,7 @@ for (const s of suites) {
   s.sha256 = createHash('sha256').update(text).digest('hex');
 }
 for (const module of ['VAC', 'CAND', 'FLOW']) {
-  const source = `automation/23130299/KatalonStudio/Test Suites/RECRUIT_${module}_25_ASC_001_TO_025.ts`;
+  const source = `automation/23130299_NguyenVanThang_TestScripts/KatalonStudio/Test Suites/RECRUIT_${module}_25_ASC_001_TO_025.ts`;
   const text = await read(source);
   suites.push({ key: `recruit-${module.toLowerCase()}`, member: '23130299', tool: 'Katalon Studio', source,
     sha256: createHash('sha256').update(text).digest('hex'),

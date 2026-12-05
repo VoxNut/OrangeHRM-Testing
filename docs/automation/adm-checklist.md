@@ -13,4 +13,4 @@ Case xóa đơn vị cần kiểm tra quan hệ cha/con. Case replace/delete Job
 
 Cả ba module có script Playwright riêng. Dùng báo cáo từng lượt để đối chiếu trạng thái. Runner nhóm hiện còn dùng inventory Admin từ ASM7.
 
-[Script và lệnh chạy](../../automation/23130171/Playwright/README.md) · [Minh chứng đã nộp](../../evidence/executions/23130171/ADM_STRUCT/)
+[Script và lệnh chạy](../../automation/23130171_NguyenThiThuyLinh_TestScripts/Playwright/README.md) · [Minh chứng đã nộp](../../evidence/executions/23130171/ADM_STRUCT/)

@@ -6,4 +6,4 @@
 2. Chạy từng phần bằng Puppeteer, đối chiếu thời lượng, tổng giờ, trạng thái và dữ liệu sau khi mở lại.
 3. Ghi Actual Result, trạng thái, ảnh và log theo Case ID. Ghi rõ fixture thiếu hoặc lỗi môi trường, rồi dọn dữ liệu của lượt chạy.
 
-[Hướng dẫn Time](../../automation/23130339/Puppeteer/timesheets_checklist_automation_guide.md) · [Báo cáo theo thành viên](../../evidence/executions/README.md).
+[Hướng dẫn Time](../../automation/23130339_TonBichTram_TestScripts/Puppeteer/timesheets_checklist_automation_guide.md) · [Báo cáo theo thành viên](../../evidence/executions/README.md).

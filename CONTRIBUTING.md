@@ -4,7 +4,7 @@
 
 - Cập nhật trực tiếp các Google Sheets chung cho Function Analysis, Test Scenarios, Test Cases, tiến độ và Defect List. Xem [group01.txt](group01.txt).
 - Giữ Case ID theo mẫu `Module_Action_XX`, ví dụ `PIM_EMP_Create_01`. Lưu Actual Result và Status theo lượt chạy. Chèn ảnh minh chứng vào ô phù hợp trong mẫu.
-- Lưu script trong `automation/<MSSV>/<CôngCụ>/`, kèm bước cài đặt, chạy, chuẩn bị và dọn fixture. Lưu report theo Run ID.
+- Lưu script trong `automation/<MaSV_HoTen_TestScripts>/<CôngCụ>/`, kèm bước cài đặt, chạy, chuẩn bị và dọn fixture. Lưu report theo Run ID.
 
 ## Git
 
