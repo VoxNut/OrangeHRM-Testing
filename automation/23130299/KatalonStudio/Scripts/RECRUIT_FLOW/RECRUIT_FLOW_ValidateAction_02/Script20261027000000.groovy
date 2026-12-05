@@ -22,11 +22,13 @@ import recruitment.ResumeFiles
 def ui = new WorkflowChecks('RECRUIT_FLOW_ValidateAction_02')
 try {
     Map d = ui.fixture(WorkflowChecks.SHORT, '17')
+    List<String> before = ui.historyEvents()
     ui.scheduleForm(d)
     ui.one(WorkflowChecks.field('Interview Title'))
     ui.one(WorkflowChecks.field('Interviewer'))
     ui.buttonClick('Cancel')
-    ui.reopen(d); ui.stage(WorkflowChecks.SHORT); ui.verifyDetails(d)
+    ui.waitFor().until { ui.driver().currentUrl == d.url }
+    ui.noTransition(d, WorkflowChecks.SHORT, before); ui.verifyDetails(d)
     ui.finish()
 } catch (Throwable failure) {
     ui.failure(failure)

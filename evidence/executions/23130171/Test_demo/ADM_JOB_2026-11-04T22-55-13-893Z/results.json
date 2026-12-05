@@ -1,0 +1,245 @@
+{
+  "module": "ADM_JOB",
+  "runId": "ADM_JOB_2026-11-04T22-55-13-893Z",
+  "startTime": "2026-11-04T22:55:13.894Z",
+  "baseUrl": "https://opensource-demo.orangehrmlive.com/web/index.php/auth/login",
+  "results": [
+    {
+      "id": "ADM_JOB_Create_01",
+      "title": "Tạo Job Title hợp lệ",
+      "status": "Blocked",
+      "message": "Cannot read properties of undefined (reading 'newContext')",
+      "durationMs": 0,
+      "screenshot": null,
+      "errorScreenshot": null
+    },
+    {
+      "id": "ADM_JOB_Create_02",
+      "title": "Bỏ trống Job Title",
+      "status": "Blocked",
+      "message": "Cannot read properties of undefined (reading 'newContext')",
+      "durationMs": 0,
+      "screenshot": null,
+      "errorScreenshot": null
+    },
+    {
+      "id": "ADM_JOB_Create_03",
+      "title": "Job Title trùng",
+      "status": "Blocked",
+      "message": "Cannot read properties of undefined (reading 'newContext')",
+      "durationMs": 0,
+      "screenshot": null,
+      "errorScreenshot": null
+    },
+    {
+      "id": "ADM_JOB_Create_04",
+      "title": "Tạo Job Title kèm mô tả",
+      "status": "Blocked",
+      "message": "Cannot read properties of undefined (reading 'newContext')",
+      "durationMs": 0,
+      "screenshot": null,
+      "errorScreenshot": null
+    },
+    {
+      "id": "ADM_JOB_Create_05",
+      "title": "Hủy tạo Job Title",
+      "status": "Blocked",
+      "message": "Cannot read properties of undefined (reading 'newContext')",
+      "durationMs": 0,
+      "screenshot": null,
+      "errorScreenshot": null
+    },
+    {
+      "id": "ADM_JOB_Validation_01",
+      "title": "Job Title chỉ có khoảng trắng",
+      "status": "Blocked",
+      "message": "Cannot read properties of undefined (reading 'newContext')",
+      "durationMs": 0,
+      "screenshot": null,
+      "errorScreenshot": null
+    },
+    {
+      "id": "ADM_JOB_Validation_02",
+      "title": "Khoảng trắng đầu cuối",
+      "status": "Blocked",
+      "message": "Cannot read properties of undefined (reading 'newContext')",
+      "durationMs": 0,
+      "screenshot": null,
+      "errorScreenshot": null
+    },
+    {
+      "id": "ADM_JOB_Validation_03",
+      "title": "Ký tự đặc biệt",
+      "status": "Blocked",
+      "message": "Cannot read properties of undefined (reading 'newContext')",
+      "durationMs": 1,
+      "screenshot": null,
+      "errorScreenshot": null
+    },
+    {
+      "id": "ADM_JOB_Validation_04",
+      "title": "Chữ và số",
+      "status": "Blocked",
+      "message": "Cannot read properties of undefined (reading 'newContext')",
+      "durationMs": 0,
+      "screenshot": null,
+      "errorScreenshot": null
+    },
+    {
+      "id": "ADM_JOB_Validation_05",
+      "title": "Job Title dài",
+      "status": "Blocked",
+      "message": "Cannot read properties of undefined (reading 'newContext')",
+      "durationMs": 0,
+      "screenshot": null,
+      "errorScreenshot": null
+    },
+    {
+      "id": "ADM_JOB_Specification_01",
+      "title": "Upload tệp hợp lệ",
+      "status": "Blocked",
+      "message": "Cannot read properties of undefined (reading 'newContext')",
+      "durationMs": 0,
+      "screenshot": null,
+      "errorScreenshot": null
+    },
+    {
+      "id": "ADM_JOB_Specification_02",
+      "title": "Upload tệp không hỗ trợ",
+      "status": "Blocked",
+      "message": "Cannot read properties of undefined (reading 'newContext')",
+      "durationMs": 0,
+      "screenshot": null,
+      "errorScreenshot": null
+    },
+    {
+      "id": "ADM_JOB_Specification_03",
+      "title": "Không đính kèm tệp",
+      "status": "Blocked",
+      "message": "Cannot read properties of undefined (reading 'newContext')",
+      "durationMs": 0,
+      "screenshot": null,
+      "errorScreenshot": null
+    },
+    {
+      "id": "ADM_JOB_Specification_04",
+      "title": "Tên tệp có khoảng trắng và ký tự đặc biệt",
+      "status": "Blocked",
+      "message": "Cannot read properties of undefined (reading 'newContext')",
+      "durationMs": 0,
+      "screenshot": null,
+      "errorScreenshot": null
+    },
+    {
+      "id": "ADM_JOB_Specification_05",
+      "title": "Tệp dung lượng lớn",
+      "status": "Blocked",
+      "message": "Cannot read properties of undefined (reading 'newContext')",
+      "durationMs": 0,
+      "screenshot": null,
+      "errorScreenshot": null
+    },
+    {
+      "id": "ADM_JOB_Specification_06",
+      "title": "Xem hoặc tải Job Specification",
+      "status": "Blocked",
+      "message": "Cannot read properties of undefined (reading 'newContext')",
+      "durationMs": 0,
+      "screenshot": null,
+      "errorScreenshot": null
+    },
+    {
+      "id": "ADM_JOB_Update_01",
+      "title": "Cập nhật tên Job Title",
+      "status": "Blocked",
+      "message": "Cannot read properties of undefined (reading 'newContext')",
+      "durationMs": 0,
+      "screenshot": null,
+      "errorScreenshot": null
+    },
+    {
+      "id": "ADM_JOB_Update_02",
+      "title": "Cập nhật mô tả",
+      "status": "Blocked",
+      "message": "Cannot read properties of undefined (reading 'newContext')",
+      "durationMs": 0,
+      "screenshot": null,
+      "errorScreenshot": null
+    },
+    {
+      "id": "ADM_JOB_Update_03",
+      "title": "Cập nhật Job Specification",
+      "status": "Blocked",
+      "message": "Cannot read properties of undefined (reading 'newContext')",
+      "durationMs": 0,
+      "screenshot": null,
+      "errorScreenshot": null
+    },
+    {
+      "id": "ADM_JOB_Update_04",
+      "title": "Hủy chỉnh sửa",
+      "status": "Blocked",
+      "message": "Cannot read properties of undefined (reading 'newContext')",
+      "durationMs": 0,
+      "screenshot": null,
+      "errorScreenshot": null
+    },
+    {
+      "id": "ADM_JOB_Delete_01",
+      "title": "Xóa Job Title kiểm thử",
+      "status": "Blocked",
+      "message": "Cannot read properties of undefined (reading 'newContext')",
+      "durationMs": 0,
+      "screenshot": null,
+      "errorScreenshot": null
+    },
+    {
+      "id": "ADM_JOB_Delete_02",
+      "title": "Hủy xóa Job Title",
+      "status": "Blocked",
+      "message": "Cannot read properties of undefined (reading 'newContext')",
+      "durationMs": 1,
+      "screenshot": null,
+      "errorScreenshot": null
+    },
+    {
+      "id": "ADM_JOB_Delete_03",
+      "title": "Xóa nhiều Job Titles",
+      "status": "Blocked",
+      "message": "Cannot read properties of undefined (reading 'newContext')",
+      "durationMs": 0,
+      "screenshot": null,
+      "errorScreenshot": null
+    },
+    {
+      "id": "ADM_JOB_Delete_04",
+      "title": "Xóa Job Title đang được sử dụng",
+      "status": "Blocked",
+      "message": "Cannot read properties of undefined (reading 'newContext')",
+      "durationMs": 0,
+      "screenshot": null,
+      "errorScreenshot": null
+    },
+    {
+      "id": "ADM_JOB_Delete_05",
+      "title": "Kiểm tra sau xóa và reload",
+      "status": "Blocked",
+      "message": "Cannot read properties of undefined (reading 'newContext')",
+      "durationMs": 0,
+      "screenshot": null,
+      "errorScreenshot": null
+    }
+  ],
+  "summary": {
+    "total": 25,
+    "passed": 0,
+    "failed": 0,
+    "blocked": 25,
+    "skipped": 0
+  },
+  "createdJobTitles": [],
+  "cleanup": [],
+  "apiResponses": [],
+  "notes": [],
+  "endTime": "2026-11-04T22:55:14.672Z"
+}

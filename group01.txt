@@ -1,0 +1,15 @@
+https://github.com/VoxNut/OrangeHRM-Testing
+Nhánh bàn giao: https://github.com/VoxNut/OrangeHRM-Testing/tree/main
+
+Google Sheets – Test Cases: https://docs.google.com/spreadsheets/d/1EoeV0Pma09HqQg4znGyLsuH_vyKQ3CM0qMKJEVVxadQ/edit
+Google Sheets – Task Assignment & Progress: https://docs.google.com/spreadsheets/d/1dtMFAApkWN_JlA8RWzdaV2Fzy4l6CCLdlzhrWIWtx80/edit
+Google Sheets – Defect List: https://docs.google.com/spreadsheets/d/1xRFrdtFKcLQT26syQnYhBbfWEGG9LjVtM1unTna5i9w/edit
+Google Slides – Final Presentation: https://docs.google.com/presentation/d/10id_zKBrnwTy4KJfLqk05_Ocu4L4vRHaVTStVAP7q2Q/edit
+Google Drive – Test Report & Evidence: https://drive.google.com/drive/folders/1ztlVCkdj4da4A8XBZcv2sXQILurF_kUZ
+Website – OrangeHRM Demo: https://opensource-demo.orangehrmlive.com/
+
+23130226 | Võ Minh Nhựt | VoxNut | nhut | PIM
+23130299 | Nguyễn Văn Thắng | Background69 | NVThang | Recruitment
+23130339 | Tôn Bích Trâm | Bichtram-287 | tram | Time
+22130254 | Cao Tiến Thành | tienthanhtct | thanh | Leave
+23130171 | Nguyễn Thị Thủy Linh | linh-1279 | Linh | Admin

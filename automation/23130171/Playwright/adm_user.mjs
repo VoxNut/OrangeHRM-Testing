@@ -79,6 +79,8 @@ const report = {
   baseUrl: BASE_URL,
   results: [],
   summary: {},
+  createdUsers: [],
+  cleanup: [],
   notes: []
 };
 
@@ -347,10 +349,15 @@ async function createTestUser(page, username) {
 
   await saveForm(page);
 
-  if (await page.locator('.oxd-toast-content').isVisible().catch(() => false)) {
-    createdUsers.push(username);
-  }
+  await searchUsers(page, username);
+  const createdRow = await rowByText(page, username);
+  check(
+      await createdRow.isVisible(),
+      `Không xác minh được tài khoản vừa tạo: ${username}`
+  );
 
+  if (!createdUsers.includes(username)) createdUsers.push(username);
+  if (!report.createdUsers.includes(username)) report.createdUsers.push(username);
   return username;
 }
 
@@ -497,6 +504,81 @@ async function writeReport() {
 }
 
 // ------------------------------------------------------
+// SAFE CLEANUP: chỉ xóa user được tạo trong lần chạy hiện tại
+// ------------------------------------------------------
+async function cleanupCreatedUsers() {
+  if (createdUsers.length === 0) return;
+
+  let context;
+  try {
+    context = await browser.newContext({
+      viewport: {width: 1440, height: 1000},
+      locale: 'en-US'
+    });
+    const page = await context.newPage();
+    page.setDefaultTimeout(12000);
+
+    await login(page);
+    await openAdminMenu(page);
+
+    for (const username of [...createdUsers].reverse()) {
+      try {
+        await searchUsers(page, username);
+        const row = page.locator('.oxd-table-body .oxd-table-row')
+            .filter({has: page.getByText(username, {exact: true})})
+            .first();
+
+        if (await row.count() === 0) {
+          report.cleanup.push({username, status: 'Already Removed', verified: true});
+          continue;
+        }
+
+        const deleteButton = row.locator('button').filter({
+          has: page.locator('.bi-trash, .bi-trash-fill')
+        });
+        check(
+            await deleteButton.count() === 1,
+            `Không tìm thấy nút Delete riêng cho user ${username}.`
+        );
+
+        await deleteButton.click();
+        const confirm = page.getByRole('button', {name: /yes, delete/i});
+        await confirm.waitFor({state: 'visible', timeout: 5000});
+
+        const responsePromise = page.waitForResponse(response =>
+            response.request().method() === 'DELETE' &&
+            response.url().includes('/api/v2/admin/users')
+        );
+        await confirm.click();
+        const response = await responsePromise;
+        check(response.ok(), `Delete user ${username} HTTP ${response.status()}`);
+        await waitReady(page);
+
+        await searchUsers(page, username);
+        const remains = await page.locator('.oxd-table-body .oxd-table-row')
+            .filter({has: page.getByText(username, {exact: true})})
+            .count() > 0;
+        report.cleanup.push({
+          username,
+          status: remains ? 'Failed' : 'Deleted',
+          verified: !remains
+        });
+      } catch (error) {
+        report.cleanup.push({
+          username,
+          status: 'Failed',
+          message: `${error.name}: ${error.message}`
+        });
+      }
+    }
+  } catch (error) {
+    report.notes.push(`Cleanup error: ${error.message}`);
+  } finally {
+    await context?.close().catch(() => {});
+  }
+}
+
+// ------------------------------------------------------
 // TEST CASES
 // ------------------------------------------------------
 
@@ -504,554 +586,554 @@ await fs.mkdir(screenshotDir, { recursive: true });
 try {
   browser = await chromium.launch({ headless: HEADLESS, slowMo: SLOW_MO });
 // 01
-await runCase(
-    'ADM_USER_Filter_01',
-    'Lọc theo Username',
-    async page => {
-      await searchUsers(page, EXISTING_USERNAME);
+  await runCase(
+      'ADM_USER_Filter_01',
+      'Lọc theo Username',
+      async page => {
+        await searchUsers(page, EXISTING_USERNAME);
 
-      const row = await rowByText(page, EXISTING_USERNAME);
+        const row = await rowByText(page, EXISTING_USERNAME);
 
-      check(
-          (await row.innerText()).includes(EXISTING_USERNAME),
-          'Kết quả không chứa Username cần tìm.'
-      );
-    }
-);
+        check(
+            (await row.innerText()).includes(EXISTING_USERNAME),
+            'Kết quả không chứa Username cần tìm.'
+        );
+      }
+  );
 
 // 02
-await runCase(
-    'ADM_USER_Filter_02',
-    'Lọc theo User Role',
-    async page => {
-      await selectFormOption(page, 'User Role', 'Admin');
+  await runCase(
+      'ADM_USER_Filter_02',
+      'Lọc theo User Role',
+      async page => {
+        await selectFormOption(page, 'User Role', 'Admin');
 
-      await submitSearch(page);
+        await submitSearch(page);
 
-      const rows = page.locator('.oxd-table-body .oxd-table-row');
+        const rows = page.locator('.oxd-table-body .oxd-table-row');
 
-      check(await rows.count() > 0, 'Không có tài khoản Admin.');
+        check(await rows.count() > 0, 'Không có tài khoản Admin.');
 
-      const firstRow = rows.first();
+        const firstRow = rows.first();
 
-      check(
-          (await firstRow.innerText()).includes('Admin'),
-          'Kết quả không chứa Role Admin.'
-      );
-    }
-);
+        check(
+            (await firstRow.innerText()).includes('Admin'),
+            'Kết quả không chứa Role Admin.'
+        );
+      }
+  );
 
 // 03
-await runCase(
-    'ADM_USER_Filter_03',
-    'Lọc theo Employee Name',
-    async page => {
-      if (!EMPLOYEE_NAME) {
-        skip('Thiếu USER_EMPLOYEE_NAME.');
+  await runCase(
+      'ADM_USER_Filter_03',
+      'Lọc theo Employee Name',
+      async page => {
+        if (!EMPLOYEE_NAME) {
+          skip('Thiếu USER_EMPLOYEE_NAME.');
+        }
+
+        const employeeInput = userField(page, /^employee name$/i);
+
+        await employeeInput.fill(EMPLOYEE_NAME);
+
+        const suggestion = page.locator('.oxd-autocomplete-option')
+            .filter({ hasText: EMPLOYEE_NAME })
+            .first();
+
+        await suggestion.waitFor({ state: 'visible', timeout: 10000 });
+        await suggestion.click();
+
+        await submitSearch(page);
+
+        check(
+            await page.locator('.oxd-table-body .oxd-table-row').count() > 0,
+            'Không tìm thấy tài khoản theo Employee Name.'
+        );
       }
-
-      const employeeInput = userField(page, /^employee name$/i);
-
-      await employeeInput.fill(EMPLOYEE_NAME);
-
-      const suggestion = page.locator('.oxd-autocomplete-option')
-          .filter({ hasText: EMPLOYEE_NAME })
-          .first();
-
-      await suggestion.waitFor({ state: 'visible', timeout: 10000 });
-      await suggestion.click();
-
-      await submitSearch(page);
-
-      check(
-          await page.locator('.oxd-table-body .oxd-table-row').count() > 0,
-          'Không tìm thấy tài khoản theo Employee Name.'
-      );
-    }
-);
+  );
 
 // 04
-await runCase(
-    'ADM_USER_Filter_04',
-    'Lọc theo Status',
-    async page => {
-      await selectFormOption(page, 'Status', 'Enabled');
+  await runCase(
+      'ADM_USER_Filter_04',
+      'Lọc theo Status',
+      async page => {
+        await selectFormOption(page, 'Status', 'Enabled');
 
-      await submitSearch(page);
+        await submitSearch(page);
 
-      const rows = page.locator('.oxd-table-body .oxd-table-row');
+        const rows = page.locator('.oxd-table-body .oxd-table-row');
 
-      check(await rows.count() > 0, 'Không tìm thấy tài khoản Enabled.');
+        check(await rows.count() > 0, 'Không tìm thấy tài khoản Enabled.');
 
-      check(
-          (await rows.first().innerText()).includes('Enabled'),
-          'Kết quả đầu tiên không có trạng thái Enabled.'
-      );
-    }
-);
+        check(
+            (await rows.first().innerText()).includes('Enabled'),
+            'Kết quả đầu tiên không có trạng thái Enabled.'
+        );
+      }
+  );
 
 // 05
-await runCase(
-    'ADM_USER_Filter_05',
-    'Kết hợp nhiều điều kiện',
-    async page => {
-      await userField(page, /^username$/i).fill(EXISTING_USERNAME);
+  await runCase(
+      'ADM_USER_Filter_05',
+      'Kết hợp nhiều điều kiện',
+      async page => {
+        await userField(page, /^username$/i).fill(EXISTING_USERNAME);
 
-      await selectFormOption(page, 'User Role', 'Admin');
-      await selectFormOption(page, 'Status', 'Enabled');
+        await selectFormOption(page, 'User Role', 'Admin');
+        await selectFormOption(page, 'Status', 'Enabled');
 
-      await submitSearch(page);
+        await submitSearch(page);
 
-      const row = await rowByText(page, EXISTING_USERNAME);
-      const text = await row.innerText();
+        const row = await rowByText(page, EXISTING_USERNAME);
+        const text = await row.innerText();
 
-      check(text.includes('Admin'), 'Role không đúng.');
-      check(text.includes('Enabled'), 'Status không đúng.');
-    }
-);
+        check(text.includes('Admin'), 'Role không đúng.');
+        check(text.includes('Enabled'), 'Status không đúng.');
+      }
+  );
 
 // 06
-await runCase(
-    'ADM_USER_Filter_06',
-    'Tìm kiếm không có kết quả',
-    async page => {
-      const missing = uniqueName('NO_SUCH_USER');
+  await runCase(
+      'ADM_USER_Filter_06',
+      'Tìm kiếm không có kết quả',
+      async page => {
+        const missing = uniqueName('NO_SUCH_USER');
 
-      await searchUsers(page, missing);
+        await searchUsers(page, missing);
 
-      check(
-          await page.getByText(/no records found/i).first().waitFor({state:'visible'}).then(() => true),
-          'Hệ thống không hiển thị thông báo No Records Found.'
-      );
-    }
-);
+        check(
+            await page.getByText(/no records found/i).first().waitFor({state:'visible'}).then(() => true),
+            'Hệ thống không hiển thị thông báo No Records Found.'
+        );
+      }
+  );
 
 // 07
-await runCase(
-    'ADM_USER_Create_01',
-    'Tạo tài khoản hợp lệ',
-    async page => {
-      if (!EMPLOYEE_NAME) {
-        skip('Thiếu USER_EMPLOYEE_NAME để liên kết tài khoản.');
+  await runCase(
+      'ADM_USER_Create_01',
+      'Tạo tài khoản hợp lệ',
+      async page => {
+        if (!EMPLOYEE_NAME) {
+          skip('Thiếu USER_EMPLOYEE_NAME để liên kết tài khoản.');
+        }
+
+        const username = uniqueName('auto_user');
+
+        await createTestUser(page, username);
+
+        await searchUsers(page, username);
+
+        const row = await rowByText(page, username);
+
+        check(
+            (await row.innerText()).includes(username),
+            'Tài khoản mới không xuất hiện trong danh sách.'
+        );
       }
-
-      const username = uniqueName('auto_user');
-
-      await createTestUser(page, username);
-
-      await searchUsers(page, username);
-
-      const row = await rowByText(page, username);
-
-      check(
-          (await row.innerText()).includes(username),
-          'Tài khoản mới không xuất hiện trong danh sách.'
-      );
-    }
-);
+  );
 
 // 08
-await runCase(
-    'ADM_USER_Create_02',
-    'Bỏ trống trường bắt buộc',
-    async page => {
-      await openAddUser(page);
-      await saveForm(page);
+  await runCase(
+      'ADM_USER_Create_02',
+      'Bỏ trống trường bắt buộc',
+      async page => {
+        await openAddUser(page);
+        await saveForm(page);
 
-      check(
-          await hasValidationError(page),
-          'Không hiển thị lỗi khi bỏ trống trường bắt buộc.'
-      );
-    }
-);
+        check(
+            await hasValidationError(page),
+            'Không hiển thị lỗi khi bỏ trống trường bắt buộc.'
+        );
+      }
+  );
 
 // 09
-await runCase(
-    'ADM_USER_Create_03',
-    'Username đã tồn tại',
-    async page => {
-      await openAddUser(page);
-      const username = userField(page, /^username$/i);
-      await username.fill(EXISTING_USERNAME);
-      await username.blur();
-      const error = userForm(page).locator('.oxd-input-group')
-          .filter({has:page.locator('label').filter({hasText:/^username$/i})})
-          .getByText(/already exists/i);
-      await error.waitFor({state:'visible'});
-    }
-);
+  await runCase(
+      'ADM_USER_Create_03',
+      'Username đã tồn tại',
+      async page => {
+        await openAddUser(page);
+        const username = userField(page, /^username$/i);
+        await username.fill(EXISTING_USERNAME);
+        await username.blur();
+        const error = userForm(page).locator('.oxd-input-group')
+            .filter({has:page.locator('label').filter({hasText:/^username$/i})})
+            .getByText(/already exists/i);
+        await error.waitFor({state:'visible'});
+      }
+  );
 
 // 10
-await runCase(
-    'ADM_USER_Create_04',
-    'Password và Confirm Password không khớp',
-    async page => {
-      if (!EMPLOYEE_NAME) {
-        skip('Thiếu USER_EMPLOYEE_NAME.');
+  await runCase(
+      'ADM_USER_Create_04',
+      'Password và Confirm Password không khớp',
+      async page => {
+        if (!EMPLOYEE_NAME) {
+          skip('Thiếu USER_EMPLOYEE_NAME.');
+        }
+
+        await openAddUser(page);
+
+        await fillUserForm(page, {
+          username: uniqueName('auto_mismatch'),
+          employee: EMPLOYEE_NAME,
+          password: 'Test@12345',
+          confirm: 'Other@12345'
+        });
+
+        await saveForm(page);
+
+        check(
+            await hasValidationError(page),
+            'Không hiển thị lỗi khi Password và Confirm Password không khớp.'
+        );
       }
-
-      await openAddUser(page);
-
-      await fillUserForm(page, {
-        username: uniqueName('auto_mismatch'),
-        employee: EMPLOYEE_NAME,
-        password: 'Test@12345',
-        confirm: 'Other@12345'
-      });
-
-      await saveForm(page);
-
-      check(
-          await hasValidationError(page),
-          'Không hiển thị lỗi khi Password và Confirm Password không khớp.'
-      );
-    }
-);
+  );
 
 // 11
-await runCase(
-    'ADM_USER_Create_05',
-    'Hủy tạo tài khoản',
-    async page => {
-      await openAddUser(page);
+  await runCase(
+      'ADM_USER_Create_05',
+      'Hủy tạo tài khoản',
+      async page => {
+        await openAddUser(page);
 
-      const username = uniqueName('auto_cancel');
+        const username = uniqueName('auto_cancel');
 
-      await userField(page, /^username$/i).fill(username);
+        await userField(page, /^username$/i).fill(username);
 
-      await page.getByRole('button', { name: /cancel/i }).click();
-      await waitReady(page);
+        await page.getByRole('button', { name: /cancel/i }).click();
+        await waitReady(page);
 
-      check(
-          await page.getByText(username, { exact: true }).count() === 0,
-          'Tài khoản vẫn xuất hiện sau khi hủy.'
-      );
-    }
-);
+        check(
+            await page.getByText(username, { exact: true }).count() === 0,
+            'Tài khoản vẫn xuất hiện sau khi hủy.'
+        );
+      }
+  );
 
 // 12
-await runCase(
-    'ADM_USER_Update_01',
-    'Cập nhật User Role',
-    async page => {
-      if (!TEST_ACCOUNT) {
-        skip('Thiếu USER_TEST_ACCOUNT riêng. Không sử dụng tài khoản Admin.');
-      }
-
-      await searchUsers(page, TEST_ACCOUNT);
-
-      await openUserEdit(page, TEST_ACCOUNT);
-
-      const originalRole = await getSelectedOption(page, 'User Role');
-      const originalStatus = await getSelectedOption(page, 'Status');
-
-      try {
-        const newRole = originalRole === 'Admin' ? 'ESS' : 'Admin';
-
-        await selectEditOption(page, 'User Role', newRole);
-        await saveForm(page);
+  await runCase(
+      'ADM_USER_Update_01',
+      'Cập nhật User Role',
+      async page => {
+        if (!TEST_ACCOUNT) {
+          skip('Thiếu USER_TEST_ACCOUNT riêng. Không sử dụng tài khoản Admin.');
+        }
 
         await searchUsers(page, TEST_ACCOUNT);
 
-        const row = await rowByText(page, TEST_ACCOUNT);
+        await openUserEdit(page, TEST_ACCOUNT);
 
-        check(
-            (await row.innerText()).includes(newRole),
-            `Không cập nhật được Role sang ${newRole}.`
-        );
-      } finally {
-        await restoreTestAccount(page, originalRole, originalStatus);
+        const originalRole = await getSelectedOption(page, 'User Role');
+        const originalStatus = await getSelectedOption(page, 'Status');
+
+        try {
+          const newRole = originalRole === 'Admin' ? 'ESS' : 'Admin';
+
+          await selectEditOption(page, 'User Role', newRole);
+          await saveForm(page);
+
+          await searchUsers(page, TEST_ACCOUNT);
+
+          const row = await rowByText(page, TEST_ACCOUNT);
+
+          check(
+              (await row.innerText()).includes(newRole),
+              `Không cập nhật được Role sang ${newRole}.`
+          );
+        } finally {
+          await restoreTestAccount(page, originalRole, originalStatus);
+        }
       }
-    }
-);
+  );
 
 // 13
-await runCase(
-    'ADM_USER_Update_02',
-    'Cập nhật Status',
-    async page => {
-      if (!TEST_ACCOUNT) {
-        skip('Thiếu USER_TEST_ACCOUNT riêng.');
-      }
-
-      await searchUsers(page, TEST_ACCOUNT);
-
-      await openUserEdit(page, TEST_ACCOUNT);
-
-      const originalRole = await getSelectedOption(page, 'User Role');
-      const originalStatus = await getSelectedOption(page, 'Status');
-
-      try {
-        const newStatus =
-            originalStatus === 'Enabled' ? 'Disabled' : 'Enabled';
-
-        await selectEditOption(page, 'Status', newStatus);
-        await saveForm(page);
+  await runCase(
+      'ADM_USER_Update_02',
+      'Cập nhật Status',
+      async page => {
+        if (!TEST_ACCOUNT) {
+          skip('Thiếu USER_TEST_ACCOUNT riêng.');
+        }
 
         await searchUsers(page, TEST_ACCOUNT);
 
-        const row = await rowByText(page, TEST_ACCOUNT);
+        await openUserEdit(page, TEST_ACCOUNT);
 
-        check(
-            (await row.innerText()).includes(newStatus),
-            `Không cập nhật được Status sang ${newStatus}.`
-        );
-      } finally {
-        await restoreTestAccount(page, originalRole, originalStatus);
+        const originalRole = await getSelectedOption(page, 'User Role');
+        const originalStatus = await getSelectedOption(page, 'Status');
+
+        try {
+          const newStatus =
+              originalStatus === 'Enabled' ? 'Disabled' : 'Enabled';
+
+          await selectEditOption(page, 'Status', newStatus);
+          await saveForm(page);
+
+          await searchUsers(page, TEST_ACCOUNT);
+
+          const row = await rowByText(page, TEST_ACCOUNT);
+
+          check(
+              (await row.innerText()).includes(newStatus),
+              `Không cập nhật được Status sang ${newStatus}.`
+          );
+        } finally {
+          await restoreTestAccount(page, originalRole, originalStatus);
+        }
       }
-    }
-);
+  );
 
 // 14
-await runCase(
-    'ADM_USER_Username_01',
-    'Username phải duy nhất',
-    async page => {
-      await openAddUser(page);
-      const username = userField(page, /^username$/i);
-      await username.fill(EXISTING_USERNAME);
-      await username.blur();
-      const error = userForm(page).locator('.oxd-input-group')
-          .filter({has:page.locator('label').filter({hasText:/^username$/i})})
-          .getByText(/already exists/i);
-      await error.waitFor({state:'visible'});
-    }
-);
+  await runCase(
+      'ADM_USER_Username_01',
+      'Username phải duy nhất',
+      async page => {
+        await openAddUser(page);
+        const username = userField(page, /^username$/i);
+        await username.fill(EXISTING_USERNAME);
+        await username.blur();
+        const error = userForm(page).locator('.oxd-input-group')
+            .filter({has:page.locator('label').filter({hasText:/^username$/i})})
+            .getByText(/already exists/i);
+        await error.waitFor({state:'visible'});
+      }
+  );
 
 // 15
-await runCase(
-    'ADM_USER_Username_02',
-    'Chọn Employee hợp lệ',
-    async page => {
-      if (!EMPLOYEE_NAME) {
-        skip('Thiếu USER_EMPLOYEE_NAME.');
+  await runCase(
+      'ADM_USER_Username_02',
+      'Chọn Employee hợp lệ',
+      async page => {
+        if (!EMPLOYEE_NAME) {
+          skip('Thiếu USER_EMPLOYEE_NAME.');
+        }
+
+        await openAddUser(page);
+
+        const employeeInput = userField(page, /^employee name$/i);
+
+        await employeeInput.fill(EMPLOYEE_NAME);
+
+        const suggestion = page.locator('.oxd-autocomplete-option')
+            .filter({ hasText: EMPLOYEE_NAME })
+            .first();
+
+        await suggestion.waitFor({ state: 'visible', timeout: 10000 });
+        await suggestion.click();
+
+        check(
+            (await employeeInput.inputValue()).length > 0,
+            'Employee Name chưa được chọn.'
+        );
       }
-
-      await openAddUser(page);
-
-      const employeeInput = userField(page, /^employee name$/i);
-
-      await employeeInput.fill(EMPLOYEE_NAME);
-
-      const suggestion = page.locator('.oxd-autocomplete-option')
-          .filter({ hasText: EMPLOYEE_NAME })
-          .first();
-
-      await suggestion.waitFor({ state: 'visible', timeout: 10000 });
-      await suggestion.click();
-
-      check(
-          (await employeeInput.inputValue()).length > 0,
-          'Employee Name chưa được chọn.'
-      );
-    }
-);
+  );
 
 // 16
-await runCase(
-    'ADM_USER_Username_03',
-    'Autocomplete Employee',
-    async page => {
-      if (!EMPLOYEE_NAME) {
-        skip('Thiếu USER_EMPLOYEE_NAME.');
+  await runCase(
+      'ADM_USER_Username_03',
+      'Autocomplete Employee',
+      async page => {
+        if (!EMPLOYEE_NAME) {
+          skip('Thiếu USER_EMPLOYEE_NAME.');
+        }
+
+        await openAddUser(page);
+
+        await userField(page, /^employee name$/i).fill(
+            EMPLOYEE_NAME.slice(0, 3)
+        );
+
+        const suggestion = page.locator('.oxd-autocomplete-option').first();
+
+        await suggestion.waitFor({ state: 'visible', timeout: 10000 });
+
+        check(
+            await suggestion.isVisible(),
+            'Không hiển thị danh sách Employee autocomplete.'
+        );
       }
-
-      await openAddUser(page);
-
-      await userField(page, /^employee name$/i).fill(
-          EMPLOYEE_NAME.slice(0, 3)
-      );
-
-      const suggestion = page.locator('.oxd-autocomplete-option').first();
-
-      await suggestion.waitFor({ state: 'visible', timeout: 10000 });
-
-      check(
-          await suggestion.isVisible(),
-          'Không hiển thị danh sách Employee autocomplete.'
-      );
-    }
-);
+  );
 
 // 17
-await runCase(
-    'ADM_USER_Username_04',
-    'Không chọn Employee',
-    async page => {
-      await openAddUser(page);
+  await runCase(
+      'ADM_USER_Username_04',
+      'Không chọn Employee',
+      async page => {
+        await openAddUser(page);
 
-      await userField(page, /^username$/i).fill(uniqueName('auto_no_employee'));
+        await userField(page, /^username$/i).fill(uniqueName('auto_no_employee'));
 
-      await saveForm(page);
+        await saveForm(page);
 
-      check(
-          await hasValidationError(page),
-          'Không hiển thị lỗi khi bỏ trống Employee Name.'
-      );
-    }
-);
+        check(
+            await hasValidationError(page),
+            'Không hiển thị lỗi khi bỏ trống Employee Name.'
+        );
+      }
+  );
 
 // 18
-await runCase(
-    'ADM_USER_Role_01',
-    'Admin truy cập chức năng quản trị',
-    async page => {
-      check(
-          await page.getByRole('link', { name: /^admin$/i }).isVisible(),
-          'Tài khoản Admin không nhìn thấy menu Admin.'
-      );
+  await runCase(
+      'ADM_USER_Role_01',
+      'Admin truy cập chức năng quản trị',
+      async page => {
+        check(
+            await page.getByRole('link', { name: /^admin$/i }).isVisible(),
+            'Tài khoản Admin không nhìn thấy menu Admin.'
+        );
 
-      check(
-          await page.getByRole('heading', { name: /system users/i }).isVisible(),
-          'Không truy cập được System Users.'
-      );
-    }
-);
+        check(
+            await page.getByRole('heading', { name: /system users/i }).isVisible(),
+            'Không truy cập được System Users.'
+        );
+      }
+  );
 
 // 19
-await runCase(
-    'ADM_USER_Role_02',
-    'ESS truy cập chức năng ESS',
-    async page => {
-      if (!process.env.ESS_USERNAME || !process.env.ESS_PASSWORD) {
-        skip('Cần ESS_USERNAME và ESS_PASSWORD riêng.');
+  await runCase(
+      'ADM_USER_Role_02',
+      'ESS truy cập chức năng ESS',
+      async page => {
+        if (!process.env.ESS_USERNAME || !process.env.ESS_PASSWORD) {
+          skip('Cần ESS_USERNAME và ESS_PASSWORD riêng.');
+        }
+
+        await logout(page);
+
+        await login(
+            page,
+            process.env.ESS_USERNAME,
+            process.env.ESS_PASSWORD
+        );
+
+        check(/dashboard/.test(page.url()), 'ESS không vào được Dashboard.');
+
+        check(
+            await page.getByRole('link', { name: /^admin$/i }).count() === 0,
+            'Tài khoản ESS vẫn nhìn thấy menu Admin.'
+        );
       }
-
-      await logout(page);
-
-      await login(
-          page,
-          process.env.ESS_USERNAME,
-          process.env.ESS_PASSWORD
-      );
-
-      check(/dashboard/.test(page.url()), 'ESS không vào được Dashboard.');
-
-      check(
-          await page.getByRole('link', { name: /^admin$/i }).count() === 0,
-          'Tài khoản ESS vẫn nhìn thấy menu Admin.'
-      );
-    }
-);
+  );
 
 // 20
-await runCase(
-    'ADM_USER_Role_03',
-    'ESS không truy cập được Admin',
-    async page => {
-      if (!process.env.ESS_USERNAME || !process.env.ESS_PASSWORD) {
-        skip('Cần ESS_USERNAME và ESS_PASSWORD riêng.');
+  await runCase(
+      'ADM_USER_Role_03',
+      'ESS không truy cập được Admin',
+      async page => {
+        if (!process.env.ESS_USERNAME || !process.env.ESS_PASSWORD) {
+          skip('Cần ESS_USERNAME và ESS_PASSWORD riêng.');
+        }
+
+        await logout(page);
+
+        await login(
+            page,
+            process.env.ESS_USERNAME,
+            process.env.ESS_PASSWORD
+        );
+
+        const adminUrl =
+            `${new URL(BASE_URL).origin}/web/index.php/admin/viewSystemUsers`;
+
+        await page.goto(adminUrl, { waitUntil: 'domcontentloaded' });
+        await waitReady(page);
+
+        check(
+            !page.url().includes('/admin/viewSystemUsers'),
+            'Tài khoản ESS có thể truy cập trang System Users.'
+        );
       }
-
-      await logout(page);
-
-      await login(
-          page,
-          process.env.ESS_USERNAME,
-          process.env.ESS_PASSWORD
-      );
-
-      const adminUrl =
-          `${new URL(BASE_URL).origin}/web/index.php/admin/viewSystemUsers`;
-
-      await page.goto(adminUrl, { waitUntil: 'domcontentloaded' });
-      await waitReady(page);
-
-      check(
-          !page.url().includes('/admin/viewSystemUsers'),
-          'Tài khoản ESS có thể truy cập trang System Users.'
-      );
-    }
-);
+  );
 
 // 21
-await runCase(
-    'ADM_USER_Role_04',
-    'Kiểm tra quyền sau khi thay đổi Role',
-    async page => {
-      skip(
-          'Cần tài khoản ESS riêng và quy trình khôi phục quyền; không thay đổi quyền tài khoản dùng chung.'
-      );
-    }
-);
+  await runCase(
+      'ADM_USER_Role_04',
+      'Kiểm tra quyền sau khi thay đổi Role',
+      async page => {
+        skip(
+            'Cần tài khoản ESS riêng và quy trình khôi phục quyền; không thay đổi quyền tài khoản dùng chung.'
+        );
+      }
+  );
 
 // 22
-await runCase(
-    'ADM_USER_Status_01',
-    'Tài khoản Enabled đăng nhập được',
-    async page => {
-      if (!process.env.ENABLED_USERNAME || !process.env.ENABLED_PASSWORD) {
-        skip('Cần ENABLED_USERNAME và ENABLED_PASSWORD riêng.');
+  await runCase(
+      'ADM_USER_Status_01',
+      'Tài khoản Enabled đăng nhập được',
+      async page => {
+        if (!process.env.ENABLED_USERNAME || !process.env.ENABLED_PASSWORD) {
+          skip('Cần ENABLED_USERNAME và ENABLED_PASSWORD riêng.');
+        }
+
+        await logout(page);
+
+        await login(
+            page,
+            process.env.ENABLED_USERNAME,
+            process.env.ENABLED_PASSWORD
+        );
+
+        check(
+            /dashboard/.test(page.url()),
+            'Tài khoản Enabled không đăng nhập được.'
+        );
       }
-
-      await logout(page);
-
-      await login(
-          page,
-          process.env.ENABLED_USERNAME,
-          process.env.ENABLED_PASSWORD
-      );
-
-      check(
-          /dashboard/.test(page.url()),
-          'Tài khoản Enabled không đăng nhập được.'
-      );
-    }
-);
+  );
 
 // 23
-await runCase(
-    'ADM_USER_Status_02',
-    'Tài khoản Disabled không đăng nhập được',
-    async page => {
-      if (!process.env.DISABLED_USERNAME || !process.env.DISABLED_PASSWORD) {
-        skip('Cần DISABLED_USERNAME và DISABLED_PASSWORD riêng.');
+  await runCase(
+      'ADM_USER_Status_02',
+      'Tài khoản Disabled không đăng nhập được',
+      async page => {
+        if (!process.env.DISABLED_USERNAME || !process.env.DISABLED_PASSWORD) {
+          skip('Cần DISABLED_USERNAME và DISABLED_PASSWORD riêng.');
+        }
+
+        await logout(page);
+
+        await page.goto(BASE_URL, { waitUntil: 'domcontentloaded' });
+
+        await page.getByPlaceholder('Username').fill(
+            process.env.DISABLED_USERNAME
+        );
+
+        await page.getByPlaceholder('Password').fill(
+            process.env.DISABLED_PASSWORD
+        );
+
+        await page.getByRole('button', { name: /^login$/i }).click();
+
+        await page.waitForTimeout(3000);
+
+        check(
+            !/dashboard/.test(page.url()),
+            'Tài khoản Disabled vẫn đăng nhập được.'
+        );
       }
-
-      await logout(page);
-
-      await page.goto(BASE_URL, { waitUntil: 'domcontentloaded' });
-
-      await page.getByPlaceholder('Username').fill(
-          process.env.DISABLED_USERNAME
-      );
-
-      await page.getByPlaceholder('Password').fill(
-          process.env.DISABLED_PASSWORD
-      );
-
-      await page.getByRole('button', { name: /^login$/i }).click();
-
-      await page.waitForTimeout(3000);
-
-      check(
-          !/dashboard/.test(page.url()),
-          'Tài khoản Disabled vẫn đăng nhập được.'
-      );
-    }
-);
+  );
 
 // 24
-await runCase(
-    'ADM_USER_Status_03',
-    'Chuyển tài khoản Enabled sang Disabled',
-    async page => {
-      skip(
-          'Cần tài khoản kiểm thử riêng, được phép vô hiệu hóa và khôi phục sau test.'
-      );
-    }
-);
+  await runCase(
+      'ADM_USER_Status_03',
+      'Chuyển tài khoản Enabled sang Disabled',
+      async page => {
+        skip(
+            'Cần tài khoản kiểm thử riêng, được phép vô hiệu hóa và khôi phục sau test.'
+        );
+      }
+  );
 
 // 25
-await runCase(
-    'ADM_USER_Status_04',
-    'Chuyển tài khoản Disabled sang Enabled',
-    async page => {
-      skip(
-          'Cần tài khoản Disabled riêng, được phép kích hoạt và khôi phục sau test.'
-      );
-    }
-);
+  await runCase(
+      'ADM_USER_Status_04',
+      'Chuyển tài khoản Disabled sang Enabled',
+      async page => {
+        skip(
+            'Cần tài khoản Disabled riêng, được phép kích hoạt và khôi phục sau test.'
+        );
+      }
+  );
 
 // ------------------------------------------------------
 
@@ -1060,40 +1142,48 @@ await runCase(
   console.error(error);
   process.exitCode = 1;
 } finally {
+// CLEANUP created users before final report
+  if (browser) await cleanupCreatedUsers();
+
 // FINAL REPORT
 // ------------------------------------------------------
 
-await fs.mkdir(screenshotDir, { recursive: true });
+  await fs.mkdir(screenshotDir, { recursive: true });
 
-const summary = {
-  total: report.results.length,
-  passed: report.results.filter(x => x.status === 'Passed').length,
-  failed: report.results.filter(x => x.status === 'Failed').length,
-  blocked: report.results.filter(x => x.status === 'Blocked').length,
-  skipped: report.results.filter(x => x.status === 'Skipped').length
-};
+  const summary = {
+    total: report.results.length,
+    passed: report.results.filter(x => x.status === 'Passed').length,
+    failed: report.results.filter(x => x.status === 'Failed').length,
+    blocked: report.results.filter(x => x.status === 'Blocked').length,
+    skipped: report.results.filter(x => x.status === 'Skipped').length
+  };
 
-report.summary = summary;
-report.endTime = new Date().toISOString();
-report.apiResponses = responseLog;
+  report.summary = summary;
+  report.endTime = new Date().toISOString();
+  report.apiResponses = responseLog;
+  report.cleanupSummary = {
+    deleted: report.cleanup.filter(x => x.status === 'Deleted').length,
+    alreadyRemoved: report.cleanup.filter(x => x.status === 'Already Removed').length,
+    failed: report.cleanup.filter(x => x.status === 'Failed').length
+  };
 
-await writeReport();
+  await writeReport();
 
-await fs.writeFile(
-    path.join(outputDir, 'summary.json'),
-    JSON.stringify(summary, null, 2),
-    'utf8'
-);
+  await fs.writeFile(
+      path.join(outputDir, 'summary.json'),
+      JSON.stringify(summary, null, 2),
+      'utf8'
+  );
 
-console.log('\n========== ADM_USER SUMMARY ==========');
-console.log(`Total   : ${summary.total}`);
-console.log(`Passed  : ${summary.passed}`);
-console.log(`Failed  : ${summary.failed}`);
-console.log(`Blocked : ${summary.blocked}`);
-console.log(`Skipped : ${summary.skipped}`);
-console.log(`Evidence: ${outputDir}`);
-console.log('======================================\n');
+  console.log('\n========== ADM_USER SUMMARY ==========');
+  console.log(`Total   : ${summary.total}`);
+  console.log(`Passed  : ${summary.passed}`);
+  console.log(`Failed  : ${summary.failed}`);
+  console.log(`Blocked : ${summary.blocked}`);
+  console.log(`Skipped : ${summary.skipped}`);
+  console.log(`Evidence: ${outputDir}`);
+  console.log('======================================\n');
 
-await browser?.close();
+  await browser?.close();
 
 }

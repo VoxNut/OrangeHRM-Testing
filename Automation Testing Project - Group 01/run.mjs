@@ -10,8 +10,10 @@ const repo = path.dirname(here);
 const args = process.argv.slice(2);
 const member = args.find(a => a.startsWith('--member='))?.split('=')[1];
 const retest = args.includes('--retest-pim');
-assert(args.every(a => ['--check', '--retest-pim'].includes(a) || /^--member=\d{8}$/.test(a)), 'Unknown argument');
-assert(!(retest && member), 'Select either a member or the targeted PIM retest');
+const retestLeave = args.includes('--retest-leave');
+const leaveRetestIds = ['TC_LEAVE_CONFIG_002', 'TC_LEAVE_CONFIG_005', 'TC_LEAVE_CONFIG_011'];
+assert(args.every(a => ['--check', '--retest-pim', '--retest-leave'].includes(a) || /^--member=\d{8}$/.test(a)), 'Unknown argument');
+assert([Boolean(retest), Boolean(retestLeave), Boolean(member)].filter(Boolean).length <= 1, 'Select either a member or a targeted retest');
 const read = file => fs.readFile(path.join(repo, file), 'utf8');
 const pim = JSON.parse(await read('Automation Testing Project - Group 01/pim-cases.json'));
 const suites = [
@@ -41,11 +43,11 @@ for (const module of ['VAC', 'CAND', 'FLOW']) {
   const text = await read(source);
   suites.push({ key: `recruit-${module.toLowerCase()}`, member: '23130299', tool: 'Katalon Studio', source,
     sha256: createHash('sha256').update(text).digest('hex'),
-    skip: 'Bỏ qua theo yêu cầu nhóm trưởng ngày 31/10/2026. Project thiếu Profiles/default.glbl và maintenance/preflight58-plan.json; chưa có Katalon Runtime Engine trên máy chạy.',
+    skip: 'Chưa có adapter Katalon cho runner nhóm. Cần xác nhận lệnh chạy, fixture và báo cáo theo Case ID.',
     cases: [...text.matchAll(/<testCaseId>([^<]+)<\/testCaseId>/g)].map(m => ({ id: m[1].split('/').at(-1), title: m[1].split('/').at(-1), module: `RECRUIT_${module}`, expected: 'Assertion trong script Katalon gốc' })) });
 }
 const all = suites.flatMap(s => s.cases.map(c => ({ ...c, member: s.member, suite: s.key })));
-assert.equal(all.length, 187, 'Review inventory when member scripts change');
+assert.equal(all.length, 256, 'Review inventory when member scripts change');
 assert.equal(new Set(all.map(c => c.id)).size, all.length, 'Duplicate Case ID');
 assert.equal(pim.length, 75);
 const totals = rows => Object.fromEntries(['Pass', 'Fail', 'Skipped'].map(s => [s, rows.filter(r => r.status === s).length]));
@@ -53,18 +55,22 @@ assert.deepEqual(totals([{ status: 'Pass' }, { status: 'Fail' }, { status: 'Skip
 if (member) assert(suites.some(s => s.member === member), 'Unknown member');
 if (args.includes('--check')) {
   for (const s of suites) console.log(`${s.member} ${s.key}: ${s.cases.length} ${s.skip ? 'SKIP' : 'RUN'}`);
-  console.log(`Inventory OK: ${all.length} IDs; 5 members; 13 functions represented. ADM_JOB/ADM_USER have no script in dev.`);
+  console.log(`Inventory OK: ${all.length} IDs. RUN/SKIP above shows current runner coverage.`);
   process.exit(0);
 }
-const runId = `ASM8${retest ? '_RETEST' : ''}_${new Date().toISOString().replace(/[:.]/g, '-')}`;
+const runId = `ASM8${retest || retestLeave ? '_RETEST' : ''}_${new Date().toISOString().replace(/[:.]/g, '-')}`;
 const evidence = path.join(repo, 'Envidence - Group01', runId);
 const reportDir = path.join(repo, 'Test Report - Group 01', runId);
 await fs.mkdir(evidence, { recursive: true });
 await fs.mkdir(reportDir, { recursive: true });
-const selected = retest ? suites.filter(s => s.key === 'pim-emp').map(s => ({ ...s, cases: s.cases.filter(c => ['PIM_EMP_Search_02', 'PIM_EMP_Sort_01'].includes(c.id)) })) : suites.filter(s => !member || s.member === member);
+const selected = retest
+  ? suites.filter(s => s.key === 'pim-emp').map(s => ({ ...s, cases: s.cases.filter(c => ['PIM_EMP_Search_02', 'PIM_EMP_Sort_01'].includes(c.id)) }))
+  : retestLeave
+    ? suites.filter(s => s.key === 'leave').map(s => ({ ...s, cases: s.cases.filter(c => leaveRetestIds.includes(c.id)) }))
+    : suites.filter(s => !member || s.member === member);
 const report = { runId, startedAt: new Date().toISOString(), finishedAt: null, durationMs: null,
   commit: execFileSync('git', ['rev-parse', 'HEAD'], { cwd: repo, encoding: 'utf8' }).trim(),
-  baseUrl: 'https://opensource-demo.orangehrmlive.com/', scope: retest ? 'pim-retest' : member || 'group',
+  baseUrl: 'https://opensource-demo.orangehrmlive.com/', scope: retest ? 'pim-retest' : retestLeave ? 'leave-retest' : member || 'group',
   results: selected.flatMap(s => s.cases.map(c => ({ ...c, suite: s.key, member: s.member, status: 'Skipped', reason: s.skip || 'Chưa tới bước chạy', originalStatus: 'NotRun' }))),
   suites: selected.map(({ cases, ...s }) => ({ ...s, planned: cases.length })), issues: [] };
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -77,7 +83,7 @@ async function save() {
   await fs.writeFile(path.join(reportDir, 'results.json'), JSON.stringify(report, null, 2));
   const summaryRows = selected.map(s => { const t = totals(report.results.filter(r => r.suite === s.key)); return `<tr><td>${esc(s.member)}</td><td>${esc(s.key)}</td><td>${t.Pass}</td><td>${t.Fail}</td><td>${t.Skipped}</td></tr>`; }).join('');
   const rows = report.results.map(r => `<tr><td>${esc(r.id)}</td><td class="${r.status}">${r.status}</td><td>${esc(r.expected)}</td><td>${esc(r.actual || r.reason)}</td><td>${r.durationMs == null ? '' : (r.durationMs / 1000).toFixed(2)}</td><td>${(r.evidence || []).map(f => `<a href="${href(f)}">${esc(path.basename(f))}</a>`).join('<br>')}</td></tr>`).join('');
-  await fs.writeFile(path.join(reportDir, 'index.html'), `<!doctype html><html lang="vi"><meta charset="utf-8"><title>Test Report - Group 01</title><style>body{font:16px Arial;margin:32px;color:#182637}table{border-collapse:collapse;width:100%;margin:24px 0}th,td{border:1px solid #cbd5e1;padding:10px;text-align:left;vertical-align:top}th{background:#eaf1f7}.Pass{color:#087143}.Fail{color:#ba2525}.Skipped{color:#865900}td:nth-child(1){overflow-wrap:anywhere}a{color:#075da5}small{color:#485b70}</style><h1>Test Report - Group 01</h1><p>${esc(runId)}<br>Online: ${esc(report.baseUrl)}<br>Bắt đầu: ${esc(report.startedAt)}; kết thúc: ${esc(report.finishedAt || 'Đang chạy')}<br>Thời gian toàn lượt: ${report.durationMs == null ? 'Đang chạy' : (report.durationMs / 1000).toFixed(2) + ' giây'}</p><p><strong>${report.attempted} đã thực thi / ${report.selected} case trong inventory: ${report.summary.Pass} Pass, ${report.summary.Fail} Fail, ${report.summary.Skipped} Skipped.</strong></p><p>Skipped là chưa thực thi, không tính vào pass rate. Blocked từ runner gốc được ghi Fail với nguyên nhân hạ tầng/fixture. Đây là inventory script hiện có, không phải toàn bộ case thiết kế trong workbook. PIM dùng suite 75 case đầy đủ, không chạy trùng 15 case đại diện ASM7.</p><h2>Theo suite</h2><table><tr><th>MSSV</th><th>Suite</th><th>Pass</th><th>Fail</th><th>Skipped</th></tr>${summaryRows}</table><h2>Vấn đề và cleanup</h2><ul>${report.issues.map(i => `<li>${esc(i)}</li>`).join('')}</ul><p>Admin: cần giới hạn node test, assertion và cleanup. Time: cần nhân viên riêng và report theo case. Recruitment: bỏ qua theo yêu cầu nhóm trưởng; thiếu tài nguyên project/Katalon. ADM_JOB và ADM_USER chưa có script. Chưa đủ điều kiện kết luận toàn bộ nhóm chạy thành công.</p><h2>Chi tiết</h2><table><tr><th>Case ID</th><th>Kết quả</th><th>Expected</th><th>Actual / lý do</th><th>Giây</th><th>Minh chứng</th></tr>${rows}</table><p><a href="results.json">JSON</a> · <a href="${href(path.join(evidence, 'sources.json'))}">Commit và SHA-256 nguồn chạy</a></p><small>Giữ nguyên log lần đầu; retest tạo Run ID riêng. Lượt chưa có retest không được kết luận flaky.</small></html>`);
+  await fs.writeFile(path.join(reportDir, 'index.html'), `<!doctype html><html lang="vi"><meta charset="utf-8"><title>Test Report - Group 01</title><style>body{font:16px Arial;margin:32px;color:#182637}table{border-collapse:collapse;width:100%;margin:24px 0}th,td{border:1px solid #cbd5e1;padding:10px;text-align:left;vertical-align:top}th{background:#eaf1f7}.Pass{color:#087143}.Fail{color:#ba2525}.Skipped{color:#865900}td:nth-child(1){overflow-wrap:anywhere}a{color:#075da5}small{color:#485b70}</style><h1>Test Report - Group 01</h1><p>${esc(runId)}<br>Online: ${esc(report.baseUrl)}<br>Bắt đầu: ${esc(report.startedAt)}; kết thúc: ${esc(report.finishedAt || 'Đang chạy')}<br>Thời gian toàn lượt: ${report.durationMs == null ? 'Đang chạy' : (report.durationMs / 1000).toFixed(2) + ' giây'}</p><p><strong>${report.attempted} đã thực thi / ${report.selected} case trong inventory: ${report.summary.Pass} Pass, ${report.summary.Fail} Fail, ${report.summary.Skipped} Skipped.</strong></p><p>Skipped là chưa thực thi, không tính vào pass rate. Blocked từ runner gốc được ghi Fail với nguyên nhân hạ tầng/fixture. Đây là inventory script hiện có, không phải toàn bộ case thiết kế trong workbook. PIM dùng suite 75 case đầy đủ, không chạy trùng 15 case đại diện ASM7.</p><h2>Theo suite</h2><table><tr><th>MSSV</th><th>Suite</th><th>Pass</th><th>Fail</th><th>Skipped</th></tr>${summaryRows}</table><h2>Vấn đề và cleanup</h2><ul>${report.issues.map(i => `<li>${esc(i)}</li>`).join('')}</ul><h2>Chi tiết</h2><table><tr><th>Case ID</th><th>Kết quả</th><th>Expected</th><th>Actual / lý do</th><th>Giây</th><th>Minh chứng</th></tr>${rows}</table><p><a href="results.json">JSON</a> · <a href="${href(path.join(evidence, 'sources.json'))}">Commit và SHA-256 nguồn chạy</a></p><small>Giữ nguyên log lần đầu; retest tạo Run ID riêng. Lượt chưa có retest không được kết luận flaky.</small></html>`);
 }
 await fs.writeFile(path.join(evidence, 'sources.json'), JSON.stringify({ commit: report.commit, runId, sources: report.suites }, null, 2));
 await save();
@@ -138,7 +144,7 @@ for (const s of selected) {
       await fs.mkdir(dir, { recursive: true });
       const raw = await cypress.run({ project: repo, configFile: path.join(here, 'cypress.config.cjs'), browser: 'edge', headless: true,
         config: { screenshotsFolder: path.join(dir, 'screenshots'), videosFolder: path.join(dir, 'videos') },
-        env: { runDataFile: path.join(dir, 'run-data.json') } });
+        env: { runDataFile: path.join(dir, 'run-data.json'), ...(retestLeave ? { onlyCases: leaveRetestIds.join(',') } : {}) } });
       const rawFile = path.join(dir, 'cypress-results.json');
       await fs.writeFile(rawFile, JSON.stringify(raw, null, 2));
       entry.rawReport = path.relative(repo, rawFile).split(path.sep).join('/');
@@ -148,10 +154,10 @@ for (const s of selected) {
         const id = t.title.join(' ').match(/TC_LEAVE_[A-Z]+_\d{3}/)?.[0];
         const row = report.results.find(r => r.suite === s.key && r.id === id);
         assert(row, `Unknown Cypress test ${t.title}`);
-        const screenshots = (run.screenshots || []).filter(shot => shot.testId === t.testId || path.basename(shot.path).includes(id));
+        const screenshots = (run.screenshots || []).filter(shot => (shot.testId && shot.testId === t.testId) || path.basename(shot.path).includes(id));
         Object.assign(row, { status: t.state === 'passed' ? 'Pass' : t.state === 'failed' ? 'Fail' : 'Skipped', originalStatus: t.state,
           actual: t.displayError || (t.state === 'passed' ? 'Toàn bộ assertion Cypress trong case hoàn tất.' : 'Hook hoặc case phụ thuộc chưa hoàn tất.'),
-          durationMs: t.attempts?.reduce((n, a) => n + (a.wallClockDuration || 0), 0), evidence: [rawFile, ...screenshots.map(x => x.path)] });
+          durationMs: t.duration ?? t.attempts?.reduce((n, a) => n + (a.wallClockDuration || 0), 0), evidence: [rawFile, ...screenshots.map(x => x.path)] });
       }
       const ledger = JSON.parse(await fs.readFile(path.join(dir, 'run-data.json'), 'utf8'));
       entry.cleanup = ledger.cleanupCompleted;

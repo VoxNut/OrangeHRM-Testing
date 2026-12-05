@@ -1,0 +1,786 @@
+{
+  "runId": "ADM_2026-11-05T22-06-06-887Z",
+  "startedAt": "2026-11-05T22:06:06.887Z",
+  "baseUrl": "https://opensource-demo.orangehrmlive.com/web/index.php",
+  "tool": "Playwright Core",
+  "browser": "156.0.8078.4",
+  "results": [
+    {
+      "oldId": "TC_ADM_STRUCT_001",
+      "id": "ADM_STRUCT_Login_01",
+      "startedAt": "2026-11-05T22:06:18.957Z",
+      "status": "Passed",
+      "actual": "Đăng nhập và mở Organization Structure thành công.",
+      "assertions": [
+        "Đăng nhập và mở Organization Structure thành công."
+      ],
+      "screenshots": [
+        "screenshots/ADM_STRUCT_Login_01.png"
+      ],
+      "network": [],
+      "durationMs": 84,
+      "finishedAt": "2026-11-05T22:06:19.041Z"
+    },
+    {
+      "oldId": "TC_ADM_STRUCT_002",
+      "id": "ADM_STRUCT_View_01",
+      "startedAt": "2026-11-05T22:06:19.041Z",
+      "status": "Passed",
+      "actual": "Container cơ cấu tổ chức hiển thị.",
+      "assertions": [
+        "Container cơ cấu tổ chức hiển thị."
+      ],
+      "screenshots": [
+        "screenshots/ADM_STRUCT_View_01.png"
+      ],
+      "network": [],
+      "durationMs": 82,
+      "finishedAt": "2026-11-05T22:06:19.123Z"
+    },
+    {
+      "oldId": "TC_ADM_STRUCT_003",
+      "id": "ADM_STRUCT_View_02",
+      "startedAt": "2026-11-05T22:06:19.123Z",
+      "status": "Passed",
+      "actual": "Khu vực cây tổ chức hiển thị.",
+      "assertions": [
+        "Khu vực cây tổ chức hiển thị."
+      ],
+      "screenshots": [
+        "screenshots/ADM_STRUCT_View_02.png"
+      ],
+      "network": [],
+      "durationMs": 70,
+      "finishedAt": "2026-11-05T22:06:19.193Z"
+    },
+    {
+      "oldId": "TC_ADM_STRUCT_004",
+      "id": "ADM_STRUCT_Expand_01",
+      "startedAt": "2026-11-05T22:06:19.194Z",
+      "status": "Skipped",
+      "actual": "Không tìm thấy nút Expand phù hợp.",
+      "assertions": [],
+      "screenshots": [
+        "screenshots/ADM_STRUCT_Expand_01.png"
+      ],
+      "network": [],
+      "skipReason": "Không tìm thấy nút Expand phù hợp.",
+      "durationMs": 76,
+      "finishedAt": "2026-11-05T22:06:19.270Z"
+    },
+    {
+      "oldId": "TC_ADM_STRUCT_005",
+      "id": "ADM_STRUCT_Collapse_01",
+      "startedAt": "2026-11-05T22:06:19.270Z",
+      "status": "Skipped",
+      "actual": "Không tìm thấy nút Collapse phù hợp.",
+      "assertions": [],
+      "screenshots": [
+        "screenshots/ADM_STRUCT_Collapse_01.png"
+      ],
+      "network": [],
+      "skipReason": "Không tìm thấy nút Collapse phù hợp.",
+      "durationMs": 67,
+      "finishedAt": "2026-11-05T22:06:19.337Z"
+    },
+    {
+      "oldId": "TC_ADM_STRUCT_006",
+      "id": "ADM_STRUCT_EditMode_01",
+      "startedAt": "2026-11-05T22:06:19.338Z",
+      "status": "Passed",
+      "actual": "Bật chế độ Edit thành công.",
+      "assertions": [
+        "Bật chế độ Edit thành công."
+      ],
+      "screenshots": [
+        "screenshots/ADM_STRUCT_EditMode_01.png"
+      ],
+      "network": [],
+      "durationMs": 100,
+      "finishedAt": "2026-11-05T22:06:19.438Z"
+    },
+    {
+      "oldId": "TC_ADM_STRUCT_007",
+      "id": "ADM_STRUCT_EditMode_02",
+      "startedAt": "2026-11-05T22:06:19.439Z",
+      "status": "Passed",
+      "actual": "Tắt chế độ Edit thành công.",
+      "assertions": [
+        "Tắt chế độ Edit thành công."
+      ],
+      "screenshots": [
+        "screenshots/ADM_STRUCT_EditMode_02.png"
+      ],
+      "network": [],
+      "durationMs": 83,
+      "finishedAt": "2026-11-05T22:06:19.522Z"
+    },
+    {
+      "oldId": "TC_ADM_STRUCT_008",
+      "id": "ADM_STRUCT_EditMode_03",
+      "startedAt": "2026-11-05T22:06:19.523Z",
+      "status": "Passed",
+      "actual": "Edit được bật ở lần thứ nhất. | Edit được tắt ở lần thứ hai. | Edit được bật lại ở lần thứ ba.",
+      "assertions": [
+        "Edit được bật ở lần thứ nhất.",
+        "Edit được tắt ở lần thứ hai.",
+        "Edit được bật lại ở lần thứ ba."
+      ],
+      "screenshots": [
+        "screenshots/ADM_STRUCT_EditMode_03.png"
+      ],
+      "network": [],
+      "durationMs": 150,
+      "finishedAt": "2026-11-05T22:06:19.673Z"
+    },
+    {
+      "oldId": "TC_ADM_STRUCT_009",
+      "id": "ADM_STRUCT_Create_01",
+      "startedAt": "2026-11-05T22:06:19.674Z",
+      "status": "Passed",
+      "actual": "Đơn vị cha được tạo và hiển thị.",
+      "assertions": [
+        "Đơn vị cha được tạo và hiển thị."
+      ],
+      "screenshots": [
+        "screenshots/ADM_STRUCT_Create_01.png"
+      ],
+      "network": [
+        {
+          "time": "2026-11-05T22:06:20.132Z",
+          "status": 200,
+          "method": "GET",
+          "url": "/web/index.php/api/v2/admin/subunits"
+        },
+        {
+          "time": "2026-11-05T22:06:21.257Z",
+          "status": 200,
+          "method": "POST",
+          "url": "/web/index.php/api/v2/admin/subunits"
+        },
+        {
+          "time": "2026-11-05T22:06:24.217Z",
+          "status": 200,
+          "method": "GET",
+          "url": "/web/index.php/api/v2/admin/subunits?mode=tree"
+        }
+      ],
+      "durationMs": 4949,
+      "finishedAt": "2026-11-05T22:06:24.623Z"
+    },
+    {
+      "oldId": "TC_ADM_STRUCT_010",
+      "id": "ADM_STRUCT_Create_02",
+      "startedAt": "2026-11-05T22:06:24.624Z",
+      "status": "Passed",
+      "actual": "Đơn vị con được tạo và hiển thị.",
+      "assertions": [
+        "Đơn vị con được tạo và hiển thị."
+      ],
+      "screenshots": [
+        "screenshots/ADM_STRUCT_Create_02.png"
+      ],
+      "network": [
+        {
+          "time": "2026-11-05T22:06:25.093Z",
+          "status": 200,
+          "method": "GET",
+          "url": "/web/index.php/api/v2/admin/subunits"
+        },
+        {
+          "time": "2026-11-05T22:06:26.002Z",
+          "status": 200,
+          "method": "POST",
+          "url": "/web/index.php/api/v2/admin/subunits"
+        },
+        {
+          "time": "2026-11-05T22:06:28.879Z",
+          "status": 200,
+          "method": "GET",
+          "url": "/web/index.php/api/v2/admin/subunits?mode=tree"
+        }
+      ],
+      "durationMs": 4852,
+      "finishedAt": "2026-11-05T22:06:29.476Z"
+    },
+    {
+      "oldId": "TC_ADM_STRUCT_011",
+      "id": "ADM_STRUCT_Validation_01",
+      "startedAt": "2026-11-05T22:06:29.476Z",
+      "status": "Passed",
+      "actual": "Form hiển thị lỗi khi thiếu trường bắt buộc.",
+      "assertions": [
+        "Form hiển thị lỗi khi thiếu trường bắt buộc."
+      ],
+      "screenshots": [
+        "screenshots/ADM_STRUCT_Validation_01.png"
+      ],
+      "network": [
+        {
+          "time": "2026-11-05T22:06:29.862Z",
+          "status": 200,
+          "method": "GET",
+          "url": "/web/index.php/api/v2/admin/subunits"
+        }
+      ],
+      "durationMs": 793,
+      "finishedAt": "2026-11-05T22:06:30.269Z"
+    },
+    {
+      "oldId": "TC_ADM_STRUCT_012",
+      "id": "ADM_STRUCT_Create_03",
+      "startedAt": "2026-11-05T22:06:30.270Z",
+      "status": "Failed",
+      "actual": "AssertionError: Không tạo thêm đơn vị có ID trùng.",
+      "assertions": [],
+      "screenshots": [
+        "screenshots/ADM_STRUCT_Create_03.png"
+      ],
+      "network": [
+        {
+          "time": "2026-11-05T22:06:30.590Z",
+          "status": 200,
+          "method": "GET",
+          "url": "/web/index.php/api/v2/admin/subunits?mode=tree"
+        },
+        {
+          "time": "2026-11-05T22:06:31.583Z",
+          "status": 200,
+          "method": "GET",
+          "url": "/web/index.php/api/v2/admin/subunits"
+        },
+        {
+          "time": "2026-11-05T22:06:31.979Z",
+          "status": 200,
+          "method": "POST",
+          "url": "/web/index.php/api/v2/admin/subunits"
+        },
+        {
+          "time": "2026-11-05T22:06:34.896Z",
+          "status": 200,
+          "method": "GET",
+          "url": "/web/index.php/api/v2/admin/subunits?mode=tree"
+        },
+        {
+          "time": "2026-11-05T22:06:37.765Z",
+          "status": 200,
+          "method": "GET",
+          "url": "/web/index.php/api/v2/admin/subunits?mode=tree"
+        }
+      ],
+      "error": {
+        "name": "AssertionError",
+        "message": "Không tạo thêm đơn vị có ID trùng.",
+        "stack": "AssertionError [ERR_ASSERTION]: Không tạo thêm đơn vị có ID trùng.\n    at check (file:///Users/tl/Downloads/OrangeHRM-Testing/automation/23130171/Playwright/adm_struct.mjs:131:10)\n    at file:///Users/tl/Downloads/OrangeHRM-Testing/automation/23130171/Playwright/adm_struct.mjs:922:9\n    at async runCase (file:///Users/tl/Downloads/OrangeHRM-Testing/automation/23130171/Playwright/adm_struct.mjs:547:5)\n    at async file:///Users/tl/Downloads/OrangeHRM-Testing/automation/23130171/Playwright/adm_struct.mjs:679:5"
+      },
+      "errorScreenshot": "screenshots/ADM_STRUCT_Create_03_ERROR.png",
+      "durationMs": 7690,
+      "finishedAt": "2026-11-05T22:06:37.960Z"
+    },
+    {
+      "oldId": "TC_ADM_STRUCT_013",
+      "id": "ADM_STRUCT_Validation_02",
+      "startedAt": "2026-11-05T22:06:37.961Z",
+      "status": "Passed",
+      "actual": "ID chứa ký tự đặc biệt bị từ chối.",
+      "assertions": [
+        "ID chứa ký tự đặc biệt bị từ chối."
+      ],
+      "screenshots": [
+        "screenshots/ADM_STRUCT_Validation_02.png"
+      ],
+      "network": [
+        {
+          "time": "2026-11-05T22:06:38.428Z",
+          "status": 200,
+          "method": "GET",
+          "url": "/web/index.php/api/v2/admin/subunits"
+        },
+        {
+          "time": "2026-11-05T22:06:38.815Z",
+          "status": 200,
+          "method": "POST",
+          "url": "/web/index.php/api/v2/admin/subunits"
+        },
+        {
+          "time": "2026-11-05T22:06:41.723Z",
+          "status": 200,
+          "method": "GET",
+          "url": "/web/index.php/api/v2/admin/subunits?mode=tree"
+        },
+        {
+          "time": "2026-11-05T22:06:44.747Z",
+          "status": 200,
+          "method": "GET",
+          "url": "/web/index.php/api/v2/admin/subunits?mode=tree"
+        }
+      ],
+      "durationMs": 6953,
+      "finishedAt": "2026-11-05T22:06:44.914Z"
+    },
+    {
+      "oldId": "TC_ADM_STRUCT_014",
+      "id": "ADM_STRUCT_Validation_03",
+      "startedAt": "2026-11-05T22:06:44.914Z",
+      "status": "Failed",
+      "actual": "AssertionError: Tên đơn vị sau nhập khoảng trắng được hiển thị.",
+      "assertions": [],
+      "screenshots": [
+        "screenshots/ADM_STRUCT_Validation_03.png"
+      ],
+      "network": [
+        {
+          "time": "2026-11-05T22:06:45.386Z",
+          "status": 200,
+          "method": "GET",
+          "url": "/web/index.php/api/v2/admin/subunits"
+        },
+        {
+          "time": "2026-11-05T22:06:46.341Z",
+          "status": 200,
+          "method": "POST",
+          "url": "/web/index.php/api/v2/admin/subunits"
+        },
+        {
+          "time": "2026-11-05T22:06:49.323Z",
+          "status": 200,
+          "method": "GET",
+          "url": "/web/index.php/api/v2/admin/subunits?mode=tree"
+        }
+      ],
+      "error": {
+        "name": "AssertionError",
+        "message": "Tên đơn vị sau nhập khoảng trắng được hiển thị.",
+        "stack": "AssertionError [ERR_ASSERTION]: Tên đơn vị sau nhập khoảng trắng được hiển thị.\n    at check (file:///Users/tl/Downloads/OrangeHRM-Testing/automation/23130171/Playwright/adm_struct.mjs:131:10)\n    at file:///Users/tl/Downloads/OrangeHRM-Testing/automation/23130171/Playwright/adm_struct.mjs:973:9\n    at async runCase (file:///Users/tl/Downloads/OrangeHRM-Testing/automation/23130171/Playwright/adm_struct.mjs:547:5)\n    at async file:///Users/tl/Downloads/OrangeHRM-Testing/automation/23130171/Playwright/adm_struct.mjs:679:5"
+      },
+      "errorScreenshot": "screenshots/ADM_STRUCT_Validation_03_ERROR.png",
+      "durationMs": 4887,
+      "finishedAt": "2026-11-05T22:06:49.801Z"
+    },
+    {
+      "oldId": "TC_ADM_STRUCT_015",
+      "id": "ADM_STRUCT_Validation_04",
+      "startedAt": "2026-11-05T22:06:49.802Z",
+      "status": "Passed",
+      "actual": "Giới hạn mô tả được áp dụng hoặc hiển thị lỗi.",
+      "assertions": [
+        "Giới hạn mô tả được áp dụng hoặc hiển thị lỗi."
+      ],
+      "screenshots": [
+        "screenshots/ADM_STRUCT_Validation_04.png"
+      ],
+      "network": [
+        {
+          "time": "2026-11-05T22:06:50.258Z",
+          "status": 200,
+          "method": "GET",
+          "url": "/web/index.php/api/v2/admin/subunits"
+        }
+      ],
+      "durationMs": 1356,
+      "finishedAt": "2026-11-05T22:06:51.158Z"
+    },
+    {
+      "oldId": "TC_ADM_STRUCT_016",
+      "id": "ADM_STRUCT_Create_04",
+      "startedAt": "2026-11-05T22:06:51.158Z",
+      "status": "Passed",
+      "actual": "Hủy Add không tạo đơn vị mới.",
+      "assertions": [
+        "Hủy Add không tạo đơn vị mới."
+      ],
+      "screenshots": [
+        "screenshots/ADM_STRUCT_Create_04.png"
+      ],
+      "network": [
+        {
+          "time": "2026-11-05T22:06:51.485Z",
+          "status": 200,
+          "method": "GET",
+          "url": "/web/index.php/api/v2/admin/subunits?mode=tree"
+        },
+        {
+          "time": "2026-11-05T22:06:52.354Z",
+          "status": 200,
+          "method": "GET",
+          "url": "/web/index.php/api/v2/admin/subunits"
+        }
+      ],
+      "durationMs": 1269,
+      "finishedAt": "2026-11-05T22:06:52.427Z"
+    },
+    {
+      "oldId": "TC_ADM_STRUCT_017",
+      "id": "ADM_STRUCT_Update_01",
+      "startedAt": "2026-11-05T22:06:52.428Z",
+      "status": "Failed",
+      "actual": "AssertionError: Update unit HTTP 422",
+      "assertions": [],
+      "screenshots": [
+        "screenshots/ADM_STRUCT_Update_01.png"
+      ],
+      "network": [
+        {
+          "time": "2026-11-05T22:06:52.761Z",
+          "status": 200,
+          "method": "GET",
+          "url": "/web/index.php/api/v2/admin/subunits?mode=tree"
+        },
+        {
+          "time": "2026-11-05T22:06:53.675Z",
+          "status": 200,
+          "method": "GET",
+          "url": "/web/index.php/api/v2/admin/subunits/19"
+        },
+        {
+          "time": "2026-11-05T22:06:54.101Z",
+          "status": 200,
+          "method": "GET",
+          "url": "/web/index.php/api/v2/admin/subunits"
+        },
+        {
+          "time": "2026-11-05T22:06:54.824Z",
+          "status": 422,
+          "method": "PUT",
+          "url": "/web/index.php/api/v2/admin/subunits/19"
+        },
+        {
+          "time": "2026-11-05T22:07:00.791Z",
+          "status": 200,
+          "method": "GET",
+          "url": "/web/index.php/api/v2/admin/subunits?mode=tree"
+        }
+      ],
+      "error": {
+        "name": "AssertionError",
+        "message": "Update unit HTTP 422",
+        "stack": "AssertionError [ERR_ASSERTION]: Update unit HTTP 422\n    at file:///Users/tl/Downloads/OrangeHRM-Testing/automation/23130171/Playwright/adm_struct.mjs:1055:16\n    at runNextTicks (node:internal/process/task_queues:65:5)\n    at process.processImmediate (node:internal/timers:453:9)\n    at process.callbackTrampoline (node:internal/async_hooks:130:17)\n    at async runCase (file:///Users/tl/Downloads/OrangeHRM-Testing/automation/23130171/Playwright/adm_struct.mjs:547:5)\n    at async file:///Users/tl/Downloads/OrangeHRM-Testing/automation/23130171/Playwright/adm_struct.mjs:679:5"
+      },
+      "errorScreenshot": "screenshots/ADM_STRUCT_Update_01_ERROR.png",
+      "durationMs": 8572,
+      "finishedAt": "2026-11-05T22:07:01.000Z"
+    },
+    {
+      "oldId": "TC_ADM_STRUCT_018",
+      "id": "ADM_STRUCT_Update_02",
+      "startedAt": "2026-11-05T22:07:01.000Z",
+      "status": "Blocked",
+      "actual": "TimeoutError: locator.click: Timeout 20000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.org-name').filter({ hasText: /^LC-mw43hjjb: / }).locator('..').locator('button').filter({ has: locator('.bi-pencil-fill') })\u001b[22m\n\u001b[2m    - locator resolved to <button role=\"none\" type=\"button\" data-v-f5c763eb=\"\" data-v-1cc4d566=\"\" class=\"oxd-icon-button org-action-icon\">…</button>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is visible, enabled and stable\u001b[22m\n\u001b[2m      - scrolling into view if needed\u001b[22m\n\u001b[2m      - done scrolling\u001b[22m\n\u001b[2m      - <div data-v-bcfca726=\"\" data-v-126e9e0f=\"\" class=\"oxd-dialog-container-default\">…</div> from <div role=\"dialog\" data-v-fa3720ff=\"\" data-v-126e9e0f=\"\" data-v-1cc4d566=\"\" class=\"oxd-overlay oxd-overlay--flex oxd-overlay--flex-centered\">…</div> subtree intercepts pointer events\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is visible, enabled and stable\u001b[22m\n\u001b[2m      - scrolling into view if needed\u001b[22m\n\u001b[2m      - done scrolling\u001b[22m\n\u001b[2m      - <div data-v-bcfca726=\"\" data-v-126e9e0f=\"\" class=\"oxd-dialog-container-default\">…</div> from <div role=\"dialog\" data-v-fa3720ff=\"\" data-v-126e9e0f=\"\" data-v-1cc4d566=\"\" class=\"oxd-overlay oxd-overlay--flex oxd-overlay--flex-centered\">…</div> subtree intercepts pointer events\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    37 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m       - element is visible, enabled and stable\u001b[22m\n\u001b[2m       - scrolling into view if needed\u001b[22m\n\u001b[2m       - done scrolling\u001b[22m\n\u001b[2m       - <div data-v-bcfca726=\"\" data-v-126e9e0f=\"\" class=\"oxd-dialog-container-default\">…</div> from <div role=\"dialog\" data-v-fa3720ff=\"\" data-v-126e9e0f=\"\" data-v-1cc4d566=\"\" class=\"oxd-overlay oxd-overlay--flex oxd-overlay--flex-centered\">…</div> subtree intercepts pointer events\u001b[22m\n\u001b[2m     - retrying click action\u001b[22m\n\u001b[2m       - waiting 500ms\u001b[22m\n",
+      "assertions": [],
+      "screenshots": [
+        "screenshots/ADM_STRUCT_Update_02.png"
+      ],
+      "network": [
+        {
+          "time": "2026-11-05T22:07:01.457Z",
+          "status": 200,
+          "method": "GET",
+          "url": "/web/index.php/api/v2/admin/subunits/19"
+        },
+        {
+          "time": "2026-11-05T22:07:01.824Z",
+          "status": 200,
+          "method": "GET",
+          "url": "/web/index.php/api/v2/admin/subunits"
+        },
+        {
+          "time": "2026-11-05T22:07:02.390Z",
+          "status": 422,
+          "method": "PUT",
+          "url": "/web/index.php/api/v2/admin/subunits/19"
+        },
+        {
+          "time": "2026-11-05T22:07:28.749Z",
+          "status": 200,
+          "method": "GET",
+          "url": "/web/index.php/api/v2/admin/subunits?mode=tree"
+        }
+      ],
+      "error": {
+        "name": "TimeoutError",
+        "message": "locator.click: Timeout 20000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.org-name').filter({ hasText: /^LC-mw43hjjb: / }).locator('..').locator('button').filter({ has: locator('.bi-pencil-fill') })\u001b[22m\n\u001b[2m    - locator resolved to <button role=\"none\" type=\"button\" data-v-f5c763eb=\"\" data-v-1cc4d566=\"\" class=\"oxd-icon-button org-action-icon\">…</button>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is visible, enabled and stable\u001b[22m\n\u001b[2m      - scrolling into view if needed\u001b[22m\n\u001b[2m      - done scrolling\u001b[22m\n\u001b[2m      - <div data-v-bcfca726=\"\" data-v-126e9e0f=\"\" class=\"oxd-dialog-container-default\">…</div> from <div role=\"dialog\" data-v-fa3720ff=\"\" data-v-126e9e0f=\"\" data-v-1cc4d566=\"\" class=\"oxd-overlay oxd-overlay--flex oxd-overlay--flex-centered\">…</div> subtree intercepts pointer events\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is visible, enabled and stable\u001b[22m\n\u001b[2m      - scrolling into view if needed\u001b[22m\n\u001b[2m      - done scrolling\u001b[22m\n\u001b[2m      - <div data-v-bcfca726=\"\" data-v-126e9e0f=\"\" class=\"oxd-dialog-container-default\">…</div> from <div role=\"dialog\" data-v-fa3720ff=\"\" data-v-126e9e0f=\"\" data-v-1cc4d566=\"\" class=\"oxd-overlay oxd-overlay--flex oxd-overlay--flex-centered\">…</div> subtree intercepts pointer events\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    37 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m       - element is visible, enabled and stable\u001b[22m\n\u001b[2m       - scrolling into view if needed\u001b[22m\n\u001b[2m       - done scrolling\u001b[22m\n\u001b[2m       - <div data-v-bcfca726=\"\" data-v-126e9e0f=\"\" class=\"oxd-dialog-container-default\">…</div> from <div role=\"dialog\" data-v-fa3720ff=\"\" data-v-126e9e0f=\"\" data-v-1cc4d566=\"\" class=\"oxd-overlay oxd-overlay--flex oxd-overlay--flex-centered\">…</div> subtree intercepts pointer events\u001b[22m\n\u001b[2m     - retrying click action\u001b[22m\n\u001b[2m       - waiting 500ms\u001b[22m\n",
+        "stack": "locator.click: Timeout 20000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.org-name').filter({ hasText: /^LC-mw43hjjb: / }).locator('..').locator('button').filter({ has: locator('.bi-pencil-fill') })\u001b[22m\n\u001b[2m    - locator resolved to <button role=\"none\" type=\"button\" data-v-f5c763eb=\"\" data-v-1cc4d566=\"\" class=\"oxd-icon-button org-action-icon\">…</button>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is visible, enabled and stable\u001b[22m\n\u001b[2m      - scrolling into view if needed\u001b[22m\n\u001b[2m      - done scrolling\u001b[22m\n\u001b[2m      - <div data-v-bcfca726=\"\" data-v-126e9e0f=\"\" class=\"oxd-dialog-container-default\">…</div> from <div role=\"dialog\" data-v-fa3720ff=\"\" data-v-126e9e0f=\"\" data-v-1cc4d566=\"\" class=\"oxd-overlay oxd-overlay--flex oxd-overlay--flex-centered\">…</div> subtree intercepts pointer events\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is visible, enabled and stable\u001b[22m\n\u001b[2m      - scrolling into view if needed\u001b[22m\n\u001b[2m      - done scrolling\u001b[22m\n\u001b[2m      - <div data-v-bcfca726=\"\" data-v-126e9e0f=\"\" class=\"oxd-dialog-container-default\">…</div> from <div role=\"dialog\" data-v-fa3720ff=\"\" data-v-126e9e0f=\"\" data-v-1cc4d566=\"\" class=\"oxd-overlay oxd-overlay--flex oxd-overlay--flex-centered\">…</div> subtree intercepts pointer events\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    37 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m       - element is visible, enabled and stable\u001b[22m\n\u001b[2m       - scrolling into view if needed\u001b[22m\n\u001b[2m       - done scrolling\u001b[22m\n\u001b[2m       - <div data-v-bcfca726=\"\" data-v-126e9e0f=\"\" class=\"oxd-dialog-container-default\">…</div> from <div role=\"dialog\" data-v-fa3720ff=\"\" data-v-126e9e0f=\"\" data-v-1cc4d566=\"\" class=\"oxd-overlay oxd-overlay--flex oxd-overlay--flex-centered\">…</div> subtree intercepts pointer events\u001b[22m\n\u001b[2m     - retrying click action\u001b[22m\n\u001b[2m       - waiting 500ms\u001b[22m\n\n    at openEdit (/Users/tl/Downloads/OrangeHRM-Testing/automation/23130171/Playwright/adm_struct.mjs:395:20)\n    at async file:///Users/tl/Downloads/OrangeHRM-Testing/automation/23130171/Playwright/adm_struct.mjs:1089:9\n    at async runCase (/Users/tl/Downloads/OrangeHRM-Testing/automation/23130171/Playwright/adm_struct.mjs:547:5)\n    at async file:///Users/tl/Downloads/OrangeHRM-Testing/automation/23130171/Playwright/adm_struct.mjs:679:5"
+      },
+      "errorScreenshot": "screenshots/ADM_STRUCT_Update_02_ERROR.png",
+      "durationMs": 27899,
+      "finishedAt": "2026-11-05T22:07:28.899Z"
+    },
+    {
+      "oldId": "TC_ADM_STRUCT_019",
+      "id": "ADM_STRUCT_Update_03",
+      "startedAt": "2026-11-05T22:07:28.900Z",
+      "status": "Failed",
+      "actual": "AssertionError: ID đơn vị không cho phép chỉnh sửa.",
+      "assertions": [],
+      "screenshots": [
+        "screenshots/ADM_STRUCT_Update_03.png"
+      ],
+      "network": [
+        {
+          "time": "2026-11-05T22:07:29.323Z",
+          "status": 200,
+          "method": "GET",
+          "url": "/web/index.php/api/v2/admin/subunits/19"
+        },
+        {
+          "time": "2026-11-05T22:07:29.701Z",
+          "status": 200,
+          "method": "GET",
+          "url": "/web/index.php/api/v2/admin/subunits"
+        }
+      ],
+      "error": {
+        "name": "AssertionError",
+        "message": "ID đơn vị không cho phép chỉnh sửa.",
+        "stack": "AssertionError [ERR_ASSERTION]: ID đơn vị không cho phép chỉnh sửa.\n    at check (file:///Users/tl/Downloads/OrangeHRM-Testing/automation/23130171/Playwright/adm_struct.mjs:131:10)\n    at file:///Users/tl/Downloads/OrangeHRM-Testing/automation/23130171/Playwright/adm_struct.mjs:1121:9\n    at async runCase (file:///Users/tl/Downloads/OrangeHRM-Testing/automation/23130171/Playwright/adm_struct.mjs:547:5)\n    at async file:///Users/tl/Downloads/OrangeHRM-Testing/automation/23130171/Playwright/adm_struct.mjs:679:5"
+      },
+      "errorScreenshot": "screenshots/ADM_STRUCT_Update_03_ERROR.png",
+      "durationMs": 1128,
+      "finishedAt": "2026-11-05T22:07:30.028Z"
+    },
+    {
+      "oldId": "TC_ADM_STRUCT_020",
+      "id": "ADM_STRUCT_Update_04",
+      "startedAt": "2026-11-05T22:07:30.028Z",
+      "status": "Failed",
+      "actual": "AssertionError: ID trong form Edit giữ nguyên giá trị ban đầu.",
+      "assertions": [],
+      "screenshots": [
+        "screenshots/ADM_STRUCT_Update_04.png"
+      ],
+      "network": [
+        {
+          "time": "2026-11-05T22:07:30.281Z",
+          "status": 200,
+          "method": "GET",
+          "url": "/web/index.php/api/v2/admin/subunits?mode=tree"
+        },
+        {
+          "time": "2026-11-05T22:07:30.758Z",
+          "status": 200,
+          "method": "GET",
+          "url": "/web/index.php/api/v2/admin/subunits/19"
+        },
+        {
+          "time": "2026-11-05T22:07:31.155Z",
+          "status": 200,
+          "method": "GET",
+          "url": "/web/index.php/api/v2/admin/subunits"
+        }
+      ],
+      "error": {
+        "name": "AssertionError",
+        "message": "ID trong form Edit giữ nguyên giá trị ban đầu.",
+        "stack": "AssertionError [ERR_ASSERTION]: ID trong form Edit giữ nguyên giá trị ban đầu.\n    at check (file:///Users/tl/Downloads/OrangeHRM-Testing/automation/23130171/Playwright/adm_struct.mjs:131:10)\n    at file:///Users/tl/Downloads/OrangeHRM-Testing/automation/23130171/Playwright/adm_struct.mjs:1145:9\n    at async runCase (file:///Users/tl/Downloads/OrangeHRM-Testing/automation/23130171/Playwright/adm_struct.mjs:547:5)\n    at async file:///Users/tl/Downloads/OrangeHRM-Testing/automation/23130171/Playwright/adm_struct.mjs:679:5"
+      },
+      "errorScreenshot": "screenshots/ADM_STRUCT_Update_04_ERROR.png",
+      "durationMs": 1399,
+      "finishedAt": "2026-11-05T22:07:31.427Z"
+    },
+    {
+      "oldId": "TC_ADM_STRUCT_021",
+      "id": "ADM_STRUCT_Update_05",
+      "startedAt": "2026-11-05T22:07:31.428Z",
+      "status": "Passed",
+      "actual": "Hủy Edit không lưu tên mới.",
+      "assertions": [
+        "Hủy Edit không lưu tên mới."
+      ],
+      "screenshots": [
+        "screenshots/ADM_STRUCT_Update_05.png"
+      ],
+      "network": [
+        {
+          "time": "2026-11-05T22:07:31.681Z",
+          "status": 200,
+          "method": "GET",
+          "url": "/web/index.php/api/v2/admin/subunits?mode=tree"
+        },
+        {
+          "time": "2026-11-05T22:07:32.202Z",
+          "status": 200,
+          "method": "GET",
+          "url": "/web/index.php/api/v2/admin/subunits/19"
+        },
+        {
+          "time": "2026-11-05T22:07:32.568Z",
+          "status": 200,
+          "method": "GET",
+          "url": "/web/index.php/api/v2/admin/subunits"
+        },
+        {
+          "time": "2026-11-05T22:07:33.093Z",
+          "status": 200,
+          "method": "GET",
+          "url": "/web/index.php/api/v2/admin/subunits?mode=tree"
+        },
+        {
+          "time": "2026-11-05T22:07:33.855Z",
+          "status": 200,
+          "method": "GET",
+          "url": "/web/index.php/api/v2/admin/subunits/19"
+        },
+        {
+          "time": "2026-11-05T22:07:34.300Z",
+          "status": 200,
+          "method": "GET",
+          "url": "/web/index.php/api/v2/admin/subunits"
+        }
+      ],
+      "durationMs": 3057,
+      "finishedAt": "2026-11-05T22:07:34.485Z"
+    },
+    {
+      "oldId": "TC_ADM_STRUCT_022",
+      "id": "ADM_STRUCT_Delete_01",
+      "startedAt": "2026-11-05T22:07:34.486Z",
+      "status": "Failed",
+      "actual": "AssertionError: Đơn vị con đã bị xóa khỏi cây tổ chức.",
+      "assertions": [],
+      "screenshots": [
+        "screenshots/ADM_STRUCT_Delete_01.png"
+      ],
+      "network": [
+        {
+          "time": "2026-11-05T22:07:34.833Z",
+          "status": 200,
+          "method": "GET",
+          "url": "/web/index.php/api/v2/admin/subunits?mode=tree"
+        },
+        {
+          "time": "2026-11-05T22:07:35.874Z",
+          "status": 200,
+          "method": "DELETE",
+          "url": "/web/index.php/api/v2/admin/subunits/19"
+        },
+        {
+          "time": "2026-11-05T22:07:38.880Z",
+          "status": 200,
+          "method": "GET",
+          "url": "/web/index.php/api/v2/admin/subunits?mode=tree"
+        }
+      ],
+      "error": {
+        "name": "AssertionError",
+        "message": "Đơn vị con đã bị xóa khỏi cây tổ chức.",
+        "stack": "AssertionError [ERR_ASSERTION]: Đơn vị con đã bị xóa khỏi cây tổ chức.\n    at check (file:///Users/tl/Downloads/OrangeHRM-Testing/automation/23130171/Playwright/adm_struct.mjs:131:10)\n    at file:///Users/tl/Downloads/OrangeHRM-Testing/automation/23130171/Playwright/adm_struct.mjs:1201:9\n    at async runCase (file:///Users/tl/Downloads/OrangeHRM-Testing/automation/23130171/Playwright/adm_struct.mjs:547:5)\n    at async file:///Users/tl/Downloads/OrangeHRM-Testing/automation/23130171/Playwright/adm_struct.mjs:679:5"
+      },
+      "errorScreenshot": "screenshots/ADM_STRUCT_Delete_01_ERROR.png",
+      "durationMs": 4967,
+      "finishedAt": "2026-11-05T22:07:39.453Z"
+    },
+    {
+      "oldId": "TC_ADM_STRUCT_023",
+      "id": "ADM_STRUCT_Delete_02",
+      "startedAt": "2026-11-05T22:07:39.453Z",
+      "status": "Passed",
+      "actual": "Hủy xóa giữ nguyên đơn vị.",
+      "assertions": [
+        "Hủy xóa giữ nguyên đơn vị."
+      ],
+      "screenshots": [
+        "screenshots/ADM_STRUCT_Delete_02.png"
+      ],
+      "network": [],
+      "durationMs": 129,
+      "finishedAt": "2026-11-05T22:07:39.582Z"
+    },
+    {
+      "oldId": "TC_ADM_STRUCT_024",
+      "id": "ADM_STRUCT_Delete_03",
+      "startedAt": "2026-11-05T22:07:39.583Z",
+      "status": "Blocked",
+      "actual": "TimeoutError: locator.innerText: Timeout 20000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.oxd-dialog-container, .oxd-dialog').last()\u001b[22m\n",
+      "assertions": [],
+      "screenshots": [
+        "screenshots/ADM_STRUCT_Delete_03.png"
+      ],
+      "network": [],
+      "error": {
+        "name": "TimeoutError",
+        "message": "locator.innerText: Timeout 20000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.oxd-dialog-container, .oxd-dialog').last()\u001b[22m\n",
+        "stack": "locator.innerText: Timeout 20000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.oxd-dialog-container, .oxd-dialog').last()\u001b[22m\n\n    at /Users/tl/Downloads/OrangeHRM-Testing/automation/23130171/Playwright/adm_struct.mjs:1246:41\n    at async runCase (/Users/tl/Downloads/OrangeHRM-Testing/automation/23130171/Playwright/adm_struct.mjs:547:5)\n    at async file:///Users/tl/Downloads/OrangeHRM-Testing/automation/23130171/Playwright/adm_struct.mjs:679:5"
+      },
+      "errorScreenshot": "screenshots/ADM_STRUCT_Delete_03_ERROR.png",
+      "durationMs": 20209,
+      "finishedAt": "2026-11-05T22:07:59.792Z"
+    },
+    {
+      "oldId": "TC_ADM_STRUCT_025",
+      "id": "ADM_STRUCT_Delete_04",
+      "startedAt": "2026-11-05T22:07:59.793Z",
+      "status": "Passed",
+      "actual": "Đơn vị cha vẫn tồn tại sau khi tải lại trang.",
+      "assertions": [
+        "Đơn vị cha vẫn tồn tại sau khi tải lại trang."
+      ],
+      "screenshots": [
+        "screenshots/ADM_STRUCT_Delete_04.png"
+      ],
+      "network": [
+        {
+          "time": "2026-11-05T22:08:01.101Z",
+          "status": 200,
+          "method": "GET",
+          "url": "/web/index.php/api/v2/admin/subunits?mode=tree"
+        }
+      ],
+      "durationMs": 1405,
+      "finishedAt": "2026-11-05T22:08:01.198Z"
+    }
+  ],
+  "created": [
+    {
+      "id": "LP-mw43hjjb",
+      "name": "ADM AUTO Parent mw43hjjb",
+      "createdAt": "2026-11-05T22:06:21.257Z"
+    },
+    {
+      "id": "LC-mw43hjjb",
+      "name": "ADM AUTO Child mw43hjjb",
+      "createdAt": "2026-11-05T22:06:26.002Z"
+    },
+    {
+      "id": "LT-mw43hjjb",
+      "name": "   ADM AUTO Trim mw43hjjb   ",
+      "createdAt": "2026-11-05T22:06:46.341Z"
+    }
+  ],
+  "cleanup": [
+    {
+      "unitId": "LC-mw43hjjb",
+      "status": "Passed",
+      "message": "Đã cleanup đơn vị do script tạo.",
+      "time": "2026-11-05T22:08:15.709Z"
+    },
+    {
+      "unitId": "LP-mw43hjjb",
+      "status": "Passed",
+      "message": "Đã cleanup đơn vị do script tạo.",
+      "time": "2026-11-05T22:08:19.602Z"
+    },
+    {
+      "unitId": "LT-mw43hjjb",
+      "status": "Passed",
+      "message": "Đã cleanup đơn vị do script tạo.",
+      "time": "2026-11-05T22:08:23.439Z"
+    }
+  ],
+  "setupErrors": [],
+  "updatedAt": "2026-11-05T22:08:24.505Z",
+  "finishedAt": "2026-11-05T22:08:24.505Z",
+  "durationMs": 137618,
+  "summary": {
+    "Passed": 15,
+    "Failed": 6,
+    "Blocked": 2,
+    "Skipped": 2,
+    "Untested": 0
+  },
+  "cleanupSummary": {
+    "Passed": 3,
+    "Failed": 0,
+    "AlreadyAbsent": 0,
+    "NotAttempted": 0
+  }
+}

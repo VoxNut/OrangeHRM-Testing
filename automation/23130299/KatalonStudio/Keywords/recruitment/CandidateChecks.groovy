@@ -85,14 +85,19 @@ class CandidateChecks extends RecruitmentUi {
                 recordVacancy(fixture, 'prepared')
                 context.phase = 'FIXTURE_SAVE'
                 context.beforeSubmit = {
+                    List<WebElement> publish = driver().findElements(By.xpath(VacancyChecks.PUBLISH.substring(6)))
+                    assert publish.size() == 1 && !publish[0].selected : 'Owned setup Vacancy must have Publish Off at dispatch'
                     fixture.saveAttempted = true
                     recordVacancy(fixture, 'submitted') // Attempt journaled before click; submitted=false until click returns.
                 }
                 context.afterSubmit = { fixture.submitted = true; recordVacancy(fixture, 'submitted') }
-                saveSuccess('Successfully Saved', context) { diagnostic -> vacancyRecordProof(fixture) }
-                // Even a toast is not enough to mark a fixture confirmed: require numeric URL + all expected fields.
-                awaitVacancyRecord(fixture, context)
-                verifyVacancy(fixture, context) // Fresh GET and all seven fields, not merely the submitting DOM.
+                context.readbackAfterPollTimeout = { Map diagnostic -> readbackVacancyAfterPoll(fixture, context, diagnostic) }
+                saveSuccess('Successfully Saved', context) { diagnostic -> vacancyRecordProof(fixture, context) }
+                // The normal path still requires full proof on the edit form and after a fresh GET.
+                if (fixture.persistedVerified != true) {
+                    awaitVacancyRecord(fixture, context)
+                    verifyVacancy(fixture, context)
+                }
             }
             fixture.confirmed = true
             context.recordConfirmed = true
@@ -101,6 +106,9 @@ class CandidateChecks extends RecruitmentUi {
             PimEmployeeFixtures.dependency('vacancy',new URI(fixture.url.toString()).path.tokenize('/')[-1],fixture.managerEmployeeId?.toString())
             navigationLog('FIXTURE_CONFIRMED', saveDiagnostics('Successfully Saved', context))
         } catch (Throwable error) {
+            if (fixture.saveAttempted && !fixture.confirmed)
+                SessionGuard.recordUncertainMutation(caseId, 'Vacancy fixture creation')
+            if (!fixture.confirmed && fixture.persistedVerified == true) fixture.persistedVerified = false
             if (fixture.confirmed != true) recordVacancy(fixture, fixture.saveAttempted ? 'uncertain' : 'prepared')
             saveFailure(context, started, error)
             throw error
@@ -150,18 +158,43 @@ class CandidateChecks extends RecruitmentUi {
         ''', paths)
     }
     protected boolean vacancyRecordProof(Map fixture) {
+        return vacancyRecordProof(fixture, [:])
+    }
+    static boolean vacancyReadbackEligible(Map diagnostic, String url) {
+        return diagnostic.saveAttempted == true && diagnostic.submitted == true &&
+            diagnostic.loading == false && diagnostic.login == false &&
+            saveEvidence(diagnostic) == 'pending' && vacancyRecordUrl(url) && diagnostic.url == url &&
+            diagnostic.vacancyRecordState == 'EDIT_FORM_UNPOPULATED'
+    }
+    protected boolean vacancyRecordProof(Map fixture, Map context) {
         assert fixture.ownership == token : 'Record proof requires this case\'s fixture'
         String url = driver().currentUrl
+        Map diagnostic = context.recordDiagnostics = [vacancyRecordState:'NO_EXACT_VACANCY_ROUTE']
         if (!vacancyRecordUrl(url) || (fixture.url && fixture.url != url)) return false
         // Retain observed numeric identity even while the replacement form is loading.
         // This is an uncertain attempt until every field and a fresh GET are verified below.
         if (!fixture.url) { fixture.url = url; recordVacancy(fixture, 'submitted') }
         Map state = pageState()
-        if (!state.authenticated || !state.domComplete || state.loading || state.challenge || state.networkError ||
-            !shown("//h6[normalize-space()='Edit Vacancy']") || !vacancyValuesMatch(fixture.expected as Map, vacancyValues())) return false
-        return true
+        if (state.login) SessionGuard.lost('Login redirect while reading the Vacancy fixture')
+        diagnostic.vacancyRecordState = 'EDIT_PAGE_NOT_READY'
+        if (state.url != url || !state.authenticated || !state.domComplete || state.loading || state.challenge ||
+            state.networkError || !shown("//h6[normalize-space()='Edit Vacancy']")) return false
+        Map actual = vacancyValues()
+        if (driver().currentUrl != url) return false
+        boolean matches = vacancyValuesMatch(fixture.expected as Map, actual)
+        diagnostic.vacancyRecordState = matches ? 'FIELDS_MATCHED' :
+            (actual == null ? 'EDIT_FIELDS_UNAVAILABLE' : actual.name == '' ? 'EDIT_FORM_UNPOPULATED' : 'EDIT_FIELDS_MISMATCH')
+        return matches
     }
-    private void verifyVacancy(Map fixture, Map context) {
+    protected boolean readbackVacancyAfterPoll(Map fixture, Map context, Map diagnostic) {
+        vacancyRecordProof(fixture, context)
+        if (!vacancyReadbackEligible(diagnostic + context.recordDiagnostics, fixture.url?.toString())) return false
+        navigationLog('FIXTURE_READBACK_STARTED', [fixtureName:fixture.name, url:fixture.url, reason:'EDIT_FORM_UNPOPULATED'])
+        verifyVacancy(fixture, context, true)
+        context.recordDiagnostics.vacancyReadback = 'verified'
+        return fixture.persistedVerified == true
+    }
+    private void verifyVacancy(Map fixture, Map context, boolean afterPollTimeout = false) {
         assert fixture.ownership == token && fixture.url && fixture.name?.toString()?.startsWith('VAC_23130299_' + token + '_') :
             'Only this case\'s exact Vacancy fixture may be verified'
         assert vacancyRecordUrl(fixture.url.toString())
@@ -169,8 +202,14 @@ class CandidateChecks extends RecruitmentUi {
         String manager = fixture.manager.toString()
         String switches = "//div[${cls('orangerhrm-switch-wrapper')}]"
         fixture.persistedVerified = false
-        go(fixture.url.toString(), 'Edit Vacancy', true)
-        // go() is a fresh GET of this owned numeric record. Restore the actual verification phase.
+        String url = fixture.url.toString()
+        if (afterPollTimeout) {
+            // One read in the current session. General navigation recovery can reopen or prompt for login.
+            SessionGuard.requireAllowance()
+            navigationAction('TECHNICAL_RECRUITMENT_ROUTE', safeUrl(url)) { driver().navigate().to(url) }
+        } else {
+            go(url, 'Edit Vacancy', true)
+        }
         context.waitingFor = 'Fresh owned numeric Vacancy URL + name/job/description/manager/positions/Active/Publish'
         beginSavePhase(context)
         navigationLog('FIXTURE_RECORD_REOPENED', [fixtureName:name, url:safeUrl(driver().currentUrl)])
@@ -189,7 +228,7 @@ class CandidateChecks extends RecruitmentUi {
             Map diagnostic = saveDiagnostics('Successfully Saved', context)
             if (saveEvidence(diagnostic) == 'rejected') throw new IllegalStateException('[FIXTURE RECORD REJECTED] ' +
                 diagnostic.validation + '; ' + diagnostic.errorToasts)
-            return vacancyRecordProof(fixture)
+            return vacancyRecordProof(fixture, context)
         }
     }
 
@@ -231,6 +270,7 @@ class CandidateChecks extends RecruitmentUi {
         replace(FIRST, d.first.toString()); replace(MIDDLE, d.middle.toString()); replace(LAST, d.last.toString())
         replace(field('Email'), d.email.toString())
         if (d.vacancy) chooseCandidateVacancy(d)
+        else vacancyValue('')
         replace(field('Contact Number'), d.phone.toString())
         replace(field('Keywords'), d.keywords.toString())
         replace(area('Notes'), d.notes.toString())
@@ -309,7 +349,15 @@ class CandidateChecks extends RecruitmentUi {
             beginSavePhase(context)
             navigationLog('CANDIDATE_RECORD_REOPENED', [url:safeUrl(driver().currentUrl), candidateId:d.candidateId])
             awaitCandidateRecord(d, context)
-            verifyCandidateFields(d) // All original field/date/Vacancy/consent assertions remain mandatory.
+            verifyCandidateFields(d)
+            Map readback = candidateReadback().candidate(d)
+            if (d.vacancy) {
+                String initial = "//p[normalize-space()='Status: Application Initiated']"
+                one(initial)
+            }
+            EvidenceCapture.capture('AFTER_REOPEN', false, [candidateId:readback.candidateId,
+                vacancyId:readback.vacancyId, verifiedFields:CandidateReadback.expected(d).keySet().toList(),
+                status:d.vacancy ? 'Application Initiated' : 'UNASSIGNED_VACANCY'])
             d.persistedVerified = true; d.recordVerified = true
             if(executionContext.authentication.candidatePending?.ownership==d.ownership)
                 executionContext.authentication.remove('candidatePending')
@@ -326,7 +374,10 @@ class CandidateChecks extends RecruitmentUi {
                 try { observeCandidate(d, context) }
                 catch (Throwable unavailable) { context.inspectionUnavailable = unavailable.class.simpleName }
             }
-            if (d.saveAttempted == true && d.recordVerified != true) recordCandidate(d, 'uncertain')
+            if (d.saveAttempted == true && d.recordVerified != true) {
+                SessionGuard.recordUncertainMutation(caseId, 'Candidate creation or readback')
+                recordCandidate(d, 'uncertain')
+            }
             if (!context.recordDiagnostics) context.recordDiagnostics = [urlBeforeSave:context.urlBeforeSave,
                 recordReopened:context.recordReopened == true, reasonNotConfirmed:'Candidate Save/verification stopped before profile inspection']
             if (!(context.recordDiagnostics.missingFields || context.recordDiagnostics.mismatchedFields)) {
@@ -611,35 +662,22 @@ class CandidateChecks extends RecruitmentUi {
         recordUpdate(d, expected, context, 'prepared')
         context.beforeSubmit = { d.updateAttempted = true; recordUpdate(d, expected, context, 'submitted') }
         context.afterSubmit = { recordUpdate(d, expected, context, 'submitted') }
-        Throwable saveError = null
         try {
-            try {
-                saveSuccess('Successfully Updated', context) { diagnostic -> candidateUpdateProof(d, expected, diagnostic) }
-            } catch (Throwable failure) {
-                saveError = failure
-                recordUpdate(d, expected, context, 'uncertain')
-                if (context.submitted != true || !pageState().login) throw failure
-                navigationLog('AUTH_SESSION_LOST_AFTER_SUBMIT', [submitted:true, recordConfirmed:false,
-                    httpStatus:'NOT_OBSERVED', candidateId:candidateId(d.url.toString())])
-                navigationLog('UPDATE_REAUTHENTICATION_REQUIRED', [submitted:true, recordConfirmed:false,
-                    candidateId:candidateId(d.url.toString()), recovery:'Manual login then GET only; never replay Save'])
-                println('[MANUAL LOGIN] ' + caseId + ': session expired during Update. Complete manual login; recovery only reads this owned record, no second Save.')
-                openCandidatesFromMenu() // Existing Dashboard/manual login/native menu contract, unchanged 120 s allowance.
-            }
-            reopen(d) // Fresh GET of exactly the original owned ID, including after authentication recovery.
+            saveSuccess('Successfully Updated', context) { diagnostic -> candidateUpdateProof(d, expected, diagnostic) }
+            reopen(d)
             context.recordReopened = true
-            verifyDetails(expected) // Changed fields AND every original immutable field/date/Vacancy/consent assertion.
+            verifyDetails(expected)
+            candidateReadback().candidate(expected)
+            EvidenceCapture.capture('AFTER_UPDATE_REOPEN', false, [candidateId:d.candidateId,
+                keywords:expected.keywords, notes:expected.notes, unchangedVacancy:d.vacancy])
             context.recordConfirmed = true
             recordUpdate(d, expected, context, 'verified')
             d.keywords = expected.keywords; d.notes = expected.notes
         } catch (Throwable failure) {
-            if (d.updateAttempted == true) recordUpdate(d, expected, context, 'uncertain')
-            if (saveError != null && failure.is(saveError) == false) {
-                saveError.addSuppressed(failure)
-                boolean login = false
-                try { login = pageState().login == true } catch (Exception ignored) {}
-                throw new IllegalStateException(login ? '[ENVIRONMENT / AUTHENTICATION BLOCKED] Update submitted; manual login incomplete; owned record remains uncertain' :
-                    '[UPDATE NOT CONFIRMED] Read-only recovery did not verify all expected fields; never resubmit', saveError)
+            if (d.updateAttempted == true) {
+                SessionGuard.recordUncertainMutation(caseId, 'Candidate update or readback')
+                try { recordUpdate(d, expected, context, 'uncertain') }
+                catch (Exception ledgerFailure) { failure.addSuppressed(ledgerFailure) }
             }
             throw failure
         }
@@ -676,13 +714,15 @@ class CandidateChecks extends RecruitmentUi {
         // Source_Aligned requires leaving via Recruitment > Candidates. Profile has Edit/Save only.
         openCandidatesFromMenu()
         reopen(d); equalsValue(field('Email'), baseline); verifyDetails(d)
+        candidateReadback().candidate(d)
+        EvidenceCapture.capture('AFTER_CANCEL_REOPEN', false, [candidateId:d.candidateId, emailUnchanged:true])
     }
     void upload(File file) {
         measure('UPLOAD_READINESS') { uploadReady(file) }
     }
     protected void uploadReady(File file) {
         assert file.isFile() && file.length() > 0
-        List<WebElement> inputs = driver().findElements(By.xpath("//input[@type='file']"))
+        List<WebElement> inputs = driver().findElements(By.xpath(group('Resume') + "//input[@type='file']"))
         if (inputs.size() != 1) blocked('Resume file input missing/ambiguous. Inspect live DOM.')
         inputs[0].sendKeys(file.absolutePath)
         // OxdFileInput emits its attachment model only after FileReader.onload. Native files
@@ -702,7 +742,9 @@ class CandidateChecks extends RecruitmentUi {
     String resumeText() { return one(group('Resume')).text }
     void resumePersisted(Map d, File file, boolean download = false) {
         reopen(d)
-        assert resumeText().contains(file.name) : 'Resume filename not persisted'
+        WebElement name = one(group('Resume') + "//p[${cls('orangehrm-file-name')}]")
+        assert name.getDomAttribute('title') == file.name && name.text.trim() == file.name : 'Exact Resume filename was not persisted'
+        EvidenceCapture.capture('AFTER_RESUME_REOPEN', false, [candidateId:d.candidateId, filename:file.name])
         if (download) downloadResume(file, d)
     }
     static String sha256(File file) { return MessageDigest.getInstance('SHA-256').digest(file.bytes).encodeHex().toString() }
@@ -827,17 +869,44 @@ class CandidateChecks extends RecruitmentUi {
         track([kind:'resume-download-verified', filename:source.name, sha256:sha256(saved),
             candidateId:candidateId(d.url.toString()), attachmentWindow:attachmentWindow])
     }
-    void invalidCreate(Map d, Map vac, String fieldPath, String pattern) {
-        emptyVacancy(vac); openAdd(d); buttonClick('Save')
-        error(fieldPath, pattern)
-        assert driver().currentUrl.endsWith('/recruitment/addCandidate') : 'Invalid candidate navigated away from Add'
-        noCandidate(d, vac)
+    private void verifyRejectedDraft(Map d, Map vac, String fieldPath, String pattern) {
+        String addUrl = ROOT + 'addCandidate'
+        assert driver().currentUrl == addUrl : 'Invalid Save requires the exact Add Candidate form'
+        Map attempt = [kind:'candidate-validation', state:'prepared', field:fieldPath, ownership:token,
+            name:fullName(d), keyword:d.keywords, vacancyId:new URI(vac.url.toString()).path.tokenize('/')[-1], submitted:false]
+        track(new LinkedHashMap(attempt))
+        try {
+            buttonClick('Save')
+            attempt.submitted = true
+            error(fieldPath, pattern)
+            assert driver().currentUrl == addUrl : 'Invalid candidate navigated away from Add'
+            noCandidate(d, vac)
+            // A create bug could drop the Vacancy association. Also look for our unique draft keyword without that filter.
+            list()
+            replace(field('Keywords'), d.keywords.toString())
+            tableAction('Search')
+            assert allRows('Candidate').empty : 'Invalid draft marker exists outside the original Vacancy filter'
+            attempt.state = 'verified'
+            track(new LinkedHashMap(attempt))
+        } catch (Throwable failure) {
+            SessionGuard.recordUncertainMutation(caseId, 'Invalid Candidate Save or absence verification')
+            attempt.state = 'uncertain'
+            try { track(new LinkedHashMap(attempt)) } catch (Exception ledgerFailure) { failure.addSuppressed(ledgerFailure) }
+            throw failure
+        }
+    }
+    void invalidCreate(Map d, Map vac, String fieldPath, String pattern, String literalInput) {
+        emptyVacancy(vac)
+        d.keywords = 'invalid_' + token
+        openAdd(d)
+        equalsValue(fieldPath, literalInput)
+        verifyRejectedDraft(d, vac, fieldPath, pattern)
     }
     void invalidResume(Map d, Map vac, File file, String pattern) {
-        emptyVacancy(vac); d.resume = file; openAdd(d); buttonClick('Save')
-        error(group('Resume'), pattern)
-        assert driver().currentUrl.endsWith('/recruitment/addCandidate')
-        noCandidate(d, vac)
+        d.keywords = 'invalid_' + token
+        replace(field('Keywords'), d.keywords.toString())
+        upload(file)
+        verifyRejectedDraft(d, vac, group('Resume'), pattern)
     }
 
     /** Positive and negative controls are created within this case, never from a preceding test. */
@@ -896,6 +965,7 @@ class CandidateChecks extends RecruitmentUi {
             }
             equalsValue(field('Candidate Name'), '')
             equalsValue(dateFilter('From'), ''); equalsValue(dateFilter('To'), '')
+            EvidenceCapture.capture('AFTER_RESET_DEFAULTS', false, [vacancyDefault:true, keywordsCleared:true])
             List<Map<String,String>> reset = allRows('Candidate')
             assert reset.any { it.Candidate == fullName(f.a) } && reset.any { it.Candidate == fullName(f.b) } : 'Reset did not restore both own controls'
         }

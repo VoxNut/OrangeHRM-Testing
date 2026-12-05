@@ -89,12 +89,15 @@ for(let n=1;n<=25;n++){if(process.env.PIM_ONLY&&!process.env.PIM_ONLY.split(',')
  if(n===25){
   const controls=[{id:'G1N01S0001',first:'G01N01SortAlpha',middle:'',last:'NhutSortAlpha'},{id:'G1N01S0002',first:'G01N01SortZulu',middle:'',last:'NhutSortZulu'}];
   for(const data of controls){await noRecord(data.id);await saveNew(data);await write();}
-  await list();const header=page.getByRole('columnheader').filter({hasText:'First (& Middle) Name'});const observed=[];
+  const header=page.getByRole('columnheader').filter({hasText:'First (& Middle) Name'});const observed=[];
   for(const dir of ['Ascending','Descending']){
+   // Sorting preserves the current page. Start both directions at page one.
+   await list();
    await header.locator('.oxd-table-header-sort-icon').click();
    let pending=page.waitForResponse(r=>r.url().includes('/api/v2/pim/employees?')&&new URL(r.url()).searchParams.get('sortOrder')===(dir==='Ascending'?'ASC':'DESC'));
    await header.getByText(dir,{exact:true}).click();
    let response=await pending;const allIds=[];let pages=0;let total;
+   assert.equal(Number(new URL(response.url()).searchParams.get('offset')),0,`Sort ${dir} must begin on page one`);
    do{
     const body=await tableReady(response);await ready();total=body.meta.total;
     const cells=await page.locator('.oxd-table-body .oxd-table-card').all();const names=[];

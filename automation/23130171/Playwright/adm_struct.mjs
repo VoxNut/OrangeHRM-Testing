@@ -10,11 +10,10 @@ import { chromium } from 'playwright';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 
-const repo = process.env.ADM_REPO ||
-    here;
+const repo = process.env.ADM_REPO || here;
 
 const runId = process.env.ADM_RUN_ID ||
-    `ADM_${new Date().toISOString().replace(/[:.]/g, '-')}`;
+    `ADM_STRUCT_${new Date().toISOString().replace(/[:.]/g, '-')}`;
 
 const out = path.join(
     repo,
@@ -36,6 +35,9 @@ const PASSWORD = process.env.ADM_PASSWORD || 'admin123';
 
 const HEADLESS = process.env.ADM_HEADLESS === 'true';
 const SLOW_MO = Number(process.env.ADM_SLOW_MO ?? 300);
+const NAV_TIMEOUT = Number(process.env.ADM_NAV_TIMEOUT ?? 60000);
+const ACTION_TIMEOUT = Number(process.env.ADM_ACTION_TIMEOUT ?? 20000);
+const MAX_LOGIN_ATTEMPTS = Number(process.env.ADM_LOGIN_ATTEMPTS ?? 3);
 
 const ids = [
   'ADM_STRUCT_Login_01',
@@ -73,6 +75,7 @@ const ids = [
 
 // Dữ liệu test riêng, không sử dụng đơn vị mặc định.
 const suffix = Date.now().toString(36);
+
 const TEST_PARENT = {
   id: 'LP-' + suffix,
   name: 'ADM AUTO Parent ' + suffix
@@ -93,6 +96,7 @@ const TEST_TRIM = {
 // ==========================================
 
 const report = {
+  module: 'ADM_STRUCT',
   runId,
   startedAt: new Date().toISOString(),
   baseUrl: BASE_URL,
@@ -138,20 +142,60 @@ function skip(reason) {
   throw error;
 }
 
-async function waitReady() {
-  await page.locator('.oxd-form-loader')
-      .waitFor({
-        state: 'hidden',
-        timeout: 10000
-      })
-      .catch(() => {});
+async function waitReady(timeout = 12000) {
+  // Chờ loader nếu chúng thực sự xuất hiện.
+  for (const selector of [
+    '.oxd-form-loader',
+    '.oxd-loading-spinner'
+  ]) {
+    const loader = page.locator(selector);
 
-  await page.locator('.oxd-loading-spinner')
-      .waitFor({
+    if (await loader.count().catch(() => 0)) {
+      await loader.first().waitFor({
         state: 'hidden',
-        timeout: 10000
+        timeout
+      }).catch(() => {});
+    }
+  }
+
+  await page.locator('.oxd-layout')
+      .waitFor({
+        state: 'visible',
+        timeout
       })
       .catch(() => {});
+}
+
+function isEnvironmentError(error) {
+  const message = String(error?.message || '').toLowerCase();
+
+  return /browser has been closed|page has been closed|context has been closed|target page, context or browser has been closed|net::err_|err_connection|econnreset|enotfound|socket hang up|browser disconnected/.test(message);
+}
+
+function classifyError(error, pageRef = page) {
+  if (error?.name === 'SkipTest') {
+    return 'Skipped';
+  }
+
+  if (error?.name === 'AssertionError') {
+    return 'Failed';
+  }
+
+  if (
+      isEnvironmentError(error) ||
+      !pageRef ||
+      pageRef.isClosed()
+  ) {
+    return 'Blocked';
+  }
+
+  // Timeout khi tab vẫn hoạt động:
+  // thao tác hoặc điều kiện mong đợi không hoàn thành đúng hạn.
+  if (error?.name === 'TimeoutError') {
+    return 'Failed';
+  }
+
+  return 'Blocked';
 }
 
 async function screenshot(fileName, fullPage = false) {
@@ -173,35 +217,79 @@ async function screenshot(fileName, fullPage = false) {
 // 4. LOGIN
 // ==========================================
 
-
 async function login() {
-  console.log('[LOGIN] Đang truy cập OrangeHRM...');
+  let lastError;
 
-  const response = await page.goto(`${BASE_URL}/auth/login`, { waitUntil: 'domcontentloaded' });
+  for (
+      let attempt = 1;
+      attempt <= MAX_LOGIN_ATTEMPTS;
+      attempt++
+  ) {
+    try {
+      console.log(
+          `[LOGIN] Lần ${attempt}/${MAX_LOGIN_ATTEMPTS}: truy cập OrangeHRM...`
+      );
 
-  console.log('[LOGIN] HTTP:', response?.status() ?? 'No response');
-  console.log('[LOGIN] URL:', page.url());
+      const response = await page.goto(
+          `${BASE_URL}/auth/login`,
+          {
+            waitUntil: 'domcontentloaded',
+            timeout: NAV_TIMEOUT
+          }
+      );
 
-  await page.locator('input[name="username"]').fill(USERNAME);
-  await page.locator('input[name="password"]').fill(PASSWORD);
+      console.log(
+          '[LOGIN] HTTP:',
+          response?.status() ?? 'No response'
+      );
 
-  await page.getByRole('button', {
-    name: 'Login',
-    exact: true
-  }).click();
+      await page.locator('input[name="username"]').waitFor({
+        state: 'visible',
+        timeout: ACTION_TIMEOUT
+      });
 
-  await page.waitForURL('**/dashboard/**', {
-    timeout: 60000
-  });
+      await page.locator('input[name="username"]').fill(USERNAME);
+      await page.locator('input[name="password"]').fill(PASSWORD);
 
-  await page.locator('.oxd-topbar-header').waitFor({
-    state: 'visible',
-    timeout: 30000
-  });
+      await page.getByRole('button', {
+        name: 'Login',
+        exact: true
+      }).click();
 
-  console.log('[LOGIN] Đăng nhập thành công.');
+      await page.waitForURL('**/dashboard/**', {
+        timeout: NAV_TIMEOUT
+      });
+
+      await page.locator('.oxd-topbar-header').waitFor({
+        state: 'visible',
+        timeout: ACTION_TIMEOUT
+      });
+
+      console.log('[LOGIN] Đăng nhập thành công.');
+      return;
+
+    } catch (error) {
+      lastError = error;
+
+      console.warn(
+          `[LOGIN] Lần ${attempt} thất bại: ${error.message.split('\n')[0]}`
+      );
+
+      if (
+          attempt < MAX_LOGIN_ATTEMPTS &&
+          page &&
+          !page.isClosed()
+      ) {
+        await page.waitForTimeout(1500 * attempt).catch(() => {});
+      }
+    }
+  }
+
+  throw new Error(
+      `Không thể đăng nhập sau ${MAX_LOGIN_ATTEMPTS} lần thử. ` +
+      `Lỗi cuối: ${lastError?.message || 'Unknown error'}`
+  );
 }
-
 
 // ==========================================
 // 5. NAVIGATE ORGANIZATION STRUCTURE
@@ -217,15 +305,51 @@ async function navigateToStructure() {
     return;
   }
 
-  const response = await page.goto(`${BASE_URL}/admin/viewCompanyStructure`, { waitUntil: 'domcontentloaded' });
-  assert.ok(response?.ok(), 'Could not open Organization Structure');
+  const response = await page.goto(
+      `${BASE_URL}/admin/viewCompanyStructure`,
+      {
+        waitUntil: 'domcontentloaded',
+        timeout: NAV_TIMEOUT
+      }
+  );
+
+  if (!response || !response.ok()) {
+    throw new Error(
+        `Không mở được Organization Structure. HTTP ${response?.status() ?? 'no response'}`
+    );
+  }
+
+  // Nếu phiên đăng nhập hết hạn, đăng nhập lại rồi điều hướng lại.
+  if (page.url().includes('/auth/login')) {
+    await login();
+
+    const retryResponse = await page.goto(
+        `${BASE_URL}/admin/viewCompanyStructure`,
+        {
+          waitUntil: 'domcontentloaded',
+          timeout: NAV_TIMEOUT
+        }
+    );
+
+    if (!retryResponse?.ok()) {
+      throw new Error(
+          `Không mở được Organization Structure sau đăng nhập lại. HTTP ${retryResponse?.status() ?? 'no response'}`
+      );
+    }
+  }
+
   await heading.waitFor({
     state: 'visible',
-    timeout: 20000
+    timeout: ACTION_TIMEOUT
+  });
+
+  await page.locator('.org-name').first().waitFor({
+    state: 'visible',
+    timeout: ACTION_TIMEOUT
   });
 
   structureUrl = page.url();
-  await page.locator(".org-name").first().waitFor();
+
   await waitReady();
 }
 
@@ -234,19 +358,34 @@ async function ensureStructure() {
       'h6:has-text("Organization Structure"), h6:has-text("Structure")'
   );
 
+  if (page.url().includes('/auth/login')) {
+    await login();
+    structureUrl = null;
+  }
+
   if (!(await heading.isVisible().catch(() => false))) {
     if (!structureUrl) {
       await navigateToStructure();
+
     } else {
-      await page.goto(structureUrl, {
-        waitUntil: 'domcontentloaded'
+      const response = await page.goto(structureUrl, {
+        waitUntil: 'domcontentloaded',
+        timeout: NAV_TIMEOUT
       });
+
+      if (page.url().includes('/auth/login')) {
+        await login();
+        await navigateToStructure();
+
+      } else if (!response?.ok()) {
+        await navigateToStructure();
+      }
     }
   }
 
   await heading.waitFor({
     state: 'visible',
-    timeout: 15000
+    timeout: ACTION_TIMEOUT
   });
 
   await waitReady();
@@ -262,12 +401,13 @@ async function ensureEditModeOn() {
   ).first();
 
   await toggle.waitFor({
-    state: 'visible',
-    timeout: 8000
+    state: 'attached',
+    timeout: ACTION_TIMEOUT
   });
 
   if (!(await toggle.isChecked())) {
-    if (!(await toggle.isChecked())) await toggle.locator('..').locator('span').click();
+    await toggle.check({ force: true });
+    await page.waitForTimeout(250);
   }
 
   assert.equal(
@@ -286,7 +426,11 @@ async function ensureEditModeOn() {
 async function openAddForm(parentId) {
   await ensureEditModeOn();
 
-  const addButton = parentId ? await findUnitAction(parentId, 'add') : page.locator('button').filter({hasText:/^\s*Add\s*$/i});
+  const addButton = parentId
+      ? await findUnitAction(parentId, 'add')
+      : page.locator('button').filter({
+        hasText: /^\s*Add\s*$/i
+      });
 
   await addButton.waitFor({
     state: 'visible',
@@ -307,7 +451,6 @@ async function openAddForm(parentId) {
 
 async function fillUnitForm(id, name) {
   const form = page.locator('.oxd-form').last();
-
   const inputs = form.locator('input');
 
   await inputs.nth(0).fill(id);
@@ -336,37 +479,77 @@ async function cancelModal() {
 
   if (await cancel.isVisible()) {
     try {
-      await cancel.click({timeout:4000});
-      await cancel.waitFor({state:'hidden', timeout:4000});
+      await cancel.click({ timeout: 4000 });
+
+      await cancel.waitFor({
+        state: 'hidden',
+        timeout: 4000
+      });
+
     } catch (error) {
-      console.warn('[RESET] ' + error.message.split('\n')[0]);
-      await page.goto(structureUrl, {waitUntil:'domcontentloaded'});
-      await ensureStructure();
+      console.warn(
+          '[RESET] ' + error.message.split('\n')[0]
+      );
+
+      if (structureUrl) {
+        await page.goto(structureUrl, {
+          waitUntil: 'domcontentloaded'
+        });
+
+        await ensureStructure();
+      }
     }
   }
 }
 
 async function exactUnit(id) {
-  const prefix = id.replace(/[.*+?^$()[\]{}|\\]/g, '\\$&');
-  return page.locator('.org-name').filter({hasText: new RegExp('^' + prefix + ': ')});
+  const prefix = id.replace(
+      /[.*+?^$()[\]{}|\\]/g,
+      '\\$&'
+  );
+
+  return page.locator('.org-name').filter({
+    hasText: new RegExp('^' + prefix + ': ')
+  });
 }
 
 async function revealChild(childId, parentId) {
   const child = await exactUnit(childId);
-  if (await child.isVisible()) return;
+
+  if (await child.isVisible()) {
+    return;
+  }
+
   const parent = await exactUnit(parentId);
-  const expand = parent.locator('xpath=ancestor::li[1]/div/span[contains(@class,"oxd-tree-node-toggle")]/button[i[contains(@class,"bi-chevron-down")]]');
-  await child.or(expand).first().waitFor({state:'visible', timeout:8000}).catch(() => {});
+
+  const expand = parent.locator(
+      'xpath=ancestor::li[1]/div/span[contains(@class,"oxd-tree-node-toggle")]/button[i[contains(@class,"bi-chevron-down")]]'
+  );
+
+  await child.or(expand).first().waitFor({
+    state: 'visible',
+    timeout: 8000
+  }).catch(() => {});
+
   if (await expand.isVisible()) {
     await expand.click();
-    await child.waitFor({state:"visible",timeout:3000}).catch(() => {});
+
+    await child.waitFor({
+      state: 'visible',
+      timeout: 3000
+    }).catch(() => {});
   }
 }
 
 async function unitExists(id) {
-  if (id === TEST_CHILD.id && report.created.some(item => item.id === id) && await (await exactUnit(TEST_PARENT.id)).isVisible()) {
+  if (
+      id === TEST_CHILD.id &&
+      report.created.some(item => item.id === id) &&
+      await (await exactUnit(TEST_PARENT.id)).isVisible()
+  ) {
     await revealChild(id, TEST_PARENT.id);
   }
+
   const unit = await exactUnit(id);
 
   return unit.isVisible().catch(() => false);
@@ -377,11 +560,28 @@ async function unitExists(id) {
 // ==========================================
 
 async function findUnitAction(unitId, action) {
-  assert.ok(report.created.some(item => item.id === unitId), 'Unit must belong to this run');
+  assert.ok(
+      report.created.some(item => item.id === unitId),
+      'Unit must belong to this run'
+  );
+
   const text = await exactUnit(unitId);
-  await text.waitFor({state:'visible'});
-  const icon = {edit:'.bi-pencil-fill', delete:'.bi-trash-fill', add:'.bi-plus'}[action];
-  return text.locator('..').locator('button').filter({has:page.locator(icon)});
+
+  await text.waitFor({
+    state: 'visible'
+  });
+
+  const icon = {
+    edit: '.bi-pencil-fill',
+    delete: '.bi-trash-fill',
+    add: '.bi-plus'
+  }[action];
+
+  const unitRow = text.locator('..');
+
+  return unitRow.locator('button').filter({
+    has: unitRow.locator(icon)
+  });
 }
 
 async function openEdit(unitId) {
@@ -414,21 +614,43 @@ async function openDelete(unitId) {
 
   await deleteButton.click();
 
-  await page.getByRole('button', {name:/yes, delete/i}).waitFor({state:'visible', timeout:8000});
+  await page.getByRole('button', {
+    name: /yes, delete/i
+  }).waitFor({
+    state: 'visible',
+    timeout: 8000
+  });
 }
 
 async function confirmDelete(confirm = true) {
-  const button = page.getByRole('button', {name: confirm ? /yes, delete/i : /no, cancel/i});
+  const button = page.getByRole('button', {
+    name: confirm ? /yes, delete/i : /no, cancel/i
+  });
+
   if (confirm) {
     const [response] = await Promise.all([
-      page.waitForResponse(r => r.request().method() === 'DELETE' && r.url().includes('/api/v2/admin/subunits')),
+      page.waitForResponse(
+          r =>
+              r.request().method() === 'DELETE' &&
+              r.url().includes('/api/v2/admin/subunits'),
+          { timeout: NAV_TIMEOUT }
+      ),
       button.click()
     ]);
-    assert.ok(response.ok(), 'Delete unit HTTP ' + response.status());
+
+    assert.ok(
+        response.ok(),
+        'Delete unit HTTP ' + response.status()
+    );
+
   } else {
     await button.click();
   }
-  await button.waitFor({state:'hidden'});
+
+  await button.waitFor({
+    state: 'hidden'
+  });
+
   await waitReady();
 }
 
@@ -437,19 +659,44 @@ async function confirmDelete(confirm = true) {
 // ==========================================
 
 async function addUnit(id, name, parentId) {
-  assert.ok(!(await unitExists(id)), `Unit already exists: ${id}`);
+  assert.ok(
+      !(await unitExists(id)),
+      `Unit already exists: ${id}`
+  );
+
   await openAddForm(parentId);
 
   await fillUnitForm(id, name);
 
   const [saved] = await Promise.all([
-    page.waitForResponse(r => r.request().method() === 'POST' && r.url().includes('/api/v2/admin/subunits')),
+    page.waitForResponse(
+        r =>
+            r.request().method() === 'POST' &&
+            r.url().includes('/api/v2/admin/subunits'),
+        { timeout: NAV_TIMEOUT }
+    ),
     submitForm()
   ]);
-  assert.ok(saved.ok(), 'Create unit HTTP ' + saved.status());
-  report.created.push({id, name, createdAt: new Date().toISOString()});
-  if (parentId) await revealChild(id, parentId);
-  await (await exactUnit(id)).waitFor({state:'visible', timeout:10000});
+
+  assert.ok(
+      saved.ok(),
+      'Create unit HTTP ' + saved.status()
+  );
+
+  report.created.push({
+    id,
+    name,
+    createdAt: new Date().toISOString()
+  });
+
+  if (parentId) {
+    await revealChild(id, parentId);
+  }
+
+  await (await exactUnit(id)).waitFor({
+    state: 'visible',
+    timeout: 10000
+  });
 }
 
 // ==========================================
@@ -492,9 +739,7 @@ async function deleteCreatedUnit(id) {
 
   try {
     await ensureStructure();
-
     await openDelete(id);
-
     await confirmDelete(true);
 
     if (await unitExists(id)) {
@@ -510,6 +755,7 @@ async function deleteCreatedUnit(id) {
           'Đã xóa đơn vị do script tạo.'
       );
     }
+
   } catch (error) {
     await recordCleanup(
         id,
@@ -526,6 +772,16 @@ async function deleteCreatedUnit(id) {
 async function runCase(index, fn) {
   const id = ids[index - 1];
 
+  if (process.env.ADM_ONLY) {
+    const selected = process.env.ADM_ONLY
+        .split(',')
+        .map(value => value.trim());
+
+    if (!selected.includes(String(index)) && !selected.includes(id)) {
+      return;
+    }
+  }
+
   const item = {
     oldId: `TC_ADM_STRUCT_${String(index).padStart(3, '0')}`,
     id,
@@ -541,6 +797,22 @@ async function runCase(index, fn) {
   const requestStart = seenRequests.length;
 
   try {
+    // Giống ADM_JOB và ADM_USER: mỗi test case có context/page riêng.
+    context = await browser.newContext({
+      viewport: { width: 1440, height: 1000 },
+      locale: 'en-US'
+    });
+
+    page = await context.newPage();
+    page.setDefaultTimeout(ACTION_TIMEOUT);
+    page.setDefaultNavigationTimeout(NAV_TIMEOUT);
+
+    trackResponses(page);
+
+    // Mỗi test case tự đăng nhập và mở đúng màn hình cần kiểm thử.
+    await login();
+    await navigateToStructure();
+
     await cancelModal();
     await ensureStructure();
 
@@ -560,52 +832,47 @@ async function runCase(index, fn) {
       item.actual = error.message;
       item.skipReason = error.message;
     } else {
-      item.status = error.name === 'AssertionError'
-          ? 'Failed'
-          : 'Blocked';
-
+      item.status = classifyError(error, page);
       item.actual = `${error.name}: ${error.message}`;
-
       item.error = {
         name: error.name,
         message: error.message,
         stack: error.stack
       };
     }
-  } finally {
-    await cancelModal();
-  }
 
-  try {
-    item.screenshots.push(
-        await screenshot(`${id}.png`)
+  } finally {
+    if (page && !page.isClosed()) {
+      try {
+        await cancelModal();
+      } catch {}
+
+      try {
+        item.screenshots.push(await screenshot(`${id}.png`));
+        if (item.status === 'Failed' || item.status === 'Blocked') {
+          item.errorScreenshot = await screenshot(`${id}_ERROR.png`, true);
+        }
+      } catch (error) {
+        item.screenshotError = error.message;
+      }
+    }
+
+    item.durationMs = Date.now() - started;
+    item.finishedAt = new Date().toISOString();
+    item.network = seenRequests.slice(requestStart);
+
+    report.results.push(item);
+    await writeReport();
+
+    console.log(
+        `${id}: ${item.status} (${item.durationMs} ms) ${item.actual.slice(0, 200)}`
     );
 
-    if (
-        item.status === 'Failed' ||
-        item.status === 'Blocked'
-    ) {
-      item.errorScreenshot = await screenshot(
-          `${id}_ERROR.png`,
-          true
-      );
-    }
-  } catch (error) {
-    item.screenshotError = error.message;
+    await context?.close().catch(() => {});
+    context = null;
+    page = null;
+    structureUrl = null;
   }
-
-  item.durationMs = Date.now() - started;
-  item.finishedAt = new Date().toISOString();
-
-  item.network = seenRequests.slice(requestStart);
-
-  report.results.push(item);
-
-  await writeReport();
-
-  console.log(
-      `${id}: ${item.status} (${item.durationMs} ms) ${item.actual.slice(0, 200)}`
-  );
 }
 
 // ==========================================
@@ -638,44 +905,14 @@ function trackResponses(currentPage) {
 
 try {
   browser = await chromium.launch({
-    headless: true
+    headless: HEADLESS,
+    slowMo: SLOW_MO
   });
 
   report.browser = await browser.version();
-
-  context = await browser.newContext({
-    viewport: {
-      width: 1440,
-      height: 1000
-    },
-    locale: 'en-US'
-  });
-
-  page = await context.newPage();
-
-  page.setDefaultTimeout(20000);
-  page.setDefaultNavigationTimeout(45000);
-
-  trackResponses(page);
-
-  await login();
-  await navigateToStructure();
-
   await writeReport();
 
-  const only = process.env.ADM_ONLY
-      ? new Set(
-          process.env.ADM_ONLY
-              .split(',')
-              .map(value => value.trim())
-      )
-      : null;
-
   for (let n = 1; n <= 25; n++) {
-    if (only && !only.has(String(n)) && !only.has(ids[n-1])) {
-      continue;
-    }
-
     await runCase(n, async item => {
 
       // 01 - LOGIN
@@ -796,8 +1033,13 @@ try {
           state: 'visible'
         });
 
-        if (!(await toggle.isChecked())) await toggle.locator('..').locator('span').click();
-        if (await toggle.isChecked()) await toggle.locator('..').locator('span').click();
+        if (!(await toggle.isChecked())) {
+          await toggle.locator('..').locator('span').click();
+        }
+
+        if (await toggle.isChecked()) {
+          await toggle.locator('..').locator('span').click();
+        }
 
         check(
             !(await toggle.isChecked()),
@@ -817,7 +1059,9 @@ try {
           state: 'visible'
         });
 
-        if (!(await toggle.isChecked())) await toggle.locator('..').locator('span').click();
+        if (!(await toggle.isChecked())) {
+          await toggle.locator('..').locator('span').click();
+        }
 
         check(
             await toggle.isChecked(),
@@ -825,7 +1069,9 @@ try {
             item
         );
 
-        if (await toggle.isChecked()) await toggle.locator('..').locator('span').click();
+        if (await toggle.isChecked()) {
+          await toggle.locator('..').locator('span').click();
+        }
 
         check(
             !(await toggle.isChecked()),
@@ -833,7 +1079,9 @@ try {
             item
         );
 
-        if (!(await toggle.isChecked())) await toggle.locator('..').locator('span').click();
+        if (!(await toggle.isChecked())) {
+          await toggle.locator('..').locator('span').click();
+        }
 
         check(
             await toggle.isChecked(),
@@ -864,7 +1112,11 @@ try {
           skip('Không có đơn vị cha để tạo đơn vị con.');
         }
 
-        await addUnit(TEST_CHILD.id, TEST_CHILD.name, TEST_PARENT.id);
+        await addUnit(
+            TEST_CHILD.id,
+            TEST_CHILD.name,
+            TEST_PARENT.id
+        );
 
         check(
             await unitExists(TEST_CHILD.id),
@@ -945,8 +1197,23 @@ try {
         const hasError = await errors.count() > 0 &&
             await errors.first().isVisible().catch(() => false);
 
+        const invalidUnitWasCreated = await unitExists('@#$123');
+
+        // Nếu hệ thống chấp nhận ID này, ghi nhận để cleanup không bỏ sót.
+        if (
+            invalidUnitWasCreated &&
+            !report.created.some(x => x.id === '@#$123')
+        ) {
+          report.created.push({
+            id: '@#$123',
+            name: 'ADM AUTO Invalid ID',
+            createdAt: new Date().toISOString(),
+            createdByCase: ids[12]
+          });
+        }
+
         check(
-            hasError || !(await unitExists('@#$123')),
+            hasError || !invalidUnitWasCreated,
             'ID chứa ký tự đặc biệt bị từ chối.',
             item
         );
@@ -1049,22 +1316,37 @@ try {
         );
 
         const [response] = await Promise.all([
-          page.waitForResponse(r => r.request().method() === 'PUT' && r.url().includes('/api/v2/admin/subunits')),
+          page.waitForResponse(
+              r =>
+                  r.request().method() === 'PUT' &&
+                  r.url().includes('/api/v2/admin/subunits'),
+              { timeout: NAV_TIMEOUT }
+          ),
           submitForm()
         ]);
-        assert.ok(response.ok(), 'Update unit HTTP ' + response.status());
+
+        assert.ok(
+            response.ok(),
+            'Update unit HTTP ' + response.status()
+        );
+
         await revealChild(TEST_CHILD.id, TEST_PARENT.id);
+
         const unit = await exactUnit(TEST_CHILD.id);
+
         check(
-            (await unit.innerText()).endsWith(': ADM AUTO Child Updated 23130171'),
+            (await unit.innerText()).endsWith(
+                ': ADM AUTO Child Updated 23130171'
+            ),
             'Tên đơn vị được cập nhật.',
             item
         );
+
         TEST_CHILD.name = 'ADM AUTO Child Updated 23130171';
         return;
       }
 
-      // 18 - UPDATE DESCRIPTION
+// 18 - UPDATE DESCRIPTION
       if (n === 18) {
         if (!(await unitExists(TEST_CHILD.id))) {
           skip('Không có đơn vị con để kiểm tra mô tả.');
@@ -1084,8 +1366,22 @@ try {
             'ADM AUTO description updated by Playwright.'
         );
 
-        await submitForm();
+        const [updateResponse] = await Promise.all([
+          page.waitForResponse(
+              r =>
+                  r.request().method() === 'PUT' &&
+                  r.url().includes('/api/v2/admin/subunits'),
+              { timeout: NAV_TIMEOUT }
+          ),
+          submitForm()
+        ]);
 
+        assert.ok(
+            updateResponse.ok(),
+            `Update description HTTP ${updateResponse.status()}`
+        );
+
+        await revealChild(TEST_CHILD.id, TEST_PARENT.id);
         await openEdit(TEST_CHILD.id);
 
         const saved = await page.locator(
@@ -1195,7 +1491,6 @@ try {
         }
 
         await openDelete(TEST_CHILD.id);
-
         await confirmDelete(true);
 
         check(
@@ -1213,11 +1508,14 @@ try {
         }
 
         if (!(await unitExists(TEST_CHILD.id))) {
-          await addUnit(TEST_CHILD.id, TEST_CHILD.name, TEST_PARENT.id);
+          await addUnit(
+              TEST_CHILD.id,
+              TEST_CHILD.name,
+              TEST_PARENT.id
+          );
         }
 
         await openDelete(TEST_CHILD.id);
-
         await confirmDelete(false);
 
         check(
@@ -1278,6 +1576,7 @@ try {
         });
 
         await (await exactUnit(TEST_PARENT.id)).waitFor();
+
         check(
             await unitExists(TEST_PARENT.id),
             'Đơn vị cha vẫn tồn tại sau khi tải lại trang.',
@@ -1301,29 +1600,41 @@ try {
   });
 
   console.error('FATAL:', error.message);
+  console.error(
+      '[FATAL] Kiểm tra URL, thông tin đăng nhập, mạng và screenshot nếu có.'
+  );
 
 } finally {
-
   // ==========================================
   // 14. SAFE CLEANUP
+  // Chạy trong context riêng, đăng nhập lại giống JOB/USER.
+  // Chỉ xóa ID được ghi nhận trong report.created.
   // ==========================================
 
-  if (page && browser && structureUrl) {
+  if (browser && report.created.length > 0) {
     try {
-      await page.goto(structureUrl, {
-        waitUntil: 'domcontentloaded'
+      context = await browser.newContext({
+        viewport: { width: 1440, height: 1000 },
+        locale: 'en-US'
       });
 
-      await page.locator('.org-name').first().waitFor();
-      await waitReady();
+      page = await context.newPage();
+      page.setDefaultTimeout(ACTION_TIMEOUT);
+      page.setDefaultNavigationTimeout(NAV_TIMEOUT);
 
-      if (report.created.some(item => item.id === TEST_CHILD.id)) await revealChild(TEST_CHILD.id, TEST_PARENT.id);
-      // Xóa đơn vị con trước.
-      for (const id of [
+      trackResponses(page);
+      await login();
+      await navigateToStructure();
+
+      // Xóa đơn vị con trước đơn vị cha.
+      const cleanupIds = [
         TEST_CHILD.id,
         TEST_PARENT.id,
-        TEST_TRIM.id
-      ]) {
+        TEST_TRIM.id,
+        '@#$123'
+      ];
+
+      for (const id of cleanupIds) {
         if (!report.created.some(item => item.id === id)) {
           await recordCleanup(
               id,
@@ -1333,27 +1644,29 @@ try {
           continue;
         }
 
-        if (!(await unitExists(id))) {
-          await recordCleanup(
-              id,
-              'AlreadyAbsent',
-              'Đơn vị đã không còn tồn tại.'
-          );
-          continue;
-        }
-
         try {
+          await ensureStructure();
+
+          if (!(await unitExists(id))) {
+            await recordCleanup(
+                id,
+                'AlreadyAbsent',
+                'Đơn vị đã không còn tồn tại khi xác minh cleanup.'
+            );
+            continue;
+          }
+
           await openDelete(id);
           await confirmDelete(true);
 
-          const exists = await unitExists(id);
+          const stillExists = await unitExists(id);
 
           await recordCleanup(
               id,
-              exists ? 'Failed' : 'Passed',
-              exists
+              stillExists ? 'Failed' : 'Passed',
+              stillExists
                   ? 'Đơn vị vẫn còn sau cleanup.'
-                  : 'Đã cleanup đơn vị do script tạo.'
+                  : 'Đã xóa và xác minh đơn vị do script tạo.'
           );
 
         } catch (error) {
@@ -1365,12 +1678,25 @@ try {
         }
       }
 
-      if (report.created.length) {
-        const response = await page.request.get(BASE_URL + '/api/v2/admin/subunits?mode=tree');
-        assert.ok(response.ok(), 'Could not verify cleanup using the organization tree');
-        const tree = await response.text();
-        for (const item of report.created) {
-          if (tree.includes(JSON.stringify(item.id))) await recordCleanup(item.id, 'Failed', 'Unit still present after cleanup.');
+      // Kiểm tra lần cuối qua API tree.
+      const response = await page.request.get(
+          BASE_URL + '/api/v2/admin/subunits?mode=tree'
+      );
+
+      assert.ok(
+          response.ok(),
+          'Không thể xác minh cleanup qua Organization Structure API.'
+      );
+
+      const tree = await response.text();
+
+      for (const created of report.created) {
+        if (tree.includes(JSON.stringify(created.id))) {
+          await recordCleanup(
+              created.id,
+              'Failed',
+              'Unit vẫn xuất hiện trong API tree sau cleanup.'
+          );
         }
       }
 
@@ -1381,6 +1707,11 @@ try {
         message: `${error.name}: ${error.message}`,
         time: new Date().toISOString()
       });
+    } finally {
+      await context?.close().catch(() => {});
+      context = null;
+      page = null;
+      structureUrl = null;
     }
   }
 
@@ -1424,6 +1755,12 @@ try {
   );
 
   await writeReport();
+
+  await fs.writeFile(
+      path.join(out, 'summary.json'),
+      JSON.stringify(report.summary, null, 2),
+      'utf8'
+  );
 
   if (browser) {
     await browser.close().catch(() => {});

@@ -1,0 +1,105 @@
+{
+  "module": "ADM_USER",
+  "runId": "2026-11-05T20-37-06-982Z_initial_ADM_USER",
+  "startTime": "2026-11-05T20:53:38.175Z",
+  "baseUrl": "https://opensource-demo.orangehrmlive.com/web/index.php/auth/login",
+  "results": [
+    {
+      "id": "ADM_USER_Filter_01",
+      "title": "Lọc theo Username",
+      "status": "Blocked",
+      "message": "page.goto: Timeout 12000ms exceeded.\nCall log:\n\u001b[2m  - navigating to \"https://opensource-demo.orangehrmlive.com/web/index.php/auth/login\", waiting until \"domcontentloaded\"\u001b[22m\n",
+      "durationMs": 13270,
+      "screenshot": "/Users/tl/Downloads/OrangeHRM-Testing/automation/23130171/Playwright/evidence/executions/23130171/2026-11-05T20-37-06-982Z_initial_ADM_USER/screenshots/01_ADM_USER_Filter_01.png"
+    },
+    {
+      "id": "ADM_USER_Filter_02",
+      "title": "Lọc theo User Role",
+      "status": "Blocked",
+      "message": "page.goto: Timeout 12000ms exceeded.\nCall log:\n\u001b[2m  - navigating to \"https://opensource-demo.orangehrmlive.com/web/index.php/auth/login\", waiting until \"domcontentloaded\"\u001b[22m\n",
+      "durationMs": 13033,
+      "screenshot": "/Users/tl/Downloads/OrangeHRM-Testing/automation/23130171/Playwright/evidence/executions/23130171/2026-11-05T20-37-06-982Z_initial_ADM_USER/screenshots/02_ADM_USER_Filter_02.png"
+    },
+    {
+      "id": "ADM_USER_Filter_03",
+      "title": "Lọc theo Employee Name",
+      "status": "Blocked",
+      "message": "page.goto: Timeout 12000ms exceeded.\nCall log:\n\u001b[2m  - navigating to \"https://opensource-demo.orangehrmlive.com/web/index.php/auth/login\", waiting until \"domcontentloaded\"\u001b[22m\n",
+      "durationMs": 13600,
+      "screenshot": "/Users/tl/Downloads/OrangeHRM-Testing/automation/23130171/Playwright/evidence/executions/23130171/2026-11-05T20-37-06-982Z_initial_ADM_USER/screenshots/03_ADM_USER_Filter_03.png"
+    },
+    {
+      "id": "ADM_USER_Filter_04",
+      "title": "Lọc theo Status",
+      "status": "Blocked",
+      "message": "page.goto: Timeout 12000ms exceeded.\nCall log:\n\u001b[2m  - navigating to \"https://opensource-demo.orangehrmlive.com/web/index.php/auth/login\", waiting until \"domcontentloaded\"\u001b[22m\n",
+      "durationMs": 13414,
+      "screenshot": "/Users/tl/Downloads/OrangeHRM-Testing/automation/23130171/Playwright/evidence/executions/23130171/2026-11-05T20-37-06-982Z_initial_ADM_USER/screenshots/04_ADM_USER_Filter_04.png"
+    },
+    {
+      "id": "ADM_USER_Filter_05",
+      "title": "Kết hợp nhiều điều kiện",
+      "status": "Blocked",
+      "message": "page.goto: Timeout 12000ms exceeded.\nCall log:\n\u001b[2m  - navigating to \"https://opensource-demo.orangehrmlive.com/web/index.php/auth/login\", waiting until \"domcontentloaded\"\u001b[22m\n",
+      "durationMs": 14022,
+      "screenshot": "/Users/tl/Downloads/OrangeHRM-Testing/automation/23130171/Playwright/evidence/executions/23130171/2026-11-05T20-37-06-982Z_initial_ADM_USER/screenshots/05_ADM_USER_Filter_05.png"
+    },
+    {
+      "id": "ADM_USER_Filter_06",
+      "title": "Tìm kiếm không có kết quả",
+      "status": "Blocked",
+      "message": "page.goto: Timeout 12000ms exceeded.\nCall log:\n\u001b[2m  - navigating to \"https://opensource-demo.orangehrmlive.com/web/index.php/auth/login\", waiting until \"domcontentloaded\"\u001b[22m\n",
+      "durationMs": 12675,
+      "screenshot": "/Users/tl/Downloads/OrangeHRM-Testing/automation/23130171/Playwright/evidence/executions/23130171/2026-11-05T20-37-06-982Z_initial_ADM_USER/screenshots/06_ADM_USER_Filter_06.png"
+    },
+    {
+      "id": "ADM_USER_Create_01",
+      "title": "Tạo tài khoản hợp lệ",
+      "status": "Blocked",
+      "message": "page.goto: Timeout 12000ms exceeded.\nCall log:\n\u001b[2m  - navigating to \"https://opensource-demo.orangehrmlive.com/web/index.php/auth/login\", waiting until \"domcontentloaded\"\u001b[22m\n",
+      "durationMs": 13204,
+      "screenshot": "/Users/tl/Downloads/OrangeHRM-Testing/automation/23130171/Playwright/evidence/executions/23130171/2026-11-05T20-37-06-982Z_initial_ADM_USER/screenshots/07_ADM_USER_Create_01.png"
+    },
+    {
+      "id": "ADM_USER_Create_02",
+      "title": "Bỏ trống trường bắt buộc",
+      "status": "Blocked",
+      "message": "page.goto: Target page, context or browser has been closed\nCall log:\n\u001b[2m  - navigating to \"https://opensource-demo.orangehrmlive.com/web/index.php/auth/login\", waiting until \"domcontentloaded\"\u001b[22m\n",
+      "durationMs": 3310,
+      "screenshot": null
+    },
+    {
+      "id": "ADM_USER_Create_03",
+      "title": "Username đã tồn tại",
+      "status": "Blocked",
+      "message": "page.goto: net::ERR_ABORTED; maybe frame was detached?\nCall log:\n\u001b[2m  - navigating to \"https://opensource-demo.orangehrmlive.com/web/index.php/auth/login\", waiting until \"domcontentloaded\"\u001b[22m\n",
+      "durationMs": 2271,
+      "screenshot": null
+    },
+    {
+      "id": "ADM_USER_Create_04",
+      "title": "Password và Confirm Password không khớp",
+      "status": "Blocked",
+      "message": "page.goto: net::ERR_ABORTED; maybe frame was detached?\nCall log:\n\u001b[2m  - navigating to \"https://opensource-demo.orangehrmlive.com/web/index.php/auth/login\", waiting until \"domcontentloaded\"\u001b[22m\n",
+      "durationMs": 2622,
+      "screenshot": null
+    },
+    {
+      "id": "ADM_USER_Create_05",
+      "title": "Hủy tạo tài khoản",
+      "status": "Blocked",
+      "message": "page.goto: Timeout 12000ms exceeded.\nCall log:\n\u001b[2m  - navigating to \"https://opensource-demo.orangehrmlive.com/web/index.php/auth/login\", waiting until \"domcontentloaded\"\u001b[22m\n",
+      "durationMs": 12475,
+      "screenshot": "/Users/tl/Downloads/OrangeHRM-Testing/automation/23130171/Playwright/evidence/executions/23130171/2026-11-05T20-37-06-982Z_initial_ADM_USER/screenshots/11_ADM_USER_Create_05.png"
+    }
+  ],
+  "summary": {
+    "total": 11,
+    "passed": 0,
+    "failed": 0,
+    "blocked": 11,
+    "skipped": 0
+  },
+  "notes": [],
+  "endTime": "2026-11-05T20:57:10.713Z"
+}

@@ -20,7 +20,7 @@ import recruitment.ResumeFiles
 def ui = new CandidateChecks('RECRUIT_CAND_Create_05')
 try {
     Map vac = ui.vacancy()
-    ui.invalidCreate(ui.draft(vac, '05', [email:'']), vac, CandidateChecks.field('Email'), 'Required')
+    ui.invalidCreate(ui.draft(vac, '05', [email:'']), vac, CandidateChecks.field('Email'), 'Required', '')
     ui.finish()
 } catch (Throwable failure) {
     ui.failure(failure)

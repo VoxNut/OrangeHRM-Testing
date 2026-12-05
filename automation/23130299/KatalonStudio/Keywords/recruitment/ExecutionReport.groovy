@@ -22,7 +22,7 @@ class ExecutionReport {
         c.report=[kind:'KATALON_CALLBACK_DERIVED',module:c.module,suiteName:c.suiteId ?: 'STANDALONE',
             executionId:c.executionId,runKind:runKind(),startedAt:c.startedAt,endedAt:null,durationSeconds:null,
             katalonVersion:null,environment:[os:System.getProperty('os.name'),java:System.getProperty('java.version')],
-            integrationState:'ASM8_INTEGRATION_DEFERRED',expectedCaseIds:expected,cases:[],
+            integrationState:'ASM10_INTEGRATION_PENDING_MANUAL_VERIFICATION',expectedCaseIds:expected,cases:[],
             limitations:['Supplementary listener report; retain the official Katalon report and console separately.',
                 'Katalon version is unknown unless recorded by the official report.'],events:[]]
     }

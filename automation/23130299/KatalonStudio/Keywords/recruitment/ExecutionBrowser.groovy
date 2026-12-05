@@ -2,6 +2,7 @@ package recruitment
 
 import com.kms.katalon.core.configuration.RunConfiguration
 import com.kms.katalon.core.webui.driver.DriverFactory
+import com.kms.katalon.core.webui.driver.WebUIDriverType
 import org.openqa.selenium.WebDriver
 import org.openqa.selenium.HasCapabilities
 import org.openqa.selenium.remote.RemoteWebDriver
@@ -9,6 +10,18 @@ import org.openqa.selenium.support.decorators.Decorated
 
 /** Katalon remains the driver owner/factory. No raw Selenium threads, cookie copies, or global driver. */
 class ExecutionBrowser {
+    private static final List<String> VACANCY_NETWORK_CASES = ['RECRUIT_VAC_Create_04','RECRUIT_VAC_Create_06'].asImmutable()
+
+    static boolean needsVacancyNetwork(ExecutionContext c) {
+        // Suite preflight registers all enabled cases before the first case can open Chrome.
+        c.suiteExecution ? VACANCY_NETWORK_CASES.any { c.preflight.entries?.containsKey(it) } : c.caseId in VACANCY_NETWORK_CASES
+    }
+
+    static Map vacancyNetworkPreferences(Map prior) {
+        ['goog:loggingPrefs':new LinkedHashMap((prior['goog:loggingPrefs'] ?: [:]) as Map) + [performance:'ALL'],
+         perfLoggingPrefs:new LinkedHashMap((prior.perfLoggingPrefs ?: [:]) as Map) + [enableNetwork:true]]
+    }
+
     static WebDriver driver() {
         ExecutionContext c=ExecutionContext.current()
         WebDriver d=DriverFactory.getWebDriver()
@@ -43,10 +56,22 @@ class ExecutionBrowser {
             WebDriver existing=null
             try { existing=DriverFactory.getWebDriver() } catch(Exception absent) {}
             if (existing) throw new IllegalStateException('[ENVIRONMENT / DRIVER OWNERSHIP] A driver is already bound before this execution starts. Use an isolated workspace/process; it will not be adopted or closed.')
-            Map prior=new LinkedHashMap(RunConfiguration.getDriverPreferencesProperties('WebUI') ?: [:])
+            Map preferences=RunConfiguration.getDriverPreferencesProperties('WebUI')
+            Map prior=new LinkedHashMap(preferences ?: [:])
             Map configured=options(c,prior)
             configured.each { key,value -> RunConfiguration.setWebDriverPreferencesProperty(key.toString(),value) }
-            katalonLaunch.call() // WebUI.openBrowser, not new ChromeDriver
+            Map network=needsVacancyNetwork(c) && DriverFactory.getExecutedBrowser() == WebUIDriverType.CHROME_DRIVER ?
+                vacancyNetworkPreferences(prior) : [:]
+            try {
+                network.each { key,value -> RunConfiguration.setWebDriverPreferencesProperty(key.toString(),value) }
+                katalonLaunch.call() // WebUI.openBrowser, not new ChromeDriver
+            } finally {
+                // Chrome reads these on session creation. Restore Katalon's map for later executions.
+                network.keySet().each { key ->
+                    if (prior.containsKey(key)) preferences.put(key,prior[key])
+                    else preferences?.remove(key)
+                }
+            }
             WebDriver created=DriverFactory.getWebDriver()
             c.ownedDriver=created;c.browserSessionId=sessionId(created)
             Map chrome=created instanceof HasCapabilities ? (Map)((HasCapabilities)created).capabilities.getCapability('chrome') : null

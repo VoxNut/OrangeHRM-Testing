@@ -34,6 +34,57 @@ class VacancyChecks {
     }
 
     static String input(String label) { return 'xpath=' + group(label) + '//input' }
+    static final String PUBLISH = "xpath=//div[" + token('orangerhrm-switch-wrapper') +
+        "][.//*[contains(normalize-space(),'Publish in RSS Feed')]]//input[@type='checkbox']"
+
+    String validation(String label, String pattern = '.+') {
+        String path = group(label) + "//*[${token('oxd-input-field-error-message')}]"
+        String expectedUrl = RecorderBridge.BASE_URL + '/web/index.php/recruitment/addJobVacancy'
+        String message = waitFor().until {
+            assert runner.driver().currentUrl == expectedUrl : 'Expected the original Add Vacancy route after invalid Save'
+            List<WebElement> errors = runner.driver().findElements(By.xpath(path)).findAll { it.displayed }
+            assert errors.size() <= 1 : 'Ambiguous validation for ' + label
+            errors ? (errors[0].text?.trim() ?: null) : null
+        } as String
+        assert message ==~ pattern : "Unexpected validation for ${label}: ${message}"
+        EvidenceCapture.capture('VALIDATION_RESULT', false, [field:label, validation:message, route:'Add Vacancy'])
+        return message
+    }
+
+    void rejectUnnamedVacancy(String literalName, String pattern, String marker, Closure save) {
+        String nameField = group('Vacancy Name') + '//input'
+        List<WebElement> fields = visibleEditElements(nameField)
+        assert fields.size() == 1 && fields[0].getDomProperty('value') == literalName :
+            'Expected the exact blank or whitespace Name before Save'
+        def observer = new VacancyCreateObservation(runner.driver(), { String probeId ->
+            new CandidateReadback(runner.executionContext).vacancyObservation(probeId)
+        })
+        observer.begin()
+        Map network = [:]
+        try {
+            save.call()
+            if (CandidateChecks.vacancyRecordUrl(runner.driver().currentUrl)) {
+                network = observer.finish()
+                throw new IllegalStateException('[UNEXPECTED NUMERIC VACANCY] Reconcile the exact numeric ID; never replay Save.')
+            }
+            String message = validation('Vacancy Name', pattern)
+            network = observer.finish()
+            runner.journal([kind:'asm10-name-validation', marker:marker, validation:message, network:network])
+            assert network.state == 'CLIENT_VALIDATION_BLOCKED' :
+                '[NONCREATION_NOT_VERIFIED] ' + network.state + '; reconcile without replay.'
+            EvidenceCapture.capture('VALIDATION_NETWORK_CORRELATION', false, [field:'Vacancy Name',
+                validation:message, networkState:network.state, coverage:network.coverage])
+        } catch (Throwable failure) {
+            if (!network) network = observer.finish()
+            SessionGuard.recordUncertainMutation(runner.caseId, 'Vacancy Name rejection or noncreation')
+            try {
+                runner.journal([kind:'asm10-name-validation', state:'uncertain', marker:marker,
+                    observedUrl:RecruitmentUi.safeUrl(runner.driver().currentUrl), network:network])
+            } catch (Exception diagnosticFailure) { failure.addSuppressed(diagnosticFailure) }
+            throw failure
+        }
+    }
+
     static String select(String label) { return 'xpath=' + group(label) + "//div[${token('oxd-select-text-input')}]" }
 
     WebDriverWait waitFor() {
@@ -160,62 +211,105 @@ class VacancyChecks {
     }
 
     String chooseConfiguredManager(String setting = 'hiringManagerName') {
+        return chooseManagerOnForm(setting,null)
+    }
+
+    static class AmbiguousManagerOption extends PimEmployeeFixtures.Fault {
+        AmbiguousManagerOption(String caseId) {
+            super('HIRING_MANAGER_AUTOCOMPLETE_FAILURE',
+                '[CONFIGURATION PREFLIGHT / AMBIGUOUS] '+caseId+': Exact active Hiring Manager not confirmed; no Save')
+        }
+    }
+
+    private String chooseManagerOnForm(String setting,String previous) {
         assert setting in ['hiringManagerName','hiringManagerAlternativeName']
-        String expected = RecruitmentUi.config(setting, '').toString().trim()
-        if (!expected) {
-            Map discovered = discoverAndVerifyManager(setting, null, null, null, true)
-            if (discovered.state in ['VERIFIED', 'READY'] && discovered.displayName) {
-                expected = discovered.displayName.toString().trim()
+        ConfigurationPreflight.guard(runner.caseId)
+        SessionGuard.requireAllowance()
+        PimEmployeeFixtures fixtures=new PimEmployeeFixtures(runner)
+        Map identity=fixtures.managerForSelection(setting,previous)
+        String selected
+        try {
+            selected=selectManagerOnForm(fixtures,setting,identity)
+        } catch(EmployeeIdentity.NotFound | AmbiguousManagerOption unavailable) {
+            if(runner.executionContext.settings[setting]?.toString()?.trim() || identity.createdByExecution==true) throw unavailable
+            identity=fixtures.recoverManager(setting,identity,previous,true)
+            try { selected=selectManagerOnForm(fixtures,setting,identity) }
+            catch(EmployeeIdentity.NotFound | AmbiguousManagerOption replacementUnavailable) {
+                fixtures.diagnostic([kind:'RECOVERY_EXHAUSTED',setting:setting,employeeId:identity.employeeId,
+                    operationId:identity.pimOperationId,reason:'REPLACEMENT_NOT_SELECTABLE_ON_CURRENT_FORM',outcome:'BLOCKED'])
+                throw replacementUnavailable
             }
         }
-        if (!expected) {
-            throw new IllegalStateException('[CONFIGURATION BLOCKED / NO_VERIFIED_HIRING_MANAGER] ' + runner.caseId +
-                ' requires ' + setting + '. Neither manual override in Profiles/default nor verified auto-discovery succeeded; preflight listener prevents repeated fixture setup. RECRUIT_VAC_Create_05 intentionally omits Manager; RECRUIT_CAND_Create_05 still requires its Vacancy fixture.')
-        }
-        String selected = selectApprovedManager(expected)
+        if(previous) assert normalizeManagerName(selected)!=normalizeManagerName(previous) : 'Configured MANAGER_B must differ from MANAGER_A'
         assertDistinctManager(setting)
         return selected
     }
-    String selectApprovedManager(String expected) {
-        return (String) runner.measure('AUTOCOMPLETE') { selectManagerIdentity(expected) }
+
+    private String selectManagerOnForm(PimEmployeeFixtures fixtures,String setting,Map identity) {
+        try { return selectApprovedManager(identity.displayName.toString(),identity.employeeId.toString()) }
+        catch(EmployeeIdentity.NotFound | AmbiguousManagerOption unavailable) {
+            String reason=unavailable instanceof AmbiguousManagerOption ? 'NATIVE_OPTIONS_AMBIGUOUS' : 'NATIVE_OPTION_NOT_FOUND'
+            fixtures.invalidateManager(setting,identity,reason)
+            throw unavailable
+        }
     }
-    protected String selectManagerIdentity(String expected) {
+
+    String selectApprovedManager(String expected,String employeeId=null) {
+        return (String) runner.measure('AUTOCOMPLETE') { selectManagerIdentity(expected,employeeId) }
+    }
+    protected String selectManagerIdentity(String expected,String employeeId=null) {
         assert expected?.trim() : 'Exact employee name is required'
+        SessionGuard.requireAllowance()
+        ExecutionContext c=runner.executionContext
+        c.managerDiscovery.remove('lastSelection')
         String field = input('Hiring Manager')
         Map initial=managerProbe(expected)
         if (initial.login) SessionGuard.lost('Hiring Manager preflight redirected to Login')
         if (initial.inputs!=1) throw new IllegalStateException('[CONFIGURATION PREFLIGHT / LOCATOR_MISMATCH] Hiring Manager input absent/ambiguous; no Save')
         String query = managerQuery(expected)
         Map last=[:]
-        List<String> queries = [query]
+        List<String> queries = [query,normalizeManagerName(expected)]
         List<String> nameParts = normalizeManagerName(expected).tokenize(' ')
         if (nameParts.size()>2) queries << nameParts.first()+' '+nameParts.last()
         queries = queries.unique()
         for (int index=0;index<queries.size();index++) {
-        query = queries[index]
-        replaceField(field, query)
-        try {
-            waitFor().until {
-                last=managerProbe(expected)
+            query = queries[index]
+            final String submittedQuery=query
+            final int queryVariant=index+1
+            replaceField(field, query)
+            try {
+                waitFor().until {
+                    last=managerProbe(expected)
+                    String state=managerPreflightState(last)
+                    if (state=='AUTHENTICATION') SessionGuard.lost('Hiring Manager autocomplete lost Login')
+                    if (state=='LOCATOR_MISMATCH') throw new IllegalStateException('[CONFIGURATION PREFLIGHT / LOCATOR_MISMATCH] '+runner.caseId+': Exact active Hiring Manager not confirmed; no Save')
+                    if (last.value!=submittedQuery) return false
+                    if (state=='AMBIGUOUS' && last.listboxes==1) {
+                        PimEmployeeFixtures.diagnostic(c,[kind:'NATIVE_OPTIONS_AMBIGUOUS',employeeId:employeeId,
+                            queryVariant:queryVariant,queryLength:submittedQuery.length(),inputMatchesQuery:true,
+                            listboxes:last.listboxes,matches:last.matches,reason:'MULTIPLE_VISIBLE_EXACT_OPTIONS',submitted:false])
+                        throw new AmbiguousManagerOption(runner.caseId)
+                    }
+                    state=='READY'
+                }
+                break
+            } catch(org.openqa.selenium.TimeoutException timeout) {
                 String state=managerPreflightState(last)
-                if (state=='AUTHENTICATION') SessionGuard.lost('Hiring Manager autocomplete lost Login')
-                if (state in ['AMBIGUOUS','INACTIVE','LOCATOR_MISMATCH','NOT_FOUND']) throw new IllegalStateException('[CONFIGURATION PREFLIGHT / '+state+'] '+runner.caseId+': Exact active Hiring Manager not confirmed; no Save')
-                state=='READY'
+                boolean unavailable=last.value==submittedQuery && last.listboxes==1 && state in ['NOT_FOUND','INACTIVE']
+                if(unavailable) {
+                    managerSelectionDiagnostic('NATIVE_OPTION_NOT_FOUND',employeeId,state)
+                    if(index<queries.size()-1) continue
+                    throw new EmployeeIdentity.NotFound('[CONFIGURATION PREFLIGHT / '+state+'] '+runner.caseId+': Exact active Hiring Manager not confirmed; no Save')
+                }
+                runner.journal([kind:'manager-preflight',state:state,inputs:last.inputs,listboxes:last.listboxes,
+                    matches:last.matches,loading:last.loading,submitted:false])
+                throw new IllegalStateException('[CONFIGURATION PREFLIGHT / '+state+'] '+runner.caseId+': Hiring Manager suggestion not confirmed before timeout; no Save',timeout)
             }
-            break
-        } catch (IllegalStateException unavailable) {
-            if (!(unavailable.message?.contains('CONFIGURATION PREFLIGHT / NOT_FOUND')) || index == queries.size()-1) throw unavailable
-            runner.journal([kind:'manager-query-refinement',expected:expected,query:query,state:'NOT_FOUND',submitted:false])
-        } catch(org.openqa.selenium.TimeoutException timeout) {
-            runner.journal([kind:'manager-preflight',state:managerPreflightState(last),expected:expected,diagnostic:last,submitted:false])
-            throw new IllegalStateException('[CONFIGURATION PREFLIGHT / '+managerPreflightState(last)+'] '+runner.caseId+': Hiring Manager suggestion not confirmed before timeout; no Save',timeout)
-        }
         }
         String verifiedLabel = normalizeManagerName((last.matchedLabel ?: expected).toString())
-        ExecutionContext c = runner.executionContext
         List pool = (c.managerDiscovery?.verifiedPool ?: []) + [c.managerDiscovery?.managerA,c.managerDiscovery?.managerB].findAll { it }
         Map cached = pool.find { it.state == 'VERIFIED' && normalizeManagerName(it.displayName?.toString()) == verifiedLabel }
-        Map identity = EmployeeIdentity.resolve(runner.driver(), '/api/v2/pim/employees', query, verifiedLabel, cached?.employeeId?.toString())
+        Map identity = EmployeeIdentity.resolve(runner.driver(), '/api/v2/pim/employees', query, verifiedLabel, employeeId ?: cached?.employeeId?.toString())
         String options = group('Hiring Manager') + "//div[${token('oxd-autocomplete-option')}][normalize-space()=${literal(verifiedLabel)}]"
         runner.journal([kind:'manager-preflight',state:'READY',expected:expected,verifiedLabel:verifiedLabel,submitted:false])
         // Re-locate after preflight; one native exact suggestion click, never the first option.
@@ -224,10 +318,18 @@ class VacancyChecks {
         VacancyTable.click(runner.driver(), matches[0], runner.seconds)
         String selected = assertManagerValue(verifiedLabel)
         waitFor().until { visibleEditElements(group('Hiring Manager') + "//*[@role='listbox']").empty }
-        c.managerDiscovery.lastSelection = [displayName:verifiedLabel, employeeId:identity.id.toString(), query:query, state:'VERIFIED']
-        if (cached) cached.employeeId = identity.id.toString()
+        c.managerDiscovery.lastSelection = [displayName:verifiedLabel, employeeId:identity.id.toString(), query:query,
+            state:'VERIFIED',caseRunId:c.caseRunId,verifiedTimestamp:java.time.OffsetDateTime.now().toString()]
+        managerSelectionDiagnostic('NATIVE_SELECTION_CONFIRMED',identity.id.toString(),'EXACT_ACTIVE_EMPLOYEE')
         c.persist()
         return selected
+    }
+
+    private void managerSelectionDiagnostic(String event,String employeeId,String reason) {
+        ExecutionContext c=runner.executionContext
+        Map identity=[c.managerDiscovery.managerA,c.managerDiscovery.managerB].find {it?.employeeId?.toString()==employeeId}
+        PimEmployeeFixtures.diagnostic(c,[kind:event,employeeId:employeeId,operationId:identity?.pimOperationId,
+            cacheScope:'CURRENT_FORM',reason:reason])
     }
 
     /** Reuse the query that yielded this exact verified full label; never weaken identity matching. */
@@ -395,6 +497,7 @@ class VacancyChecks {
             const exact=activeOptions.filter(n=>norm(n.textContent)===expected || firstLast(n.textContent)===expected);
             const matchedLabels=exact.map(n=>norm(n.textContent));
             return {login:location.pathname.includes('/auth/')||!!document.querySelector('input[name="username"]'),
+                value:group?.querySelector('input')?.value,
                 inputs:group?group.querySelectorAll('input').length:0,listboxes:group?Array.from(group.querySelectorAll('[role="listbox"]')).filter(visible).length:0,
                 loading:labels.some(s=>/^Searching(?:\\.\\.\\.|…)?$/i.test(s)),noRecords:labels.some(s=>/^No Records Found$/i.test(s)),
                 matches:exact.length,enabled:exact.length===1&&exact[0].getAttribute('aria-disabled')!=='true',
@@ -418,18 +521,7 @@ class VacancyChecks {
     /** Legacy signature retained for locked scripts; fixture identity is approved configuration or verified auto-discovery, never option order. */
     String chooseManager(String previous = null) {
         String setting=previous ? 'hiringManagerAlternativeName' : 'hiringManagerName'
-        String expected=RecruitmentUi.config(setting,'').toString().trim()
-        if (!expected || (previous && normalizeManagerName(expected)==normalizeManagerName(previous))) {
-            Map discovered = discoverAndVerifyManager(setting, previous, null, null, true)
-            if (discovered.state in ['VERIFIED', 'READY'] && discovered.displayName) {
-                expected = discovered.displayName.toString().trim()
-            }
-        }
-        ConfigurationPreflight.requireConfigured(setting,runner.caseId)
-        if (previous) assert normalizeManagerName(expected)!=normalizeManagerName(previous) : 'Configured MANAGER_B must differ from MANAGER_A'
-        String selected = selectApprovedManager(expected)
-        assertDistinctManager(setting)
-        return selected
+        return chooseManagerOnForm(setting,previous)
     }
 
     /** Exact values, including unchanged fields; never normalize textarea/input contents. */
@@ -507,6 +599,7 @@ class VacancyChecks {
         runner.journal([name:fixtureName,url:RecruitmentUi.safeUrl(fixtureUrl),state:'submitted',operation:'edit',submitted:false])
         try { VacancyTable.click(runner.driver(),button,runner.seconds) }
         catch(Throwable original) {
+            SessionGuard.recordUncertainMutation(runner.caseId, 'Vacancy update')
             editAttempts[attemptKey]='uncertain'
             runner.journal([name:fixtureName,url:RecruitmentUi.safeUrl(fixtureUrl),state:'uncertain',operation:'edit',submitted:false])
             throw original
@@ -566,6 +659,7 @@ class VacancyChecks {
                 PimEmployeeFixtures.dependency('vacancy',new URI(fixtureUrl).path.tokenize('/')[-1],selection.employeeId?.toString())
             println('[PERSISTENCE VERIFIED] fresh fixture page=' + fixtureUrl + '; fields=' + persisted)
         } catch (Throwable failure) {
+            SessionGuard.recordUncertainMutation(runner.caseId, 'Vacancy update readback')
             primaryFailure=failure
             editAttempts[attemptKey]='uncertain'
             runner.journal([name:fixtureName,url:RecruitmentUi.safeUrl(fixtureUrl),state:'uncertain',operation:'edit',submitted:true])
@@ -590,6 +684,53 @@ class VacancyChecks {
     }
 
     /** Loader/row mutations plus settled results; Vue may retain every row element. */
+    Map createFilterFixture(String marker, String description) {
+        runner.step('open', '/web/index.php/recruitment/viewJobVacancy', '')
+        runner.step('click', "xpath=//button[normalize-space()='Add']", '')
+        runner.step('waitForElementPresent', "xpath=//h6[normalize-space()='Add Vacancy']", '')
+        runner.step('storeEval', "'G01_23130299_'+new Date().getTime()+'_FX" + marker + "'", 'vacancyName')
+        String name = runner.vars['vacancyName']
+        chooseFilter('Job Title', 'QA Engineer')
+        runner.step('type', VacancyChecks.input('Vacancy Name'), name)
+        runner.step('type', 'xpath=' + VacancyChecks.group('Description') + '//textarea', description)
+        String manager = chooseConfiguredManager()
+        Map managerProof = new LinkedHashMap(runner.executionContext.managerDiscovery.lastSelection)
+        assert managerProof.employeeId?.toString() ==~ /[1-9]\d*/ : 'Verified manager identity required'
+        runner.vars['managerName'] = manager
+        runner.step('type', VacancyChecks.input('Number of Positions'), '3')
+        String active = "xpath=//div[" + VacancyChecks.token('orangerhrm-switch-wrapper') +
+            "][.//*[normalize-space()='Active']]//input[@type='checkbox']"
+        String publish = "xpath=//div[" + VacancyChecks.token('orangerhrm-switch-wrapper') +
+            "][.//*[contains(normalize-space(),'Publish in RSS Feed')]]//input[@type='checkbox']"
+        runner.step('ensureChecked', active, '')
+        runner.step('ensureUnchecked', publish, '')
+        runner.journal([kind:'asm10-vacancy-filter-fixture', marker:marker, name:name, description:description,
+            state:'prepared', submitted:false, managerId:managerProof.employeeId.toString()])
+        // RecorderBridge journals before dispatch and clicks Save once; failure escapes this helper.
+        runner.step('click', "xpath=//form[contains(@class,'oxd-form')]//button[@type='submit' and normalize-space()='Save']", '')
+        runner.step('waitForElementPresent', "xpath=//h6[normalize-space()='Edit Vacancy']", '')
+        runner.step('waitForValue', VacancyChecks.input('Vacancy Name'), name)
+        runner.step('storeLocation', 'savedVacancyUrl', '')
+        String url = runner.vars['savedVacancyUrl']
+        assert CandidateChecks.vacancyRecordUrl(url) : 'Create requires its own numeric Vacancy URL'
+        String numericId = new URI(url).path.tokenize('/')[-1]
+        runner.step('open', url, '')
+        runner.step('waitForValue', VacancyChecks.input('Vacancy Name'), name)
+        assert runner.driver().currentUrl == url : 'Fresh read switched Vacancy ID'
+        Map expected = ['Vacancy Name':name, 'Description':description, 'Hiring Manager':manager,
+            'Number of Positions':'3', 'Job Title':'QA Engineer', 'Active':true,
+            'Publish in RSS Feed and Web Page':false]
+        Map persisted = editState()
+        persisted['Hiring Manager'] = VacancyChecks.normalizeManagerName(persisted['Hiring Manager']?.toString())
+        expected['Hiring Manager'] = VacancyChecks.normalizeManagerName(manager)
+        assert persisted == expected : 'Own filter fixture was not fully persisted after fresh GET'
+        runner.journal([kind:'asm10-vacancy-filter-fixture', marker:marker, name:name, url:url, numericId:numericId,
+            description:description, managerId:managerProof.employeeId.toString(), state:'verified',
+            submitted:true, observed:true, verified:true, recordReopened:true])
+        return [marker:marker, name:name, url:url, id:numericId, manager:manager,
+            managerId:managerProof.employeeId.toString(), description:description]
+    }
+
     void tableAction(String action) {
         assert action in ['Search','Reset']
         ready()

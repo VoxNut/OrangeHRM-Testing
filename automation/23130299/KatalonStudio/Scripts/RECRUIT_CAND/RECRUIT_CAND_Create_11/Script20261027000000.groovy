@@ -24,7 +24,7 @@ try {
     // Keep the legacy profile flag unchanged; a source assertion is not a runtime Passed claim.
     assert !CandidateChecks.sourcePhoneAccepts('abcXYZ')
     Map vac = ui.vacancy()
-    ui.invalidCreate(ui.draft(vac, '11', [phone:'abcXYZ']), vac, CandidateChecks.field('Contact Number'), CandidateChecks.PHONE_FORMAT_PATTERN)
+    ui.invalidCreate(ui.draft(vac, '11', [phone:'abcXYZ']), vac, CandidateChecks.field('Contact Number'), CandidateChecks.PHONE_FORMAT_PATTERN, 'abcXYZ')
     ui.finish()
 } catch (Throwable failure) {
     ui.failure(failure)
