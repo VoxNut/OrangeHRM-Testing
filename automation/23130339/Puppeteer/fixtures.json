@@ -1,0 +1,11 @@
+{
+  "EMP_NAME": "TramTest982349",
+  "EMP_APPROVE_URL": "https://opensource-demo.orangehrmlive.com/web/index.php/time/viewTimesheet/employeeId/189?startDate=2026-11-16",
+  "EMP_REJECT_URL": "https://opensource-demo.orangehrmlive.com/web/index.php/time/viewTimesheet/employeeId/189?startDate=2026-11-09",
+  "EMP_REJECT_EMPTY_URL": "https://opensource-demo.orangehrmlive.com/web/index.php/time/viewTimesheet/employeeId/189?startDate=2026-11-02",
+  "EMP_EDIT_URL": "https://opensource-demo.orangehrmlive.com/web/index.php/time/viewTimesheet/employeeId/189?startDate=2026-10-26",
+  "EMP_PROJECT": "ASF - Phase 1",
+  "EMP_CREATE_URL": "https://opensource-demo.orangehrmlive.com/web/index.php/time/viewTimesheet/employeeId/189?startDate=2026-09-25",
+  "EMP_LOG_URL": "https://opensource-demo.orangehrmlive.com/web/index.php/time/viewTimesheet/employeeId/189?startDate=2026-10-19",
+  "EMP_NOT_SUBMITTED_URL": "https://opensource-demo.orangehrmlive.com/web/index.php/time/viewTimesheet/employeeId/189?startDate=2026-10-12"
+}
