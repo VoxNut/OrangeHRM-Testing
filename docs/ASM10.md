@@ -10,7 +10,7 @@
 | Admin | Linh | Đối chiếu các case Failed, Skipped và kết quả cleanup của ba module trước khi chạy nhóm. |
 | Recruitment | Thắng | Đối chiếu fixture và các case Error, Failed, Skipped với report gốc theo Case ID. |
 
-Kiểm tra inventory bằng `npm run check` trên `main`. Dùng đúng phiên bản script đã chốt, ghi commit, Run ID, thời gian và dữ liệu thiết lập của lần chạy. Tách Failed do assertion khỏi Blocked do môi trường hoặc fixture. Retest ghi Run ID riêng và liên kết về kết quả gốc.
+Kiểm tra inventory bằng `npm run check` sau khi xử lý đường dẫn Time trong runner nhóm. Dùng đúng phiên bản script đã chốt, ghi commit, Run ID, thời gian và dữ liệu thiết lập của lần chạy. Tách Failed do assertion khỏi Blocked do môi trường hoặc fixture. Retest ghi Run ID riêng và liên kết về kết quả gốc.
 
 Mỗi tác giả cập nhật phần của mình trên Google Sheets, chèn ảnh trực tiếp vào ô Note của Test Cases hoặc ô Evidence của Defect List và mở PR từ nhánh riêng khi có sửa đổi. Nhóm trưởng kiểm tra output các runner, phối hợp chạy nhóm và liên kết kết quả chung. Mỗi thành viên chuẩn bị demo một script và giải thích một defect đã xác nhận.
 
@@ -34,7 +34,7 @@ Các kết quả cá nhân dưới đây thuộc các lượt khác nhau. Full S
 | --- | --- | --- |
 | Recruitment | Bảng kết quả theo Case ID tổng hợp từ nhiều lần chạy có 68 Pass, 1 Fail, 5 Blocked (Katalon Error) và 1 Skipped | Khi đối chiếu phải dùng đúng Run ID và report gốc. |
 | Admin | Struct 12 Pass, 3 Fail, 10 Skipped. Job 10 Pass, 3 Fail, 12 Skipped. User 11 Pass, 14 Skipped. Cả ba lượt ghi 0 Blocked. | Đối chiếu lý do Fail/Skipped từng case trong report. [STRUCT](../evidence/executions/23130171/ADM_STRUCT/summary.json) · [JOB](../evidence/executions/23130171/ADM_JOB/summary.json) · [USER](../evidence/executions/23130171/ADM_USER/summary.json). |
-| Time Attendance | `test_execution_report.json` ghi 21 Passed và 4 Failed | Xác nhận lỗi assertion với ảnh và log, khớp đúng 25 ID. |
+| Time Attendance | [JSON Attendance](../test-data/time/test_execution_report.json) ghi 21 Pass và 4 Fail | Xác nhận lỗi assertion với ảnh và log, khớp đúng 25 ID. |
 | Time My Timesheets | 19 Pass, 2 Fail trong 21 case | [JSON lượt MY-1796417932298](../evidence/executions/23130339/Time_MY/MY-1796417932298/my_timesheets_execution_report.json). |
 | Time Employee Timesheets | 17 Pass, 3 Skipped trong 20 case | [JSON lượt EMP-1796417042063](../evidence/executions/23130339/Time_EMP/EMP-1796417042063/employee_timesheets_execution_report.json). |
 

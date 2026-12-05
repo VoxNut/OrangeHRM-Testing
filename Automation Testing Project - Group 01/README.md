@@ -4,7 +4,7 @@ Runner ASM8 gọi script gốc trong `automation/MSSV/`, chạy tuần tự trê
 
 ## Cài đặt
 
-Trên `dev`, `npm run check` dừng tại script Time ASM7 do runner đang tham chiếu đường dẫn cũ. Dùng `main` cho lệnh runner bên dưới hoặc xem hướng dẫn cá nhân.
+Trên `main` và `dev`, `npm run check` dừng với `ENOENT` vì script Time ASM7 đã chuyển vào `automation/23130339/Puppeteer/`. Các lệnh qua runner cần inventory hợp lệ. Xem [hướng dẫn chạy riêng](../automation/README.md) nếu chỉ cần chạy một module.
 
 Cần Node.js 22+, Microsoft Edge, mạng Internet. Chạy tại repo root:
 

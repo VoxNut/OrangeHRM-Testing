@@ -12,7 +12,7 @@ Các kết quả ASM8 lấy từ JSON Cypress và screenshot thực tế của l
 
 ## Cài đặt và chạy
 
-Cần Node.js 20.19+ và Microsoft Edge. Chạy tại thư mục gốc `OrangeHRM-Testing`:
+Cần Node.js 22+ và Microsoft Edge. `npm run test:leave` gọi runner nhóm và dùng chung bước kiểm tra inventory. Xem [trạng thái runner](../../../Automation%20Testing%20Project%20-%20Group%2001/README.md). Chạy tại thư mục gốc `OrangeHRM-Testing`:
 
 ```powershell
 npm ci
@@ -25,7 +25,7 @@ Nếu terminal có `ELECTRON_RUN_AS_NODE=1` và Cypress báo `bad option: --smok
 
 ```powershell
 Remove-Item Env:ELECTRON_RUN_AS_NODE -ErrorAction SilentlyContinue
-npm test
+npm run test:leave
 ```
 
 

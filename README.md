@@ -37,6 +37,8 @@ OrangeHRM-Testing/
 
 ## Cài đặt và chạy suite nhóm
 
+Trên `main` và `dev`, `npm run check` hiện dừng với `ENOENT` vì runner còn trỏ vào thư mục Time cũ. Dùng hướng dẫn chạy riêng khi cần kiểm tra một thành viên. Với runner nhóm, tiếp tục tới các lệnh test sau khi kiểm tra inventory thành công.
+
 Runner nhóm cần Node.js 22+, Microsoft Edge, Cypress binary và kết nối tới OrangeHRM Demo. Chuẩn bị dữ liệu test theo hướng dẫn của từng module. Lưu thông tin đăng nhập riêng ngoài Git.
 
 ```powershell
@@ -51,7 +53,7 @@ npm run test:leave
 npm test
 ```
 
-Trên nhánh này, runner đang trỏ vào script Time ASM7 tại đường dẫn cũ. `npm run check` dừng với `ENOENT`. Dùng hướng dẫn cá nhân hoặc chuyển sang `main` để kiểm tra runner nhóm. [Cấu hình và phạm vi runner](Automation%20Testing%20Project%20-%20Group%2001/README.md).
+Runner được cấu hình chạy PIM và Leave. Admin, Time và Recruitment hiện mang trạng thái Skipped trong inventory nhóm. [Cấu hình và phạm vi runner](Automation%20Testing%20Project%20-%20Group%2001/README.md).
 
 ## Báo cáo và minh chứng
 
